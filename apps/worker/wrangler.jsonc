@@ -26,16 +26,26 @@
     }
   ],
 
+  "kv_namespaces": [
+    {
+      // Rate limit đăng nhập, cache nhẹ.
+      // Tạo thật bằng `npx wrangler kv namespace create KV` rồi dán id vào đây trước khi deploy.
+      "binding": "KV",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+
   // Giờ UTC. VN = UTC+7.
   "triggers": {
     "crons": [
       "0 17 * * *",   // 00:00 VN: sinh bài tập ngày mới
-      "0 13 * * *",   // 20:00 VN: nhắc bài chưa làm
-      "0 */12 * * *"  // mỗi 12h: refresh token Zalo OA
+      "0 13 * * *"    // 20:00 VN: nhắc bài chưa làm (Telegram)
     ]
   },
 
   "vars": {
-    "ALLOW_SIGNUP": "true"
+    "ALLOW_SIGNUP": "true",
+    // "console" = chỉ ghi log, không gửi thật. "telegram" = gửi qua bot (cần secret TELEGRAM_BOT_TOKEN, giai đoạn 9).
+    "NOTIFIER": "console"
   }
 }

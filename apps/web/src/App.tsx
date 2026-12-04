@@ -1,5 +1,34 @@
-import { Link, Route, Routes } from "react-router";
+import { Link, NavLink, Route, Routes, useNavigate } from "react-router";
+import { RequireAuth, RequireGuest, useLogout, useMe } from "./features/auth/auth";
 import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { SettingsPage } from "./pages/SettingsPage";
+
+function UserMenu() {
+  const me = useMe();
+  const logout = useLogout();
+  const navigate = useNavigate();
+  if (!me.data) return null;
+  const linkCls = ({ isActive }: { isActive: boolean }) =>
+    `hover:text-red-600 ${isActive ? "text-red-600" : "text-stone-600"}`;
+  return (
+    <div className="flex items-center gap-4 text-sm">
+      <span className="hidden text-stone-500 sm:inline">Xin chào, {me.data.displayName}</span>
+      <NavLink to="/settings" className={linkCls}>
+        Cài đặt
+      </NavLink>
+      <button
+        type="button"
+        disabled={logout.isPending}
+        onClick={() => logout.mutate(undefined, { onSettled: () => navigate("/login", { replace: true }) })}
+        className="text-stone-600 hover:text-red-600 disabled:opacity-50"
+      >
+        Đăng xuất
+      </button>
+    </div>
+  );
+}
 
 export function App() {
   return (
@@ -9,11 +38,15 @@ export function App() {
           <Link to="/" className="text-lg font-semibold">
             <span className="text-red-600">学</span> HSK
           </Link>
+          <UserMenu />
         </nav>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<RequireGuest><LoginPage /></RequireGuest>} />
+          <Route path="/register" element={<RequireGuest><RegisterPage /></RequireGuest>} />
+          <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
+          <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
           <Route path="*" element={<p>Không tìm thấy trang.</p>} />
         </Routes>
       </main>
