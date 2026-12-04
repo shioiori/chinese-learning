@@ -14,6 +14,9 @@
     "db:generate": "npm run db:generate -w @cl/worker",
     "db:migrate:local": "npm run db:migrate:local -w @cl/worker",
     "db:migrate:remote": "npm run db:migrate:remote -w @cl/worker",
+    "seed:build": "node scripts/seed/build-words.mjs",
+    "db:seed:local": "npm run seed:build && npm run db:seed:local -w @cl/worker",
+    "db:seed:remote": "npm run seed:build && npm run db:seed:remote -w @cl/worker",
     "deploy": "npm run build && npm run deploy -w @cl/worker"
   },
   "devDependencies": {

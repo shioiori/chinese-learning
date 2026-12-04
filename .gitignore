@@ -26,3 +26,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# Seed: dữ liệu tải về và SQL sinh ra
+scripts/seed/.cache/
+scripts/seed/out/

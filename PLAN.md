@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3)
 
-> Trạng thái: **xong giai đoạn 1** (khung dự án chạy local; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm).
+> Trạng thái: **xong giai đoạn 1** (khung dự án chạy local; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -61,24 +61,24 @@ Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Clou
 ## 4. Nguồn nội dung
 
 ### 4.1 Dataset mở (seed vào D1)
-- **Từ vựng HSK 3.0**: dataset mã nguồn mở có gắn cấp HSK 3.0 cho từng từ (vd repo `complete-hsk-vocabulary` trên GitHub; kiểm tra license trước khi dùng). Chỉ import cấp 1–5 theo chuẩn mới.
+- **Từ vựng HSK 3.0**: repo `complete-hsk-vocabulary` (MIT). Cấp HSK theo **đại cương HSK 3.0 sửa đổi 11/2025** (áp dụng thi từ 07/2026). Cấp theo chuẩn 2021 lưu ở cột phụ `hsk_level_2021`. Chỉ import cấp 1–5. Script: `scripts/seed/build-words.mjs`.
 - **Nghĩa / pinyin**: CC-CEDICT (CC BY-SA, phải ghi nguồn).
-- **Nghĩa tiếng Việt**: dịch bằng AI một lần lúc seed, lưu cờ `vi_reviewed=false`; sửa dần khi học.
+- **Nghĩa tiếng Việt**: lấy từ **CVDICT** (từ điển Trung–Việt định dạng CC-CEDICT, CC BY-SA 4.0, phải ghi nguồn), không dùng AI. Lưu cờ `vi_reviewed=false`; sửa dần khi học (seed lại không ghi đè nghĩa đã duyệt).
 - **Ngữ pháp**: bảng điểm ngữ pháp cấp 1–5 trong chuẩn HSK 3.0. Mỗi điểm có cấu trúc, giải thích tiếng Việt và 2–3 ví dụ (AI sinh, mình duyệt).
-- **Chữ Hán**: chuẩn 3.0 có thêm danh sách chữ Hán theo cấp. Seed vào để theo dõi, chưa làm bài luyện viết.
+- **Chữ Hán**: chuẩn 3.0 có thêm danh sách chữ Hán theo cấp. Seed vào để theo dõi, chưa làm bài luyện viết. Dataset hiện dùng không có danh sách này, cần tìm nguồn khác (giai đoạn 3b).
 
-Quy mô từ vựng HSK 3.0:
+Quy mô từ vựng (đại cương 11/2025, đếm theo dataset đã seed; đại cương công bố tròn 300 / 500 / 1000 / 2000 / 3600):
 
 | Cấp | Cộng dồn | Từ mới của cấp |
 |---|---|---|
-| 1 | 500 | 500 |
-| 2 | 1272 | 772 |
-| **3** | **2245** | **973** |
-| 4 | 3245 | 1000 |
-| 5 | 4316 | 1071 |
+| 1 | 294 | 294 |
+| 2 | 491 | 197 |
+| **3** | **978** | **487** |
+| 4 | 1950 | 972 |
+| 5 | 3497 | 1547 |
 
 ### 4.2 Bám giáo trình
-- Mỗi cấp được chia thành **Unit theo chủ đề + điểm ngữ pháp** của chuẩn HSK 3.0. HSK 3 có nhiều Unit nhất và được làm kỹ nhất.
+- Mỗi cấp được chia thành **Unit theo chủ đề + điểm ngữ pháp** của chuẩn HSK 3.0. HSK 3 có nhiều Unit nhất và được làm kỹ nhất. Làm cùng ngữ pháp ở giai đoạn 3b.
 - **Lưu ý bản quyền**: chỉ bám *chủ đề, danh sách từ và ngữ pháp* của chuẩn và giáo trình. Không chép bài khoá, hội thoại hay bài tập trong sách. Câu ví dụ và bài tập đều do AI sinh.
 
 ### 4.3 AI sinh bài tập
@@ -123,7 +123,7 @@ Nếu chọn "chưa biết gì" thì bỏ qua phần B và bắt đầu từ HSK
 ### 6.2 Cấu trúc theo cấp
 - Mỗi Unit kết thúc bằng một bài kiểm tra Unit.
 - Mỗi 4 Unit có một **đề thi thử rút gọn** của cấp đang học (nghe, đọc, sắp xếp câu).
-- Xong cấp hiện tại thì tự chuyển sang cấp kế tiếp, cho đến khi đạt đích. Với HSK 3 (mặc định): 973 từ mới, ở tốc độ 8–10 từ/ngày thì mất khoảng **3,5–4 tháng**.
+- Xong cấp hiện tại thì tự chuyển sang cấp kế tiếp, cho đến khi đạt đích. Với HSK 3 (mặc định): 487 từ mới (cộng dồn 978), ở tốc độ 8–10 từ/ngày thì mất khoảng **1,5–2 tháng**; học từ đầu (978 từ) khoảng 3–4 tháng.
 
 ### 6.3 Hiệu chỉnh liên tục
 - Hằng tuần, hệ thống xem lại độ chính xác và số review tồn đọng rồi **tự điều chỉnh tốc độ** (tăng hoặc giảm từ mới / ngày).
@@ -206,8 +206,8 @@ users(id, email, phone, display_name, password_hash, password_salt,
 sessions(id, user_id, token_hash, expires_at)
 zalo_link_codes(code, user_id, expires_at)
 
-words(id, hanzi, traditional, pinyin, pinyin_numbered, meaning_en, meaning_vi,
-      vi_reviewed, pos, hsk_level, frequency)
+words(id, hanzi UNIQUE, traditional, pinyin, pinyin_numbered, meaning_en, meaning_vi,
+      vi_reviewed, pos, hsk_level, hsk_level_2021, frequency, alt_forms_json)   -- đã có (giai đoạn 3)
 grammar_points(id, code, title, structure, explanation_vi, hsk_level)
 units(id, level, order_no, title, topic)
 unit_items(unit_id, item_type('word'|'grammar'), item_id, order_no)
@@ -274,7 +274,8 @@ Secrets (`ZALO_APP_SECRET`, `ZALO_OA_REFRESH_TOKEN`, `ANTHROPIC_API_KEY`...) đ�
 | 0 | **Xác minh Zalo OA**: tạo OA, kiểm tra gói, quyền API, khung 48h | Quyết định Zalo hay Telegram làm kênh chính | 0,5 ngày |
 | 1 | Khung dự án: monorepo, Vite + Hono + D1 + Drizzle, deploy "hello" lên Cloudflare | URL chạy được, CI deploy | 1 ngày |
 | 2 | Auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký | Đăng nhập được trên production | 1–2 ngày |
-| 3 | Seed dữ liệu HSK 3.0 cấp 1–5: từ vựng, CC-CEDICT, nghĩa VI, ngữ pháp, Unit; soạn **bộ đề placement** | D1 có đủ dữ liệu | 3 ngày |
+| 3 | Seed từ vựng HSK 3.0 cấp 1–5 (đại cương 11/2025) + nghĩa EN (CC-CEDICT) + nghĩa VI (CVDICT) | Bảng `words` có 3497 từ | 1 ngày |
+| 3b | Ngữ pháp cấp 1–5, Unit theo chủ đề, danh sách chữ Hán; soạn **bộ đề placement** | D1 có đủ dữ liệu cho onboarding | 2–3 ngày |
 | 4 | Component 4 dạng bài (flashcard, trắc nghiệm, nghe TTS, sắp xếp câu) + FSRS + attempts | Làm được từng dạng bài | 3 ngày |
 | 5 | **Onboarding**: khảo sát phần A + bài kiểm tra thích ứng phần B + màn kết quả + **path builder** | Có lộ trình cá nhân sau khi đăng ký | 3 ngày |
 | 6 | Session planner theo lộ trình + trang "Hôm nay" + cron 00:00 | Có bài tập mỗi ngày | 2 ngày |
