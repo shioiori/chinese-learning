@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3)
 
-> Trạng thái: **xong giai đoạn 2 và 3 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b).
+> Trạng thái: **xong giai đoạn 2, 3 và 4 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 4 dạng bài + FSRS + attempts ở trang `/practice`; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -150,6 +150,16 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
 
 - **SRS theo từng kỹ năng**: một từ có thể có các thẻ riêng (nhận diện chữ, nghe, viết pinyin), để biết chính xác kỹ năng nào yếu.
 - Mỗi lượt trả lời ghi vào `attempts` rồi cập nhật FSRS.
+- **Chấm điểm và rating FSRS** (đã làm ở giai đoạn 4, mọi bài chấm trên server):
+
+  | Dạng bài | Thẻ SRS | Rating |
+  |---|---|---|
+  | Flashcard | `recog` | người học tự chọn 1–4 (Quên / Khó / Được / Dễ) |
+  | Trắc nghiệm | `recog` | đúng = 3, sai = 1 |
+  | Nghe | `listen` (thẻ riêng) | đúng = 3, sai = 1 |
+  | Sắp xếp câu | chưa gắn SRS | chỉ ghi `attempts` |
+
+  `user_items.status` chỉ tăng (new → learning → known → mastered), không bị hạ khi trả lời sai. Sắp xếp câu chấp nhận nhiều thứ tự đúng ngữ pháp (mỗi câu có danh sách đáp án thay thế). Tạm dùng 14 câu mẫu viết tay; giai đoạn 7 thay bằng `question_bank`.
 - **Ranh giới ngày** tính theo `Asia/Ho_Chi_Minh`.
 
 ## 8. Theo dõi tiến độ (Dashboard)
@@ -283,7 +293,7 @@ Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`...
 | 2 | Auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký | Đăng nhập được trên production | 1–2 ngày |
 | 3 | Seed từ vựng HSK 3.0 cấp 1–5 (đại cương 11/2025) + nghĩa EN (CC-CEDICT) + nghĩa VI (CVDICT) | Bảng `words` có 3497 từ | 1 ngày |
 | 3b | Ngữ pháp cấp 1–5, Unit theo chủ đề, danh sách chữ Hán; soạn **bộ đề placement** | D1 có đủ dữ liệu cho onboarding | 2–3 ngày |
-| 4 | Component 4 dạng bài (flashcard, trắc nghiệm, nghe TTS, sắp xếp câu) + FSRS + attempts | Làm được từng dạng bài | 3 ngày |
+| 4 | Component 4 dạng bài (flashcard, trắc nghiệm, nghe TTS, sắp xếp câu) + FSRS + attempts | Làm được từng dạng bài ✅ (xong local, trang `/practice`) | 3 ngày |
 | 5 | **Onboarding**: khảo sát phần A + bài kiểm tra thích ứng phần B + màn kết quả + **path builder** | Có lộ trình cá nhân sau khi đăng ký | 3 ngày |
 | 6 | Session planner theo lộ trình + trang "Hôm nay" + cron 00:00 | Có bài tập mỗi ngày | 2 ngày |
 | 7 | AI sinh question bank (batch ban đêm) + validate | Bài tập đa dạng, không lặp | 2 ngày |

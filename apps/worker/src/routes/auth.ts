@@ -3,18 +3,16 @@ import {
   loginRequestSchema,
   parseIdentifier,
   registerRequestSchema,
-  type ApiError,
   type AuthConfigResponse,
   type MeResponse,
   type PublicUser,
 } from "@cl/shared";
 import { and, eq, ne } from "drizzle-orm";
 import { Hono } from "hono";
-import type { ContentfulStatusCode } from "hono/utils/http-status";
-import type { z } from "zod";
 import type { AppEnv } from "../app";
 import { sessions, users, type UserRow } from "../db/schema";
 import { getDb } from "../lib/db";
+import { apiError, parseBody } from "../lib/http";
 import { burnPasswordCheck, hashPassword, verifyPassword } from "../lib/password";
 import {
   LOGIN_ACCOUNT_RULE,
@@ -41,33 +39,6 @@ export function toPublicUser(u: UserRow): PublicUser {
 
 export function signupAllowed(env: Env): boolean {
   return String(env.ALLOW_SIGNUP).toLowerCase() === "true";
-}
-
-function apiError(error: ApiError["error"], message?: string, fields?: Record<string, string>): ApiError {
-  return { error, ...(message ? { message } : {}), ...(fields ? { fields } : {}) };
-}
-
-/** Đọc & validate body JSON. Trả về dữ liệu hoặc { error, status } để route trả thẳng. */
-async function parseBody<S extends z.ZodType>(
-  req: Request,
-  schema: S,
-): Promise<{ ok: true; data: z.output<S> } | { ok: false; body: ApiError; status: ContentfulStatusCode }> {
-  let raw: unknown;
-  try {
-    raw = await req.json();
-  } catch {
-    return { ok: false, body: apiError("validation_error", "Body không phải JSON hợp lệ"), status: 400 };
-  }
-  const r = schema.safeParse(raw);
-  if (!r.success) {
-    const fields: Record<string, string> = {};
-    for (const issue of r.error.issues) {
-      const k = issue.path.join(".") || "_";
-      fields[k] ??= issue.message;
-    }
-    return { ok: false, body: apiError("validation_error", "Dữ liệu không hợp lệ", fields), status: 400 };
-  }
-  return { ok: true, data: r.data };
 }
 
 export const authRoutes = new Hono<AppEnv>();

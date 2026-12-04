@@ -1,13 +1,19 @@
 import {
   apiErrorSchema,
+  attemptResponseSchema,
   authConfigResponseSchema,
   healthResponseSchema,
   meResponseSchema,
+  practiceResponseSchema,
+  type AttemptRequest,
+  type AttemptResponse,
   type AuthConfigResponse,
   type ChangePasswordRequest,
   type HealthResponse,
   type LoginRequest,
   type MeResponse,
+  type PracticeQuery,
+  type PracticeResponse,
   type RegisterRequest,
 } from "@cl/shared";
 
@@ -23,6 +29,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: "Sai tên đăng nhập/email hoặc mật khẩu",
   too_many_attempts: "Thử quá nhiều lần. Vui lòng thử lại sau ít phút.",
   unauthorized: "Bạn cần đăng nhập",
+  not_found: "Không tìm thấy dữ liệu",
   internal_error: "Lỗi máy chủ, vui lòng thử lại",
 };
 
@@ -74,4 +81,10 @@ export const api = {
   login: (b: LoginRequest): Promise<MeResponse> => request("POST", "/api/auth/login", meResponseSchema, b),
   logout: () => request("POST", "/api/auth/logout", okSchema, {}),
   changePassword: (b: ChangePasswordRequest) => request("POST", "/api/auth/change-password", okSchema, b),
+  practice: (q: PracticeQuery): Promise<PracticeResponse> => {
+    const params = new URLSearchParams({ type: q.type, level: String(q.level ?? 1), limit: String(q.limit ?? 10) });
+    return request("GET", `/api/practice?${params}`, practiceResponseSchema);
+  },
+  attempt: (b: AttemptRequest): Promise<AttemptResponse> =>
+    request("POST", "/api/practice/attempts", attemptResponseSchema, b),
 };

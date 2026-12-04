@@ -2,6 +2,7 @@ import { Link, NavLink, Route, Routes, useNavigate } from "react-router";
 import { RequireAuth, RequireGuest, useLogout, useMe } from "./features/auth/auth";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { PracticePage } from "./pages/PracticePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
@@ -15,6 +16,9 @@ function UserMenu() {
   return (
     <div className="flex items-center gap-4 text-sm">
       <span className="hidden text-stone-500 sm:inline">Xin chào, {me.data.displayName}</span>
+      <NavLink to="/practice" className={linkCls}>
+        Luyện tập
+      </NavLink>
       <NavLink to="/settings" className={linkCls}>
         Cài đặt
       </NavLink>
@@ -46,6 +50,7 @@ export function App() {
           <Route path="/login" element={<RequireGuest><LoginPage /></RequireGuest>} />
           <Route path="/register" element={<RequireGuest><RegisterPage /></RequireGuest>} />
           <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
+          <Route path="/practice" element={<RequireAuth><PracticePage /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
           <Route path="*" element={<p>Không tìm thấy trang.</p>} />
         </Routes>
