@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3)
 
-> Trạng thái: **xong giai đoạn 1** (khung dự án chạy local; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm).
+> Trạng thái: **xong giai đoạn 2 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -12,7 +12,7 @@
 - **Lộ trình bám theo trình độ người dùng là chính.** HSK 3 là mục tiêu mặc định và có nội dung được đầu tư kỹ nhất, nhưng điểm xuất phát, tốc độ và mục tiêu đều cá nhân hoá.
 - Có bài tập mỗi ngày, được sinh **theo tiến độ học**: từ mới + ôn lại kiến thức cũ (SRS) + luyện kỹ năng còn yếu.
 - Bốn dạng bài: Flashcard SRS, trắc nghiệm, nghe (TTS), sắp xếp câu / ngữ pháp. Không bắt buộc ngày nào cũng đủ 4 dạng; hệ thống tự phân phối.
-- Thông báo qua **Zalo OA**:
+- Thông báo qua **Telegram bot** (miễn phí, push lên điện thoại), gửi tới tài khoản Telegram người dùng đã liên kết:
   - 20:00 (giờ VN) mà bài hôm nay chưa xong thì gửi nhắc nhở.
   - Làm xong bài thì gửi tóm tắt kết quả.
 - Hiện chỉ có 1 người dùng, nhưng vẫn có đăng ký / đăng nhập đầy đủ. Có cờ để khoá đăng ký sau khi đã tạo tài khoản.
@@ -25,20 +25,19 @@
 │  Worker "chinese-learning"  (1 Worker duy nhất)                    │
 │   ├─ Static assets: React SPA (Vite build)                         │
 │   ├─ /api/*   : Hono router (auth, lessons, exercises, progress)   │
-│   ├─ /webhook/zalo : nhận sự kiện follow / tin nhắn từ Zalo OA     │
+│   ├─ /webhook/telegram : nhận update từ bot (lệnh /start để liên kết)│
 │   └─ scheduled(): Cron Triggers                                    │
 │        • 17:00 UTC (00:00 VN) : sinh bài tập ngày mới              │
 │        • 13:00 UTC (20:00 VN) : kiểm tra & nhắc bài chưa làm       │
-│        • mỗi 12h              : refresh Zalo OA access token       │
 │                                                                    │
 │  D1 (SQLite) : users, sessions, từ vựng, ngữ pháp, tiến độ, SRS... │
-│  KV          : Zalo token, cache nhẹ                               │
+│  KV          : rate limit đăng nhập, cache nhẹ                     │
 │  R2 (tuỳ chọn, giai đoạn sau) : file audio TTS đã sinh sẵn         │
 └────────────────────────────────────────────────────────────────────┘
           │                                   │
           ▼                                   ▼
-   Zalo OA OpenAPI                     LLM API (Claude Haiku hoặc
-   (gửi tin tư vấn)                    Workers AI) sinh câu hỏi
+   Telegram Bot API                    LLM API (Claude Haiku hoặc
+   (sendMessage, setWebhook)           Workers AI) sinh câu hỏi
 ```
 
 Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Cloudflare đang dồn Pages vào Workers, một Worker thì deploy một lệnh, dùng chung binding D1/KV, cron chạy cùng chỗ.
@@ -55,7 +54,7 @@ Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Clou
 | SRS | `ts-fsrs` (thuật toán FSRS) |
 | TTS | Giai đoạn 1: Web Speech API (`zh-CN`) trên trình duyệt. Giai đoạn sau: sinh sẵn bằng Workers AI (MeloTTS) và lưu R2 |
 | AI sinh bài | Claude Haiku qua API (hoặc Workers AI để tiết kiệm). Chạy batch ban đêm, không gọi lúc người dùng đang làm bài |
-| Test | Vitest (test Hono qua `app.request()` với env giả). Cân nhắc `@cloudflare/vitest-pool-workers` khi cần D1 thật trong test. Playwright cho vài luồng chính |
+| Test | Vitest + `@cloudflare/vitest-plugin` (test chạy trong runtime Workers, D1/KV thật, migration áp trước mỗi lần chạy). Playwright cho vài luồng chính |
 | Monorepo | **npm workspaces** (máy dev không có pnpm/corepack): `apps/web`, `apps/worker`, `packages/shared` |
 
 ## 4. Nguồn nội dung
@@ -163,34 +162,41 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
 - Dự báo số review ngày mai.
 - Lịch sử điểm đề thi thử.
 
-## 9. Thông báo Zalo OA
+## 9. Thông báo qua Telegram bot
 
-### 9.1 Liên kết tài khoản
-Zalo OA API **không gửi được tới số điện thoại**. Nó gửi tới `user_id` của người đã follow OA. Vì vậy:
-1. Đăng ký web vẫn lưu số điện thoại (để hiển thị và phòng khi sau này chuyển sang ZNS).
-2. Trang Cài đặt hiện mã liên kết, vd `LK-482913`, hết hạn sau 10 phút.
-3. Người dùng follow OA và nhắn mã đó vào OA.
-4. Webhook `/webhook/zalo` nhận tin, khớp mã, lưu `zalo_user_id` vào user. Webhook phải xác thực chữ ký (MAC) từ Zalo.
+Lý do chọn: miễn phí, API chính thức, không cần brandname hay khung 48 giờ, chạy tốt trên Workers. Tin bot hiện thành push notification trên điện thoại (Android / iOS) như tin nhắn Telegram thường. (Đã cân nhắc và loại: Zalo OA vì có thể phải trả phí và bị giới hạn 48 giờ; SMS vì tốn tiền và phải đăng ký brandname.)
 
-### 9.2 Sự kiện gửi tin
-| Sự kiện | Khi nào | Nội dung |
+### 9.1 Thiết lập bot (giai đoạn 0, làm 1 lần)
+- Chat với `@BotFather`, gõ `/newbot` để nhận **bot token**. Lưu token bằng `wrangler secret put TELEGRAM_BOT_TOKEN`, **không commit**.
+- Tạo một chuỗi ngẫu nhiên làm `TELEGRAM_WEBHOOK_SECRET` (cũng lưu bằng secret).
+- Sau khi deploy, gọi `setWebhook` một lần: url = `https://<domain>/webhook/telegram`, `secret_token` = giá trị trên, `allowed_updates=["message"]`. Có script trong `scripts/` để làm việc này.
+
+### 9.2 Liên kết tài khoản
+1. Trang Cài đặt có nút **"Kết nối Telegram"**. Server sinh mã ngẫu nhiên dùng một lần (hết hạn 10 phút), lưu **hash** của mã vào `telegram_link_codes`.
+2. Nút mở deep link `https://t.me/<bot_username>?start=<mã>`. Người dùng bấm **Start** trong Telegram.
+3. Telegram gửi `/start <mã>` tới `/webhook/telegram`. Worker:
+   - Kiểm header `X-Telegram-Bot-Api-Secret-Token`, sai thì trả 401.
+   - Khớp mã (còn hạn, chưa dùng), lưu `telegram_chat_id` vào user, đánh dấu mã đã dùng.
+   - Trả lời trong chat: "✅ Đã kết nối với tài khoản <tên>".
+4. Có nút **"Ngắt kết nối"**. Nếu người dùng chặn bot (API trả 403), tự xoá `telegram_chat_id` và báo trên Dashboard.
+5. Tin `/start` không kèm mã, hoặc mã sai: bot trả lời hướng dẫn vào web để lấy link. Bot **không** nhận lệnh nào khác.
+
+### 9.3 Sự kiện gửi tin
+| Sự kiện | Khi nào | Nội dung (ví dụ) |
 |---|---|---|
-| Nhắc bài | Cron 20:00 VN, nếu `daily_session.status != completed` | "Hôm nay bạn còn X câu chưa làm" + link |
-| Hoàn thành | Ngay khi hoàn tất session (gọi trong `ctx.waitUntil`) | Điểm, số từ mới, streak, review ngày mai |
+| Nhắc bài | Cron 20:00 VN, nếu `daily_session.status != completed` | "📚 Hôm nay bạn còn **18 câu** chưa làm." + nút **[Vào học ngay]** |
+| Hoàn thành | Ngay khi hoàn tất session (gọi trong `ctx.waitUntil`) | "🎉 Xong bài hôm nay! Đúng 32/40 · +8 từ mới · chuỗi 12 ngày 🔥" |
 
-- Bảng `notification_log` có khoá unique `(user_id, date, type)` để không gửi trùng khi cron chạy lại.
-- Access token OA được lưu trong KV; cron refresh mỗi 12h. Refresh token chỉ dùng được một lần nên phải lưu lại token mới ngay.
-- Thiết kế interface `Notifier` để sau này thêm Telegram hoặc email làm kênh dự phòng mà không sửa logic.
-
-### 9.3 ⚠️ Rủi ro chính sách Zalo (cần xác minh trước khi code phần này)
-- **Khung tương tác**: theo tài liệu bên thứ ba, tin Tư vấn qua API chỉ gửi miễn phí trong khoảng **48 giờ** kể từ lần cuối người dùng tương tác với OA. Ngoài khung thì tính phí hoặc bị giới hạn. Nếu bạn không nhắn gì vào OA vài ngày, tin nhắc 20:00 có thể **không gửi được**.
-  - Cách giảm thiểu: tin nhắn có nút trả lời nhanh (vd "👍 Đã nhận") để mỗi lần bấm là một lần tương tác.
-- **Gói OA**: một số nguồn cho biết OpenAPI chỉ mở từ **gói trả phí** (khoảng 1–2,5 triệu đồng/năm). Các nguồn mâu thuẫn nhau, cần kiểm tra trên trang chính thức Zalo for Developers / OA Manager.
-- Nếu chi phí hoặc giới hạn không chấp nhận được: dùng **Telegram bot** (miễn phí, không giới hạn khung) làm kênh chính, giữ Zalo làm tuỳ chọn.
+- Gửi bằng `sendMessage` (`parse_mode: "HTML"`, có escape nội dung), nút là `inline_keyboard` dạng URL.
+- Bảng `notification_log` có khoá unique `(user_id, date, type)` để không gửi trùng khi cron chạy lại hoặc khi người dùng nộp bài nhiều lần.
+- Lỗi 429 thì chờ đúng `retry_after` rồi thử lại. Lỗi mạng / 5xx thì thử lại tối đa 2 lần. Vẫn lỗi thì ghi `status=failed` và báo trên Dashboard.
+- Cài đặt có công tắc bật / tắt từng loại tin (nhắc bài, hoàn thành).
+- Interface `Notifier` (`send(userId, message)`) tách khỏi logic. `TelegramNotifier` là implementation chính. `ConsoleNotifier` dùng khi dev (biến `NOTIFIER=console`) chỉ ghi log. Sau này có thể thêm Web Push mà không sửa logic.
 
 ## 10. Xác thực
 
-- Đăng ký bằng email hoặc số điện thoại, mật khẩu, tên hiển thị.
+- Đăng ký: **tên hiển thị, tên đăng nhập, email, mật khẩu — tất cả bắt buộc**. Tên đăng nhập 3–32 ký tự (a-z, số, `_`, `.`; bắt đầu bằng chữ cái), lưu chữ thường; email cũng lưu chữ thường. Cả hai đều unique.
+- Đăng nhập bằng **tên đăng nhập hoặc email** trong cùng một ô (có `@` thì coi là email). Không thu thập số điện thoại; thông báo đi qua Telegram (liên kết trong Cài đặt).
 - Mật khẩu băm PBKDF2-SHA256 (≥100k vòng, salt riêng), dùng WebCrypto nên không cần thư viện native.
 - Session: token ngẫu nhiên, lưu **hash** trong D1, cookie `HttpOnly; Secure; SameSite=Lax`, hạn 30 ngày, tự gia hạn.
 - Rate limit đăng nhập (đếm trong KV theo IP và tài khoản).
@@ -200,11 +206,11 @@ Zalo OA API **không gửi được tới số điện thoại**. Nó gửi tớ
 ## 11. Schema D1 (phác thảo)
 
 ```
-users(id, email, phone, display_name, password_hash, password_salt,
+users(id, username, email, display_name, password_hash, password_salt,
       daily_new_quota, daily_minutes,
-      zalo_user_id, timezone, created_at)
+      telegram_chat_id, notify_reminder, notify_completed, timezone, created_at)
 sessions(id, user_id, token_hash, expires_at)
-zalo_link_codes(code, user_id, expires_at)
+telegram_link_codes(code_hash, user_id, expires_at, used_at)
 
 words(id, hanzi, traditional, pinyin, pinyin_numbered, meaning_en, meaning_vi,
       vi_reviewed, pos, hsk_level, frequency)
@@ -252,26 +258,27 @@ chinese-learning/
 │  │     └─ lib/           # api client, tts, pinyin utils
 │  └─ worker/              # Cloudflare Worker (Hono)
 │     ├─ src/
-│     │  ├─ routes/        # auth, today, attempts, progress, settings, webhook-zalo
-│     │  ├─ services/      # placement, path-builder, session-planner, srs, question-gen, notifier/{zalo,telegram}
-│     │  ├─ cron/          # generate-daily, evening-reminder, refresh-zalo-token
+│     │  ├─ routes/        # auth, today, attempts, progress, settings, telegram-link, webhook-telegram
+│     │  ├─ services/      # placement, path-builder, session-planner, srs, question-gen, notifier/{telegram,console}
+│     │  ├─ cron/          # generate-daily, evening-reminder
 │     │  └─ db/            # drizzle schema
 │     ├─ migrations/
 │     └─ wrangler.jsonc
 ├─ packages/shared/        # Zod schemas, types, hằng số
+├─ scripts/set-telegram-webhook.ts  # gọi setWebhook sau khi deploy
 ├─ scripts/seed/           # import dataset HSK 3.0, CC-CEDICT, sinh nghĩa VI, bộ đề placement
 ├─ .gitignore              # gồm .claude/, .dev.vars
 ├─ CLAUDE.md               # trỏ tới PLAN.md cho mọi session
 └─ PLAN.md
 ```
 
-Secrets (`ZALO_APP_SECRET`, `ZALO_OA_REFRESH_TOKEN`, `ANTHROPIC_API_KEY`...) để trong `wrangler secret` và `.dev.vars` (local, không commit).
+Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`...) để trong `wrangler secret` và `.dev.vars` (local, không commit).
 
 ## 13. Các giai đoạn triển khai
 
 | # | Giai đoạn | Kết quả | Ước lượng |
 |---|---|---|---|
-| 0 | **Xác minh Zalo OA**: tạo OA, kiểm tra gói, quyền API, khung 48h | Quyết định Zalo hay Telegram làm kênh chính | 0,5 ngày |
+| 0 | **Tạo Telegram bot** qua @BotFather, lưu token bằng secret | Có bot token | 10 phút |
 | 1 | Khung dự án: monorepo, Vite + Hono + D1 + Drizzle, deploy "hello" lên Cloudflare | URL chạy được, CI deploy | 1 ngày |
 | 2 | Auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký | Đăng nhập được trên production | 1–2 ngày |
 | 3 | Seed dữ liệu HSK 3.0 cấp 1–5: từ vựng, CC-CEDICT, nghĩa VI, ngữ pháp, Unit; soạn **bộ đề placement** | D1 có đủ dữ liệu | 3 ngày |
@@ -280,20 +287,19 @@ Secrets (`ZALO_APP_SECRET`, `ZALO_OA_REFRESH_TOKEN`, `ANTHROPIC_API_KEY`...) đ�
 | 6 | Session planner theo lộ trình + trang "Hôm nay" + cron 00:00 | Có bài tập mỗi ngày | 2 ngày |
 | 7 | AI sinh question bank (batch ban đêm) + validate | Bài tập đa dạng, không lặp | 2 ngày |
 | 8 | Dashboard tiến độ + hiệu chỉnh lộ trình hằng tuần | Theo dõi tiến độ đầy đủ | 2 ngày |
-| 9 | Thông báo: liên kết Zalo, webhook, cron 20:00, tin hoàn thành, refresh token | Nhận tin nhắn Zalo thật | 2 ngày |
+| 9 | Thông báo: liên kết Telegram (deep link + webhook), `TelegramNotifier`, cron 20:00, tin hoàn thành, công tắc bật/tắt | Nhận tin Telegram thật | 1,5 ngày |
 | 10 | Bài kiểm tra Unit, đề thi thử, PWA (cài lên điện thoại), audio R2 | Hoàn thiện | 3 ngày |
 
-Tổng: khoảng **4–5 tuần** làm part-time. Giai đoạn 0 nên làm trước vì nó quyết định thiết kế phần thông báo.
+Tổng: khoảng **4–5 tuần** làm part-time. Giai đoạn 0 chỉ mất vài phút, làm lúc nào cũng được trước giai đoạn 9.
 
 ## 14. Chi phí dự kiến
 
 - Cloudflare Workers / D1 / KV: **miễn phí** ở quy mô 1 người dùng.
 - LLM sinh bài: batch ban đêm bằng model nhỏ, ước tính **dưới 1–2 USD/tháng**. Dùng Workers AI thì gần như miễn phí, nhưng chất lượng tiếng Trung cần thử.
-- Zalo OA: **0đ đến vài triệu đồng/năm**, tuỳ kết quả giai đoạn 0.
+- Telegram Bot API: **miễn phí**.
 
 ## 15. Câu hỏi còn mở
 
-1. Kênh thông báo chính: Zalo OA (có thể tốn phí, giới hạn 48h) hay Telegram? Chờ kết quả giai đoạn 0.
-2. Đã có tên miền riêng chưa, hay dùng `*.workers.dev`?
-3. LLM: Claude API (cần API key) hay Workers AI?
-4. Có cần luyện viết chữ Hán (stroke order, vd `hanzi-writer`) không? Hiện chưa nằm trong phạm vi.
+1. Đã có tên miền riêng chưa, hay dùng `*.workers.dev`?
+2. LLM: Claude API (cần API key) hay Workers AI?
+3. Có cần luyện viết chữ Hán (stroke order, vd `hanzi-writer`) không? Hiện chưa nằm trong phạm vi.

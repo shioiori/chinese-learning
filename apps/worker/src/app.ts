@@ -1,9 +1,13 @@
 import { Hono } from "hono";
 import type { HealthResponse } from "@cl/shared";
+import { requireJsonForMutations } from "./middleware/auth";
+import { authRoutes } from "./routes/auth";
 
 export type AppEnv = { Bindings: Env };
 
 export const app = new Hono<AppEnv>();
+
+app.use("/api/*", requireJsonForMutations);
 
 app.get("/api/health", async (c) => {
   let db: HealthResponse["db"] = "ok";
@@ -16,6 +20,8 @@ app.get("/api/health", async (c) => {
   const body: HealthResponse = { ok: true, time: new Date().toISOString(), db };
   return c.json(body);
 });
+
+app.route("/api/auth", authRoutes);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

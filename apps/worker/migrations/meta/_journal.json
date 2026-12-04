@@ -8,6 +8,13 @@
       "when": 1796394353118,
       "tag": "0000_wooden_spectrum",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796395528529,
+      "tag": "0001_auth",
+      "breakpoints": true
     }
   ]
 }

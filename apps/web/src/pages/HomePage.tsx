@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchHealth } from "../lib/api";
+import { api } from "../lib/api";
 
 export function HomePage() {
-  const health = useQuery({ queryKey: ["health"], queryFn: fetchHealth });
+  const health = useQuery({ queryKey: ["health"], queryFn: api.health });
 
   return (
     <section className="space-y-4">

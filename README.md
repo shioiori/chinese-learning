@@ -43,6 +43,13 @@ npm run build
 ```bash
 npx wrangler login
 npx wrangler d1 create chinese-learning     # dán database_id vào apps/worker/wrangler.jsonc
+npx wrangler kv namespace create KV         # dán id vào kv_namespaces trong wrangler.jsonc (rate limit đăng nhập)
 npm run db:migrate:remote
 npm run deploy
 ```
+
+## Đăng nhập & khoá đăng ký
+
+- Đăng ký cần tên hiển thị, tên đăng nhập, email, mật khẩu (đều bắt buộc). Đăng nhập bằng tên đăng nhập hoặc email. Mật khẩu tối thiểu 8 ký tự.
+- Sau khi tạo xong tài khoản của mình, đặt `ALLOW_SIGNUP` thành `"false"` trong `apps/worker/wrangler.jsonc` (mục `vars`) rồi deploy lại để khoá đăng ký.
+- Quên mật khẩu: tạm thời reset bằng `wrangler d1 execute` (chưa có gửi email).
