@@ -1,0 +1,23 @@
+{
+  "name": "chinese-learning",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n worker,web -c yellow,cyan \"npm run dev -w @cl/worker\" \"npm run dev -w @cl/web\"",
+    "build": "npm run build -w @cl/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run db:generate -w @cl/worker",
+    "db:migrate:local": "npm run db:migrate:local -w @cl/worker",
+    "db:migrate:remote": "npm run db:migrate:remote -w @cl/worker",
+    "deploy": "npm run build && npm run deploy -w @cl/worker"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2"
+  }
+}

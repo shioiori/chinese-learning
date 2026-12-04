@@ -1,0 +1,41 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "chinese-learning",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // SPA build từ apps/web. /api/* và /webhook/* đi vào Worker trước,
+  // mọi đường dẫn khác trả về index.html (client-side routing).
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    // /__scheduled: để `wrangler dev --test-scheduled` kích hoạt cron khi dev (production trả 404).
+    "run_worker_first": ["/api/*", "/webhook/*", "/__scheduled"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "chinese-learning",
+      // Tạo DB thật bằng `npx wrangler d1 create chinese-learning` rồi dán id vào đây trước khi deploy.
+      // Chạy local (--local) không cần id thật.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Giờ UTC. VN = UTC+7.
+  "triggers": {
+    "crons": [
+      "0 17 * * *",   // 00:00 VN: sinh bài tập ngày mới
+      "0 13 * * *",   // 20:00 VN: nhắc bài chưa làm
+      "0 */12 * * *"  // mỗi 12h: refresh token Zalo OA
+    ]
+  },
+
+  "vars": {
+    "ALLOW_SIGNUP": "true"
+  }
+}
