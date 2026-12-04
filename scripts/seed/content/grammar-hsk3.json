@@ -1,0 +1,1669 @@
+{
+  "level": 3,
+  "points": [
+    {
+      "code": "G3-001",
+      "category": "Đại từ",
+      "title": "咱们 (chúng ta, gồm cả người nghe)",
+      "structure": "咱们 + V…",
+      "explanation_vi": "咱们 nghĩa là “chúng ta”, luôn bao gồm cả người nghe; hay dùng trong khẩu ngữ, nhất là khi rủ rê. 我们 có thể gồm hoặc không gồm người nghe.",
+      "examples": [
+        {
+          "zh": "咱们一起去公园走走吧。",
+          "pinyin": "Zánmen yìqǐ qù gōngyuán zǒuzou ba.",
+          "vi": "Chúng ta cùng đi dạo công viên nhé."
+        },
+        {
+          "zh": "咱们是邻居，有事就说。",
+          "pinyin": "Zánmen shì línjū, yǒu shì jiù shuō.",
+          "vi": "Chúng ta là hàng xóm, có việc gì cứ nói."
+        }
+      ],
+      "allow": [
+        "有事"
+      ]
+    },
+    {
+      "code": "G3-002",
+      "category": "Động từ",
+      "title": "听说 (nghe nói)",
+      "structure": "听说 + mệnh đề; 听 + người + 说 + mệnh đề",
+      "explanation_vi": "Dùng để thuật lại thông tin nghe được từ người khác. Muốn nói rõ nghe ai nói thì chen người đó vào giữa: 听他说…",
+      "examples": [
+        {
+          "zh": "听说你要结婚了，是真的吗？",
+          "pinyin": "Tīngshuō nǐ yào jiéhūn le, shì zhēn de ma?",
+          "vi": "Nghe nói bạn sắp kết hôn, thật không?"
+        },
+        {
+          "zh": "我听王老师说，明天不上课。",
+          "pinyin": "Wǒ tīng Wáng lǎoshī shuō, míngtiān bú shàngkè.",
+          "vi": "Tôi nghe thầy Vương nói ngày mai không học."
+        }
+      ],
+      "allow": [
+        "真的"
+      ]
+    },
+    {
+      "code": "G3-003",
+      "category": "Bổ ngữ",
+      "title": "Bổ ngữ kết quả 到",
+      "structure": "V + 到 + O (遇到, 找到, 收到, 看到)",
+      "explanation_vi": "到 sau động từ cho biết hành động đạt được mục đích hoặc chạm tới đối tượng. Phủ định dùng 没: 没找到.",
+      "examples": [
+        {
+          "zh": "我在路上遇到了一个老同学。",
+          "pinyin": "Wǒ zài lùshang yùdào le yí ge lǎo tóngxué.",
+          "vi": "Trên đường tôi gặp một người bạn học cũ."
+        },
+        {
+          "zh": "你的书我找了半天，还没找到。",
+          "pinyin": "Nǐ de shū wǒ zhǎo le bàntiān, hái méi zhǎodào.",
+          "vi": "Sách của bạn tôi tìm mãi mà vẫn chưa thấy."
+        }
+      ],
+      "allow": [
+        "没",
+        "找到"
+      ]
+    },
+    {
+      "code": "G3-004",
+      "category": "Kiểu câu",
+      "title": "Câu kiêm ngữ với 请 / 叫",
+      "structure": "A + 请 / 叫 + B + V…",
+      "explanation_vi": "B vừa là tân ngữ của 请/叫, vừa là chủ ngữ của động từ sau. 请 lịch sự (mời, nhờ), 叫 thân mật hoặc mang tính sai bảo.",
+      "examples": [
+        {
+          "zh": "他请我们去他家做客。",
+          "pinyin": "Tā qǐng wǒmen qù tā jiā zuòkè.",
+          "vi": "Anh ấy mời chúng tôi đến nhà chơi."
+        },
+        {
+          "zh": "妈妈叫我早点儿回家。",
+          "pinyin": "Māma jiào wǒ zǎodiǎnr huí jiā.",
+          "vi": "Mẹ bảo tôi về nhà sớm một chút."
+        }
+      ],
+      "allow": [
+        "回家"
+      ]
+    },
+    {
+      "code": "G3-005",
+      "category": "So sánh",
+      "title": "A 像 B 一样",
+      "structure": "A + 像 + B + 一样 (+ tính từ)",
+      "explanation_vi": "So sánh A giống B, có thể kèm tính từ nói giống ở điểm nào. Thường dùng để ví von.",
+      "examples": [
+        {
+          "zh": "她对我像妈妈一样好。",
+          "pinyin": "Tā duì wǒ xiàng māma yíyàng hǎo.",
+          "vi": "Cô ấy đối xử với tôi tốt như mẹ."
+        },
+        {
+          "zh": "这个孩子像他爸爸一样高。",
+          "pinyin": "Zhège háizi xiàng tā bàba yíyàng gāo.",
+          "vi": "Đứa bé này cao như bố nó."
+        }
+      ]
+    },
+    {
+      "code": "G3-006",
+      "category": "So sánh",
+      "title": "A 跟 B 一样 / 不一样",
+      "structure": "A + 跟 + B + 一样 / 不一样 (+ tính từ)",
+      "explanation_vi": "So sánh ngang bằng. 一样 đứng một mình nghĩa là giống nhau; thêm tính từ sau để nói giống ở mặt nào. Phủ định: 跟…不一样.",
+      "examples": [
+        {
+          "zh": "我的生活习惯跟我姐姐不一样。",
+          "pinyin": "Wǒ de shēnghuó xíguàn gēn wǒ jiějie bù yíyàng.",
+          "vi": "Thói quen sinh hoạt của tôi khác chị gái."
+        },
+        {
+          "zh": "弟弟跟哥哥一样高。",
+          "pinyin": "Dìdi gēn gēge yíyàng gāo.",
+          "vi": "Em trai cao bằng anh trai."
+        }
+      ]
+    },
+    {
+      "code": "G3-007",
+      "category": "Phó từ",
+      "title": "一直 (luôn, suốt, mãi)",
+      "structure": "一直 + V / tính từ",
+      "explanation_vi": "Diễn tả hành động hay trạng thái kéo dài liên tục không đổi. Cũng dùng chỉ hướng: 一直走 (đi thẳng).",
+      "examples": [
+        {
+          "zh": "爷爷一直住在这个小区。",
+          "pinyin": "Yéye yìzhí zhù zài zhège xiǎoqū.",
+          "vi": "Ông nội luôn sống ở khu nhà này."
+        },
+        {
+          "zh": "从这儿一直往前走就到了。",
+          "pinyin": "Cóng zhèr yìzhí wǎng qián zǒu jiù dào le.",
+          "vi": "Từ đây cứ đi thẳng là tới."
+        }
+      ]
+    },
+    {
+      "code": "G3-008",
+      "category": "So sánh",
+      "title": "A 比 B 更 / 还 + tính từ",
+      "structure": "A + 比 + B + 更 / 还 + tính từ",
+      "explanation_vi": "Thêm 更 hoặc 还 để nhấn mạnh A còn hơn B (ngụ ý B vốn đã có tính chất đó). Không dùng 很, 非常 trong câu 比.",
+      "examples": [
+        {
+          "zh": "妹妹比姐姐还瘦。",
+          "pinyin": "Mèimei bǐ jiějie hái shòu.",
+          "vi": "Em gái còn gầy hơn chị."
+        },
+        {
+          "zh": "今年的西瓜比去年更甜。",
+          "pinyin": "Jīnnián de xīguā bǐ qùnián gèng tián.",
+          "vi": "Dưa hấu năm nay còn ngọt hơn năm ngoái."
+        }
+      ]
+    },
+    {
+      "code": "G3-009",
+      "category": "So sánh",
+      "title": "A 比 B + tính từ + số lượng",
+      "structure": "A + 比 + B + tính từ + số lượng (三岁 / 五公斤)",
+      "explanation_vi": "Nói rõ chênh lệch bao nhiêu bằng cách đặt số lượng sau tính từ: 他比我大三岁 (anh ấy hơn tôi ba tuổi).",
+      "examples": [
+        {
+          "zh": "我哥哥比我大三岁。",
+          "pinyin": "Wǒ gēge bǐ wǒ dà sān suì.",
+          "vi": "Anh trai tôi hơn tôi ba tuổi."
+        },
+        {
+          "zh": "这个月我比上个月胖了两公斤。",
+          "pinyin": "Zhège yuè wǒ bǐ shàng ge yuè pàng le liǎng gōngjīn.",
+          "vi": "Tháng này tôi béo hơn tháng trước hai cân."
+        }
+      ],
+      "allow": [
+        "上个月"
+      ]
+    },
+    {
+      "code": "G3-010",
+      "category": "So sánh",
+      "title": "So sánh với bổ ngữ trình độ: V 得比…",
+      "structure": "A + V + 得 + 比 + B + tính từ; A + 比 + B + V + 得 + tính từ",
+      "explanation_vi": "So sánh cách làm một việc. 比 có thể đứng trước hoặc sau 得: 他跑得比我快 = 他比我跑得快.",
+      "examples": [
+        {
+          "zh": "妹妹游泳游得比我快多了。",
+          "pinyin": "Mèimei yóuyǒng yóu de bǐ wǒ kuài duō le.",
+          "vi": "Em gái bơi nhanh hơn tôi nhiều."
+        },
+        {
+          "zh": "小红比小明写得好。",
+          "pinyin": "Xiǎo Hóng bǐ Xiǎo Míng xiě de hǎo.",
+          "vi": "Tiểu Hồng viết đẹp hơn Tiểu Minh."
+        }
+      ]
+    },
+    {
+      "code": "G3-011",
+      "category": "Phó từ",
+      "title": "好像 (hình như, giống như)",
+      "structure": "好像 + mệnh đề / V; 好像 + N + 一样",
+      "explanation_vi": "Diễn tả phỏng đoán không chắc chắn (hình như) hoặc so sánh ví von (giống như).",
+      "examples": [
+        {
+          "zh": "他好像感冒了，一直不说话。",
+          "pinyin": "Tā hǎoxiàng gǎnmào le, yìzhí bù shuōhuà.",
+          "vi": "Hình như anh ấy bị cảm, cứ im lặng suốt."
+        },
+        {
+          "zh": "她的头发长长的，好像她妈妈。",
+          "pinyin": "Tā de tóufa chángcháng de, hǎoxiàng tā māma.",
+          "vi": "Tóc cô bé dài dài, giống như mẹ cô bé."
+        }
+      ]
+    },
+    {
+      "code": "G3-012",
+      "category": "Động từ năng nguyện",
+      "title": "应该 / 该 (nên, phải)",
+      "structure": "应该 / 该 + V; 不应该 + V",
+      "explanation_vi": "Nói điều nên làm theo lẽ thường. 该 ngắn gọn hơn, hay dùng trong khẩu ngữ: 该睡觉了 (đến lúc phải ngủ rồi).",
+      "examples": [
+        {
+          "zh": "你发烧了，应该去医院看看。",
+          "pinyin": "Nǐ fāshāo le, yīnggāi qù yīyuàn kànkan.",
+          "vi": "Bạn sốt rồi, nên đi bệnh viện khám."
+        },
+        {
+          "zh": "十一点了，该睡觉了。",
+          "pinyin": "Shíyī diǎn le, gāi shuìjiào le.",
+          "vi": "Mười một giờ rồi, phải đi ngủ thôi."
+        }
+      ]
+    },
+    {
+      "code": "G3-013",
+      "category": "Phó từ",
+      "title": "必须 (bắt buộc phải)",
+      "structure": "必须 + V; phủ định: 不用 / 不必",
+      "explanation_vi": "Mạnh hơn 应该, chỉ việc bắt buộc. Phủ định không nói 不必须 mà nói 不用 (không cần).",
+      "examples": [
+        {
+          "zh": "病人必须多休息。",
+          "pinyin": "Bìngrén bìxū duō xiūxi.",
+          "vi": "Người bệnh bắt buộc phải nghỉ ngơi nhiều."
+        },
+        {
+          "zh": "明天的会你必须参加，我不用去。",
+          "pinyin": "Míngtiān de huì nǐ bìxū cānjiā, wǒ búyòng qù.",
+          "vi": "Cuộc họp ngày mai bạn bắt buộc phải dự, tôi thì không cần đi."
+        }
+      ]
+    },
+    {
+      "code": "G3-014",
+      "category": "Phó từ",
+      "title": "最好 (tốt nhất là)",
+      "structure": "(主语) + 最好 + V / 最好不要 + V",
+      "explanation_vi": "Dùng để khuyên: làm việc gì là tốt nhất. Phủ định: 最好别 / 最好不要.",
+      "examples": [
+        {
+          "zh": "感冒的时候最好多喝水。",
+          "pinyin": "Gǎnmào de shíhou zuìhǎo duō hē shuǐ.",
+          "vi": "Khi bị cảm tốt nhất là uống nhiều nước."
+        },
+        {
+          "zh": "晚上你最好别吃太多。",
+          "pinyin": "Wǎnshang nǐ zuìhǎo bié chī tài duō.",
+          "vi": "Buổi tối tốt nhất bạn đừng ăn quá nhiều."
+        }
+      ]
+    },
+    {
+      "code": "G3-015",
+      "category": "Phó từ",
+      "title": "越来越 + tính từ / động từ tâm lý",
+      "structure": "越来越 + tính từ / 喜欢…",
+      "explanation_vi": "Diễn tả mức độ tăng dần theo thời gian: càng ngày càng…",
+      "allow": [
+        "越来越"
+      ],
+      "examples": [
+        {
+          "zh": "坚持锻炼以后，我的身体越来越好。",
+          "pinyin": "Jiānchí duànliàn yǐhòu, wǒ de shēntǐ yuèláiyuè hǎo.",
+          "vi": "Sau khi kiên trì tập luyện, sức khỏe tôi ngày càng tốt."
+        },
+        {
+          "zh": "天气越来越冷了，你要注意身体。",
+          "pinyin": "Tiānqì yuèláiyuè lěng le, nǐ yào zhùyì shēntǐ.",
+          "vi": "Thời tiết càng ngày càng lạnh, bạn phải giữ sức khỏe."
+        }
+      ]
+    },
+    {
+      "code": "G3-016",
+      "category": "Kiểu câu",
+      "title": "Câu chữ 把 cơ bản",
+      "structure": "S + 把 + O + V + thành phần khác (了 / bổ ngữ)",
+      "explanation_vi": "Đưa tân ngữ (đã xác định) lên trước động từ để nhấn mạnh việc xử lý nó và kết quả. Động từ không được đứng trơ một mình, phải có 了, bổ ngữ…",
+      "examples": [
+        {
+          "zh": "我把房间打扫干净了。",
+          "pinyin": "Wǒ bǎ fángjiān dǎsǎo gānjìng le.",
+          "vi": "Tôi đã dọn phòng sạch sẽ rồi."
+        },
+        {
+          "zh": "请把空调关了。",
+          "pinyin": "Qǐng bǎ kōngtiáo guān le.",
+          "vi": "Làm ơn tắt điều hòa đi."
+        }
+      ]
+    },
+    {
+      "code": "G3-017",
+      "category": "Kiểu câu",
+      "title": "把 + O + V + 在 / 到 / 给…",
+      "structure": "S + 把 + O + V + 在 / 到 + nơi chốn; S + 把 + O + V + 给 + người",
+      "explanation_vi": "Dùng khi vật bị chuyển tới một vị trí hoặc người nhận. Những câu này gần như bắt buộc dùng 把.",
+      "examples": [
+        {
+          "zh": "你把箱子放在门口吧。",
+          "pinyin": "Nǐ bǎ xiāngzi fàng zài ménkǒu ba.",
+          "vi": "Bạn để cái vali ở cửa nhé."
+        },
+        {
+          "zh": "我们把沙发搬到楼下去了。",
+          "pinyin": "Wǒmen bǎ shāfā bān dào lóu xià qù le.",
+          "vi": "Chúng tôi đã khiêng ghế sofa xuống dưới nhà."
+        },
+        {
+          "zh": "他把自行车借给了邻居。",
+          "pinyin": "Tā bǎ zìxíngchē jiè gěi le línjū.",
+          "vi": "Anh ấy đã cho hàng xóm mượn xe đạp."
+        }
+      ],
+      "allow": [
+        "楼下"
+      ]
+    },
+    {
+      "code": "G3-018",
+      "category": "Kiểu câu",
+      "title": "把 với phủ định và động từ năng nguyện",
+      "structure": "S + 没 / 别 / 要 / 应该 + 把 + O + V…",
+      "explanation_vi": "Từ phủ định (没, 别, 不要) và động từ năng nguyện (要, 应该, 想) đặt trước 把, không đặt trước động từ chính.",
+      "examples": [
+        {
+          "zh": "我没把冰箱门关上。",
+          "pinyin": "Wǒ méi bǎ bīngxiāng mén guānshang.",
+          "vi": "Tôi chưa đóng cửa tủ lạnh."
+        },
+        {
+          "zh": "别把脏衣服放在沙发上。",
+          "pinyin": "Bié bǎ zāng yīfu fàng zài shāfā shang.",
+          "vi": "Đừng để quần áo bẩn trên ghế sofa."
+        }
+      ],
+      "allow": [
+        "没",
+        "关上"
+      ]
+    },
+    {
+      "code": "G3-019",
+      "category": "Kiểu câu",
+      "title": "Câu tồn tại với 着",
+      "structure": "Nơi chốn + V + 着 + số lượng + N",
+      "explanation_vi": "Miêu tả ở đâu có cái gì trong trạng thái nào: 桌子上放着一本书. Chủ ngữ là nơi chốn, danh từ chỉ vật đứng sau.",
+      "examples": [
+        {
+          "zh": "门口放着两个箱子。",
+          "pinyin": "Ménkǒu fàng zhe liǎng ge xiāngzi.",
+          "vi": "Ở cửa có đặt hai cái vali."
+        },
+        {
+          "zh": "房间中间放着一张大桌子。",
+          "pinyin": "Fángjiān zhōngjiān fàng zhe yì zhāng dà zhuōzi.",
+          "vi": "Giữa phòng có kê một cái bàn lớn."
+        }
+      ]
+    },
+    {
+      "code": "G3-020",
+      "category": "Liên từ",
+      "title": "又……又…… (vừa… vừa…)",
+      "structure": "又 + tính từ / V + 又 + tính từ / V",
+      "explanation_vi": "Nối hai tính chất hoặc hành động cùng tồn tại. Hai vế thường cùng sắc thái (cùng tốt hoặc cùng xấu).",
+      "examples": [
+        {
+          "zh": "这个西瓜又大又甜。",
+          "pinyin": "Zhège xīguā yòu dà yòu tián.",
+          "vi": "Quả dưa hấu này vừa to vừa ngọt."
+        },
+        {
+          "zh": "我又饿又渴，想先吃点儿东西。",
+          "pinyin": "Wǒ yòu è yòu kě, xiǎng xiān chī diǎnr dōngxi.",
+          "vi": "Tôi vừa đói vừa khát, muốn ăn chút gì trước."
+        }
+      ]
+    },
+    {
+      "code": "G3-021",
+      "category": "Bổ ngữ",
+      "title": "Tính từ + 极了 (cực kỳ)",
+      "structure": "Tính từ / động từ tâm lý + 极了",
+      "explanation_vi": "Bổ ngữ mức độ, diễn tả mức cao nhất, mang sắc thái khẩu ngữ: 好吃极了 (ngon cực kỳ).",
+      "allow": [
+        "极了",
+        "听到"
+      ],
+      "examples": [
+        {
+          "zh": "妈妈做的蛋糕好吃极了。",
+          "pinyin": "Māma zuò de dàngāo hǎochī jí le.",
+          "vi": "Bánh ngọt mẹ làm ngon cực kỳ."
+        },
+        {
+          "zh": "听到这件事，他高兴极了。",
+          "pinyin": "Tīngdào zhè jiàn shì, tā gāoxìng jí le.",
+          "vi": "Nghe chuyện này, anh ấy vui vô cùng."
+        }
+      ]
+    },
+    {
+      "code": "G3-022",
+      "category": "Phó từ",
+      "title": "挺……的 (khá, rất)",
+      "structure": "挺 + tính từ / động từ tâm lý + 的",
+      "explanation_vi": "Mức độ tương đương 很 nhưng nhẹ nhàng, khẩu ngữ hơn; thường có 的 ở cuối.",
+      "examples": [
+        {
+          "zh": "这家饭馆的菜挺新鲜的。",
+          "pinyin": "Zhè jiā fànguǎn de cài tǐng xīnxiān de.",
+          "vi": "Món ăn của quán này khá tươi."
+        },
+        {
+          "zh": "我挺喜欢喝这种饮料的。",
+          "pinyin": "Wǒ tǐng xǐhuan hē zhè zhǒng yǐnliào de.",
+          "vi": "Tôi khá thích uống loại nước này."
+        }
+      ]
+    },
+    {
+      "code": "G3-023",
+      "category": "Tính từ",
+      "title": "Lặp lại tính từ: AA的 / AABB",
+      "structure": "AA + 的; AABB (+ 的 / 地)",
+      "explanation_vi": "Tính từ đơn âm lặp thành AA的, tính từ hai âm lặp thành AABB để miêu tả sinh động, mức độ tăng. Không dùng 很 trước dạng lặp.",
+      "examples": [
+        {
+          "zh": "蛋糕甜甜的，孩子们都爱吃。",
+          "pinyin": "Dàngāo tiántián de, háizimen dōu ài chī.",
+          "vi": "Bánh ngọt ngọt lịm, bọn trẻ đều thích ăn."
+        },
+        {
+          "zh": "老师把问题讲得清清楚楚的。",
+          "pinyin": "Lǎoshī bǎ wèntí jiǎng de qīngqīngchǔchǔ de.",
+          "vi": "Thầy giáo giảng vấn đề rõ ràng rành mạch."
+        }
+      ],
+      "allow": [
+        "清"
+      ]
+    },
+    {
+      "code": "G3-024",
+      "category": "Liên từ",
+      "title": "或者 và 还是 (hoặc)",
+      "structure": "A + 或者 + B (câu trần thuật); A + 还是 + B? (câu hỏi)",
+      "explanation_vi": "Cả hai đều nghĩa “hoặc”. 或者 dùng trong câu trần thuật, 还是 dùng trong câu hỏi lựa chọn.",
+      "examples": [
+        {
+          "zh": "你可以用银行卡或者信用卡。",
+          "pinyin": "Nǐ kěyǐ yòng yínhángkǎ huòzhě xìnyòngkǎ.",
+          "vi": "Bạn có thể dùng thẻ ngân hàng hoặc thẻ tín dụng."
+        },
+        {
+          "zh": "你想买黄色的还是蓝色的？",
+          "pinyin": "Nǐ xiǎng mǎi huángsè de háishi lánsè de?",
+          "vi": "Bạn muốn mua cái màu vàng hay màu xanh lam?"
+        }
+      ],
+      "allow": [
+        "蓝色"
+      ]
+    },
+    {
+      "code": "G3-025",
+      "category": "Lượng từ",
+      "title": "Lượng từ 双 / 种 / 斤 / 角",
+      "structure": "Số + 双 / 种 / 斤 + N; số tiền: 块 (元) + 角 (毛)",
+      "explanation_vi": "双: một đôi (giày, đũa); 种: loại; 斤: cân Trung Quốc (0,5 kg); 角/毛: hào, 1/10 đồng (角 viết, 毛 nói).",
+      "examples": [
+        {
+          "zh": "我想买一双新鞋。",
+          "pinyin": "Wǒ xiǎng mǎi yì shuāng xīn xié.",
+          "vi": "Tôi muốn mua một đôi giày mới."
+        },
+        {
+          "zh": "香蕉三块五毛一斤。",
+          "pinyin": "Xiāngjiāo sān kuài wǔ máo yì jīn.",
+          "vi": "Chuối ba đồng rưỡi một cân."
+        }
+      ]
+    },
+    {
+      "code": "G3-026",
+      "category": "Phó từ",
+      "title": "比较 (tương đối, khá)",
+      "structure": "比较 + tính từ / động từ tâm lý",
+      "explanation_vi": "Làm phó từ chỉ mức độ vừa phải: 比较便宜 (tương đối rẻ). Không cần có đối tượng so sánh.",
+      "examples": [
+        {
+          "zh": "这件衬衫比较便宜，也比较合适。",
+          "pinyin": "Zhè jiàn chènshān bǐjiào piányi, yě bǐjiào héshì.",
+          "vi": "Chiếc áo sơ mi này khá rẻ, cũng khá vừa."
+        },
+        {
+          "zh": "我比较喜欢短裤，不太喜欢裙子。",
+          "pinyin": "Wǒ bǐjiào xǐhuan duǎnkù, bú tài xǐhuan qúnzi.",
+          "vi": "Tôi khá thích quần short, không thích váy lắm."
+        }
+      ],
+      "allow": [
+        "不太"
+      ]
+    },
+    {
+      "code": "G3-027",
+      "category": "Phó từ",
+      "title": "差不多 (gần như, xấp xỉ)",
+      "structure": "差不多 + số lượng / V; A 跟 B 差不多",
+      "explanation_vi": "Làm phó từ: gần như, khoảng. Làm tính từ: không chênh lệch nhiều (A跟B差不多).",
+      "examples": [
+        {
+          "zh": "这两件大衣的颜色差不多。",
+          "pinyin": "Zhè liǎng jiàn dàyī de yánsè chàbuduō.",
+          "vi": "Màu của hai chiếc áo khoác này gần giống nhau."
+        },
+        {
+          "zh": "我们差不多一共花了五百块。",
+          "pinyin": "Wǒmen chàbuduō yígòng huā le wǔbǎi kuài.",
+          "vi": "Chúng tôi tiêu tổng cộng khoảng năm trăm đồng."
+        }
+      ]
+    },
+    {
+      "code": "G3-028",
+      "category": "Bổ ngữ",
+      "title": "Bổ ngữ xu hướng kèm tân ngữ chỉ vật",
+      "structure": "V + 来/去 + O (vật); V + O + 来/去",
+      "explanation_vi": "Tân ngữ chỉ vật có thể đứng trước hoặc sau 来/去: 带来一本书 / 带一本书来. Tân ngữ chỉ nơi chốn luôn đứng trước 来/去.",
+      "examples": [
+        {
+          "zh": "你回来的时候，带一把伞来。",
+          "pinyin": "Nǐ huílái de shíhou, dài yì bǎ sǎn lái.",
+          "vi": "Lúc về bạn mang một cái ô về nhé."
+        },
+        {
+          "zh": "司机给我们送来了两瓶水。",
+          "pinyin": "Sījī gěi wǒmen sònglái le liǎng píng shuǐ.",
+          "vi": "Tài xế mang đến cho chúng tôi hai chai nước."
+        }
+      ],
+      "allow": [
+        "瓶"
+      ]
+    },
+    {
+      "code": "G3-029",
+      "category": "Phó từ",
+      "title": "马上 (ngay lập tức)",
+      "structure": "马上 + V; 马上就要 + V + 了",
+      "explanation_vi": "Hành động xảy ra ngay sau thời điểm nói. 马上就要…了 = sắp…ngay.",
+      "examples": [
+        {
+          "zh": "车马上就要出发了，快上车吧。",
+          "pinyin": "Chē mǎshàng jiù yào chūfā le, kuài shàng chē ba.",
+          "vi": "Xe sắp xuất phát rồi, mau lên xe đi."
+        },
+        {
+          "zh": "你等一下，我马上下楼。",
+          "pinyin": "Nǐ děng yíxià, wǒ mǎshàng xià lóu.",
+          "vi": "Bạn đợi chút, tôi xuống lầu ngay."
+        }
+      ],
+      "allow": [
+        "就要",
+        "上车",
+        "下楼"
+      ]
+    },
+    {
+      "code": "G3-030",
+      "category": "Phó từ",
+      "title": "刚 / 刚刚 (vừa mới)",
+      "structure": "S + 刚 / 刚刚 + V (+ thời lượng)",
+      "explanation_vi": "Phó từ đứng trước động từ, chỉ việc vừa mới xảy ra. Thường không dùng 了 cuối câu.",
+      "examples": [
+        {
+          "zh": "飞机刚起飞，你就到了。",
+          "pinyin": "Fēijī gāng qǐfēi, nǐ jiù dào le.",
+          "vi": "Máy bay vừa cất cánh thì bạn tới."
+        },
+        {
+          "zh": "我刚刚到机场，路上车太多。",
+          "pinyin": "Wǒ gānggāng dào jīchǎng, lùshang chē tài duō.",
+          "vi": "Tôi vừa mới tới sân bay, trên đường xe đông quá."
+        }
+      ]
+    },
+    {
+      "code": "G3-031",
+      "category": "Danh từ",
+      "title": "刚才 và 刚",
+      "structure": "刚才 + (S) + V…; S + 刚 + V",
+      "explanation_vi": "刚才 là danh từ thời gian (lúc nãy), đứng trước hoặc sau chủ ngữ, dùng được với 了 và phủ định 没. 刚 là phó từ, chỉ đứng trước động từ.",
+      "examples": [
+        {
+          "zh": "刚才你去哪儿了？我给你打电话你没接。",
+          "pinyin": "Gāngcái nǐ qù nǎr le? Wǒ gěi nǐ dǎ diànhuà nǐ méi jiē.",
+          "vi": "Lúc nãy bạn đi đâu? Tôi gọi mà bạn không nghe."
+        },
+        {
+          "zh": "火车刚才晚点了，现在还没到。",
+          "pinyin": "Huǒchē gāngcái wǎndiǎn le, xiànzài hái méi dào.",
+          "vi": "Tàu lúc nãy bị trễ, giờ vẫn chưa tới."
+        }
+      ],
+      "allow": [
+        "没"
+      ]
+    },
+    {
+      "code": "G3-032",
+      "category": "Giới từ",
+      "title": "Giới từ 向 (về phía, hướng tới)",
+      "structure": "向 + phương hướng / người + V",
+      "explanation_vi": "Chỉ hướng của động tác: 向东走. Với người: 向他学习 (học tập anh ấy).",
+      "examples": [
+        {
+          "zh": "从这儿向东走，就到火车站了。",
+          "pinyin": "Cóng zhèr xiàng dōng zǒu, jiù dào huǒchēzhàn le.",
+          "vi": "Từ đây đi về hướng đông là tới ga tàu."
+        },
+        {
+          "zh": "我们都应该向他学习。",
+          "pinyin": "Wǒmen dōu yīnggāi xiàng tā xuéxí.",
+          "vi": "Chúng ta đều nên học tập anh ấy."
+        }
+      ],
+      "allow": [
+        "火车站"
+      ]
+    },
+    {
+      "code": "G3-033",
+      "category": "Danh từ phương vị",
+      "title": "以上 / 以下 / 以外",
+      "structure": "Số lượng / N + 以上 / 以下; … + 以外",
+      "explanation_vi": "以上: từ… trở lên; 以下: từ… trở xuống; 以外: ngoài phạm vi.",
+      "examples": [
+        {
+          "zh": "这个教室能坐五十人以上。",
+          "pinyin": "Zhège jiàoshì néng zuò wǔshí rén yǐshàng.",
+          "vi": "Phòng học này ngồi được hơn năm mươi người."
+        },
+        {
+          "zh": "学校以外的地方，我都不太了解。",
+          "pinyin": "Xuéxiào yǐwài de dìfang, wǒ dōu bú tài liǎojiě.",
+          "vi": "Những chỗ ngoài trường học, tôi đều không rành lắm."
+        }
+      ],
+      "allow": [
+        "不太"
+      ]
+    },
+    {
+      "code": "G3-034",
+      "category": "Phó từ",
+      "title": "到处 (khắp nơi)",
+      "structure": "到处 + 都 + V / 是…",
+      "explanation_vi": "Chỉ mọi nơi, thường đi với 都: 到处都是人 (đâu đâu cũng là người).",
+      "examples": [
+        {
+          "zh": "周末公园里到处都是人。",
+          "pinyin": "Zhōumò gōngyuán li dàochù dōu shì rén.",
+          "vi": "Cuối tuần trong công viên đâu cũng là người."
+        },
+        {
+          "zh": "我到处找你，你去哪儿了？",
+          "pinyin": "Wǒ dàochù zhǎo nǐ, nǐ qù nǎr le?",
+          "vi": "Tôi tìm bạn khắp nơi, bạn đi đâu vậy?"
+        }
+      ]
+    },
+    {
+      "code": "G3-035",
+      "category": "Danh từ phương vị",
+      "title": "Phương hướng 东 / 西 / 南 / 北 và từ ghép",
+      "structure": "东 / 西 / 南 / 北 (+ 边 / 方); 东北, 西南…",
+      "explanation_vi": "Bốn hướng ghép với 边/方 hoặc với nhau. Tiếng Trung nói hướng đông/tây trước: 东北 (đông bắc), 西南 (tây nam).",
+      "examples": [
+        {
+          "zh": "我家在城市的东北边。",
+          "pinyin": "Wǒ jiā zài chéngshì de dōngběi biān.",
+          "vi": "Nhà tôi ở phía đông bắc thành phố."
+        },
+        {
+          "zh": "南方的冬天不太冷。",
+          "pinyin": "Nánfāng de dōngtiān bú tài lěng.",
+          "vi": "Mùa đông ở miền Nam không lạnh lắm."
+        }
+      ],
+      "allow": [
+        "不太"
+      ]
+    },
+    {
+      "code": "G3-036",
+      "category": "Phó từ",
+      "title": "越……越…… (càng… càng…)",
+      "structure": "(S) + 越 + V/adj + 越 + adj/V",
+      "explanation_vi": "Mức độ vế sau thay đổi theo vế trước. Hai vế có thể cùng hoặc khác chủ ngữ.",
+      "examples": [
+        {
+          "zh": "风越刮越大。",
+          "pinyin": "Fēng yuè guā yuè dà.",
+          "vi": "Gió càng thổi càng mạnh."
+        },
+        {
+          "zh": "这个故事我越听越喜欢。",
+          "pinyin": "Zhège gùshi wǒ yuè tīng yuè xǐhuan.",
+          "vi": "Câu chuyện này tôi càng nghe càng thích."
+        }
+      ]
+    },
+    {
+      "code": "G3-037",
+      "category": "Tính từ",
+      "title": "突然 (đột nhiên)",
+      "structure": "突然 + V; 很 / 太 + 突然",
+      "explanation_vi": "Vừa là phó từ (đột nhiên làm gì) vừa là tính từ (rất đột ngột).",
+      "examples": [
+        {
+          "zh": "下午突然下起了大雨。",
+          "pinyin": "Xiàwǔ tūrán xià qǐ le dà yǔ.",
+          "vi": "Buổi chiều bỗng đổ mưa to."
+        },
+        {
+          "zh": "这件事太突然了，我没想到。",
+          "pinyin": "Zhè jiàn shì tài tūrán le, wǒ méi xiǎngdào.",
+          "vi": "Chuyện này quá đột ngột, tôi không ngờ tới."
+        }
+      ],
+      "allow": [
+        "没想到"
+      ]
+    },
+    {
+      "code": "G3-038",
+      "category": "Phó từ",
+      "title": "大概 (khoảng, có lẽ)",
+      "structure": "大概 + số lượng; 大概 + V",
+      "explanation_vi": "Ước lượng con số (khoảng) hoặc phỏng đoán khả năng cao (chắc là).",
+      "examples": [
+        {
+          "zh": "从这儿到机场大概要一个小时。",
+          "pinyin": "Cóng zhèr dào jīchǎng dàgài yào yí ge xiǎoshí.",
+          "vi": "Từ đây đến sân bay mất khoảng một tiếng."
+        },
+        {
+          "zh": "天阴了，大概要下雨了。",
+          "pinyin": "Tiān yīn le, dàgài yào xià yǔ le.",
+          "vi": "Trời âm u rồi, chắc sắp mưa."
+        }
+      ]
+    },
+    {
+      "code": "G3-039",
+      "category": "Trợ từ",
+      "title": "……的话 (nếu… thì)",
+      "structure": "(如果) + mệnh đề + 的话, …",
+      "explanation_vi": "Đặt cuối vế điều kiện, có thể dùng một mình hoặc đi với 如果.",
+      "examples": [
+        {
+          "zh": "明天下雨的话，我们就不去了。",
+          "pinyin": "Míngtiān xià yǔ dehuà, wǒmen jiù bú qù le.",
+          "vi": "Nếu mai mưa thì chúng ta không đi nữa."
+        },
+        {
+          "zh": "你冷的话，就把我的大衣穿上。",
+          "pinyin": "Nǐ lěng dehuà, jiù bǎ wǒ de dàyī chuānshang.",
+          "vi": "Nếu bạn lạnh thì mặc áo khoác của tôi vào."
+        }
+      ],
+      "allow": [
+        "穿上"
+      ]
+    },
+    {
+      "code": "G3-040",
+      "category": "Liên từ",
+      "title": "只有……才…… (chỉ có… mới…)",
+      "structure": "只有 + điều kiện, (S) + 才 + V",
+      "explanation_vi": "Nêu điều kiện duy nhất, không có thì không được. Khác với 只要…就 (chỉ cần là đủ).",
+      "examples": [
+        {
+          "zh": "只有认真复习，才能考好。",
+          "pinyin": "Zhǐyǒu rènzhēn fùxí, cái néng kǎo hǎo.",
+          "vi": "Chỉ có ôn tập nghiêm túc mới thi tốt được."
+        },
+        {
+          "zh": "只有校长同意，我们才能放假。",
+          "pinyin": "Zhǐyǒu xiàozhǎng tóngyì, wǒmen cái néng fàngjià.",
+          "vi": "Chỉ khi hiệu trưởng đồng ý chúng tôi mới được nghỉ."
+        }
+      ],
+      "allow": [
+        "才能"
+      ]
+    },
+    {
+      "code": "G3-041",
+      "category": "Phó từ",
+      "title": "才 và 就 chỉ thời gian",
+      "structure": "thời gian + 就 + V + 了 (sớm); thời gian + 才 + V (muộn)",
+      "explanation_vi": "就 cho thấy sớm, nhanh, thuận lợi; 才 cho thấy muộn, chậm, khó khăn. Câu có 才 không dùng 了 cuối câu.",
+      "examples": [
+        {
+          "zh": "他七点就到教室了，我九点才到。",
+          "pinyin": "Tā qī diǎn jiù dào jiàoshì le, wǒ jiǔ diǎn cái dào.",
+          "vi": "Anh ấy bảy giờ đã đến lớp, tôi chín giờ mới tới."
+        },
+        {
+          "zh": "作业太多，我十二点才写完。",
+          "pinyin": "Zuòyè tài duō, wǒ shí'èr diǎn cái xiěwán.",
+          "vi": "Bài tập nhiều quá, mười hai giờ tôi mới làm xong."
+        }
+      ]
+    },
+    {
+      "code": "G3-042",
+      "category": "Lượng từ",
+      "title": "Động lượng từ 遍 và 次",
+      "structure": "V + 了 + số + 遍 / 次 (+ O)",
+      "explanation_vi": "次 đếm số lần xảy ra; 遍 nhấn mạnh làm trọn vẹn từ đầu đến cuối một lượt (đọc một lượt, nghe một lượt).",
+      "examples": [
+        {
+          "zh": "这个故事我读了三遍。",
+          "pinyin": "Zhège gùshi wǒ dú le sān biàn.",
+          "vi": "Câu chuyện này tôi đã đọc ba lượt."
+        },
+        {
+          "zh": "请你再讲一遍，我没听清楚。",
+          "pinyin": "Qǐng nǐ zài jiǎng yí biàn, wǒ méi tīng qīngchu.",
+          "vi": "Bạn giảng lại lần nữa được không, tôi nghe chưa rõ."
+        }
+      ],
+      "allow": [
+        "没"
+      ]
+    },
+    {
+      "code": "G3-043",
+      "category": "Bổ ngữ",
+      "title": "Bổ ngữ thời lượng có tân ngữ",
+      "structure": "V + O + V + 了 + thời lượng; V + 了 + thời lượng + (的) + O",
+      "explanation_vi": "Khi có tân ngữ, lặp lại động từ hoặc đặt thời lượng giữa động từ và tân ngữ: 学汉语学了两年 = 学了两年(的)汉语.",
+      "examples": [
+        {
+          "zh": "他学数学学了三个小时。",
+          "pinyin": "Tā xué shùxué xué le sān ge xiǎoshí.",
+          "vi": "Cậu ấy học toán ba tiếng."
+        },
+        {
+          "zh": "我练了一个学期的汉字。",
+          "pinyin": "Wǒ liàn le yí ge xuéqī de Hànzì.",
+          "vi": "Tôi đã luyện chữ Hán một học kỳ."
+        }
+      ]
+    },
+    {
+      "code": "G3-044",
+      "category": "Bổ ngữ",
+      "title": "Bổ ngữ khả năng: V + 得 / 不 + kết quả",
+      "structure": "V + 得 + bổ ngữ kết quả (听得懂); V + 不 + bổ ngữ (看不清楚)",
+      "explanation_vi": "Nói có làm được (đạt kết quả) hay không. Câu hỏi: 听得懂听不懂? / 听得懂吗?",
+      "examples": [
+        {
+          "zh": "老师说得太快，我听不懂。",
+          "pinyin": "Lǎoshī shuō de tài kuài, wǒ tīng bu dǒng.",
+          "vi": "Thầy nói nhanh quá, tôi nghe không hiểu."
+        },
+        {
+          "zh": "黑板上的字你看得清楚吗？",
+          "pinyin": "Hēibǎn shang de zì nǐ kàn de qīngchu ma?",
+          "vi": "Chữ trên bảng bạn nhìn có rõ không?"
+        }
+      ]
+    },
+    {
+      "code": "G3-045",
+      "category": "Bổ ngữ",
+      "title": "Bổ ngữ khả năng với xu hướng và 了 (liǎo)",
+      "structure": "V + 得 / 不 + 来 / 去 / 上 / 下…; V + 得了 / 不了",
+      "explanation_vi": "V得了/V不了 (liǎo): có thể/không thể làm (vì điều kiện). Với bổ ngữ xu hướng: 进不去 (không vào được).",
+      "examples": [
+        {
+          "zh": "这么多作业，今天写不完。",
+          "pinyin": "Zhème duō zuòyè, jīntiān xiě bu wán.",
+          "vi": "Nhiều bài tập thế này, hôm nay làm không xong."
+        },
+        {
+          "zh": "门关着，我们进不去。",
+          "pinyin": "Mén guān zhe, wǒmen jìn bu qù.",
+          "vi": "Cửa đóng, chúng tôi không vào được."
+        },
+        {
+          "zh": "我感冒了，明天的课去不了了。",
+          "pinyin": "Wǒ gǎnmào le, míngtiān de kè qù bu liǎo le.",
+          "vi": "Tôi bị cảm, buổi học mai không đi được rồi."
+        }
+      ]
+    },
+    {
+      "code": "G3-046",
+      "category": "Bổ ngữ",
+      "title": "Tính từ làm bổ ngữ kết quả: 清楚 / 干净 / 明白",
+      "structure": "V + 清楚 / 干净 / 明白 / 饱…",
+      "explanation_vi": "Tính từ hai âm tiết cũng làm bổ ngữ kết quả: 听清楚, 说明白, 洗干净, 吃饱.",
+      "examples": [
+        {
+          "zh": "这个问题，你给大家讲明白了吗？",
+          "pinyin": "Zhège wèntí, nǐ gěi dàjiā jiǎng míngbai le ma?",
+          "vi": "Vấn đề này bạn giảng cho mọi người hiểu rõ chưa?"
+        },
+        {
+          "zh": "我还没吃饱，再来一碗吧。",
+          "pinyin": "Wǒ hái méi chībǎo, zài lái yì wǎn ba.",
+          "vi": "Tôi vẫn chưa no, cho thêm một bát nữa."
+        }
+      ],
+      "allow": [
+        "没"
+      ]
+    },
+    {
+      "code": "G3-047",
+      "category": "Giới từ",
+      "title": "除了……(以外)，还 / 也…… (ngoài… còn…)",
+      "structure": "除了 + A (+ 以外), S + 还 / 也 + V + B",
+      "explanation_vi": "Tính thêm: ngoài A ra còn có B. 以外 có thể lược bỏ.",
+      "examples": [
+        {
+          "zh": "除了汉语以外，他还会说两种外语。",
+          "pinyin": "Chúle Hànyǔ yǐwài, tā hái huì shuō liǎng zhǒng wàiyǔ.",
+          "vi": "Ngoài tiếng Hán, anh ấy còn biết nói hai ngoại ngữ."
+        },
+        {
+          "zh": "除了游泳，我也很喜欢跳舞。",
+          "pinyin": "Chúle yóuyǒng, wǒ yě hěn xǐhuan tiàowǔ.",
+          "vi": "Ngoài bơi, tôi cũng rất thích nhảy."
+        }
+      ]
+    },
+    {
+      "code": "G3-048",
+      "category": "Giới từ",
+      "title": "除了……(以外)，都…… (trừ… ra đều…)",
+      "structure": "除了 + A (+ 以外), (其他) + 都 + V",
+      "explanation_vi": "Loại trừ: trừ A ra thì tất cả đều… Phân biệt với 除了…还/也 (tính thêm).",
+      "examples": [
+        {
+          "zh": "除了小李，我们都去过中国。",
+          "pinyin": "Chúle Xiǎo Lǐ, wǒmen dōu qùguo Zhōngguó.",
+          "vi": "Trừ Tiểu Lý ra, chúng tôi đều đã đến Trung Quốc."
+        },
+        {
+          "zh": "除了这个句子，别的我都明白了。",
+          "pinyin": "Chúle zhège jùzi, bié de wǒ dōu míngbai le.",
+          "vi": "Trừ câu này ra, những câu khác tôi đều hiểu rồi."
+        }
+      ]
+    },
+    {
+      "code": "G3-049",
+      "category": "Động từ",
+      "title": "需要 (cần)",
+      "structure": "需要 + N / V; 不需要 + V",
+      "explanation_vi": "Diễn tả sự cần thiết; đi được với cả danh từ và động từ. Trang trọng hơn 要.",
+      "examples": [
+        {
+          "zh": "这个工作需要会用电脑。",
+          "pinyin": "Zhège gōngzuò xūyào huì yòng diànnǎo.",
+          "vi": "Công việc này cần biết dùng máy tính."
+        },
+        {
+          "zh": "你需要帮助的话，就给我打电话。",
+          "pinyin": "Nǐ xūyào bāngzhù dehuà, jiù gěi wǒ dǎ diànhuà.",
+          "vi": "Nếu bạn cần giúp đỡ thì gọi cho tôi."
+        }
+      ]
+    },
+    {
+      "code": "G3-050",
+      "category": "Giới từ",
+      "title": "为了 (để, vì mục đích)",
+      "structure": "为了 + mục đích, S + V…",
+      "explanation_vi": "Nêu mục đích của hành động, thường đứng đầu câu. Phân biệt với 因为 (nguyên nhân).",
+      "examples": [
+        {
+          "zh": "为了完成这个工作，他每天都很晚回家。",
+          "pinyin": "Wèile wánchéng zhège gōngzuò, tā měi tiān dōu hěn wǎn huí jiā.",
+          "vi": "Để hoàn thành công việc này, ngày nào anh ấy cũng về muộn."
+        },
+        {
+          "zh": "为了身体健康，我每天跑步。",
+          "pinyin": "Wèile shēntǐ jiànkāng, wǒ měi tiān pǎobù.",
+          "vi": "Để khỏe mạnh, mỗi ngày tôi đều chạy bộ."
+        }
+      ],
+      "allow": [
+        "回家"
+      ]
+    },
+    {
+      "code": "G3-051",
+      "category": "Liên từ",
+      "title": "先……然后 / 再…… (trước… sau đó…)",
+      "structure": "S + 先 + V1, 然后 (+ 再) + V2",
+      "explanation_vi": "Nói thứ tự hành động. 再 dùng cho việc chưa xảy ra; 然后 nối hai vế, dùng được cả quá khứ.",
+      "examples": [
+        {
+          "zh": "我们先开会，然后再吃饭。",
+          "pinyin": "Wǒmen xiān kāihuì, ránhòu zài chī fàn.",
+          "vi": "Chúng ta họp trước, rồi sau đó ăn cơm."
+        },
+        {
+          "zh": "他先看了邮件，然后给经理打了电话。",
+          "pinyin": "Tā xiān kàn le yóujiàn, ránhòu gěi jīnglǐ dǎ le diànhuà.",
+          "vi": "Anh ấy xem email trước, sau đó gọi điện cho giám đốc."
+        }
+      ],
+      "allow": [
+        "吃饭"
+      ]
+    },
+    {
+      "code": "G3-052",
+      "category": "Liên từ",
+      "title": "只要……就…… (chỉ cần… là…)",
+      "structure": "只要 + điều kiện, (S) + 就 + V",
+      "explanation_vi": "Điều kiện đủ: chỉ cần có điều kiện này là có kết quả. Nhẹ hơn 只有…才.",
+      "examples": [
+        {
+          "zh": "只要你努力，就一定能完成。",
+          "pinyin": "Zhǐyào nǐ nǔlì, jiù yídìng néng wánchéng.",
+          "vi": "Chỉ cần bạn cố gắng là nhất định hoàn thành được."
+        },
+        {
+          "zh": "只要不下雨，我们就去。",
+          "pinyin": "Zhǐyào bú xià yǔ, wǒmen jiù qù.",
+          "vi": "Chỉ cần không mưa là chúng ta đi."
+        }
+      ]
+    },
+    {
+      "code": "G3-053",
+      "category": "Câu hỏi",
+      "title": "怎么办 (làm sao bây giờ)",
+      "structure": "(…) + 怎么办?; 不知道怎么办",
+      "explanation_vi": "Hỏi cách giải quyết khi gặp khó khăn. Có thể làm tân ngữ: 我不知道怎么办.",
+      "examples": [
+        {
+          "zh": "我的护照丢了，怎么办？",
+          "pinyin": "Wǒ de hùzhào diū le, zěnme bàn?",
+          "vi": "Hộ chiếu của tôi mất rồi, làm sao bây giờ?"
+        },
+        {
+          "zh": "这件事我也不知道怎么办才好。",
+          "pinyin": "Zhè jiàn shì wǒ yě bù zhīdào zěnme bàn cái hǎo.",
+          "vi": "Việc này tôi cũng không biết làm thế nào mới tốt."
+        }
+      ],
+      "allow": [
+        "不知",
+        "道"
+      ]
+    },
+    {
+      "code": "G3-054",
+      "category": "Liên từ",
+      "title": "不但……而且…… (không những… mà còn…)",
+      "structure": "S + 不但 + A, 而且 (+ 还 / 也) + B",
+      "explanation_vi": "Quan hệ tăng tiến. Nếu hai vế cùng chủ ngữ, chủ ngữ đặt trước 不但.",
+      "examples": [
+        {
+          "zh": "他不但会打网球，而且打得很好。",
+          "pinyin": "Tā búdàn huì dǎ wǎngqiú, érqiě dǎ de hěn hǎo.",
+          "vi": "Anh ấy không những biết chơi quần vợt mà còn chơi rất giỏi."
+        },
+        {
+          "zh": "新体育馆不但大，而且很漂亮。",
+          "pinyin": "Xīn tǐyùguǎn búdàn dà, érqiě hěn piàoliang.",
+          "vi": "Nhà thi đấu mới không những lớn mà còn rất đẹp."
+        }
+      ]
+    },
+    {
+      "code": "G3-055",
+      "category": "Phó từ",
+      "title": "终于 (cuối cùng cũng)",
+      "structure": "S + 终于 + V + 了",
+      "explanation_vi": "Kết quả mong đợi đến sau một thời gian dài hoặc nhiều cố gắng.",
+      "examples": [
+        {
+          "zh": "练习了一年，他终于得到了参加比赛的机会。",
+          "pinyin": "Liànxí le yì nián, tā zhōngyú dédào le cānjiā bǐsài de jīhuì.",
+          "vi": "Luyện tập một năm, cuối cùng anh ấy cũng có cơ hội dự thi."
+        },
+        {
+          "zh": "等了半天，比赛终于开始了。",
+          "pinyin": "Děng le bàntiān, bǐsài zhōngyú kāishǐ le.",
+          "vi": "Đợi mãi, trận đấu cuối cùng cũng bắt đầu."
+        }
+      ]
+    },
+    {
+      "code": "G3-056",
+      "category": "Kiểu câu",
+      "title": "Câu bị động với 被",
+      "structure": "Vật/người chịu tác động + 被 (+ người làm) + V + thành phần khác",
+      "explanation_vi": "Chủ ngữ chịu tác động, thường mang nghĩa không như ý. Động từ phải có thành phần khác đi kèm (了, bổ ngữ). Phủ định: 没被.",
+      "examples": [
+        {
+          "zh": "我的自行车被人骑走了。",
+          "pinyin": "Wǒ de zìxíngchē bèi rén qízǒu le.",
+          "vi": "Xe đạp của tôi bị người ta lấy đi mất rồi."
+        },
+        {
+          "zh": "他被选为运动会的第一名。",
+          "pinyin": "Tā bèi xuǎn wéi yùndònghuì de dì yī míng.",
+          "vi": "Anh ấy được chọn là người đứng nhất đại hội thể thao."
+        }
+      ],
+      "allow": [
+        "第一"
+      ]
+    },
+    {
+      "code": "G3-057",
+      "category": "Liên từ",
+      "title": "一边……一边…… (vừa… vừa…)",
+      "structure": "S + 一边 + V1 + 一边 + V2",
+      "explanation_vi": "Hai hành động diễn ra cùng lúc. Khác 又…又 (thường nối tính từ).",
+      "examples": [
+        {
+          "zh": "她一边听音乐，一边打扫房间。",
+          "pinyin": "Tā yìbiān tīng yīnyuè, yìbiān dǎsǎo fángjiān.",
+          "vi": "Cô ấy vừa nghe nhạc vừa dọn phòng."
+        },
+        {
+          "zh": "我们一边吃饭一边看节目。",
+          "pinyin": "Wǒmen yìbiān chī fàn yìbiān kàn jiémù.",
+          "vi": "Chúng tôi vừa ăn cơm vừa xem chương trình."
+        }
+      ],
+      "allow": [
+        "吃饭"
+      ]
+    },
+    {
+      "code": "G3-058",
+      "category": "Bổ ngữ",
+      "title": "Nghĩa mở rộng của 出来 / 下去",
+      "structure": "V + 出来 (nhận ra, tạo ra); V + 下去 (tiếp tục)",
+      "explanation_vi": "出来 sau động từ giác quan: nhận ra (看出来, 听出来). 下去: tiếp tục làm (说下去, 学下去).",
+      "examples": [
+        {
+          "zh": "我听出来了，这是她的声音。",
+          "pinyin": "Wǒ tīng chūlái le, zhè shì tā de shēngyīn.",
+          "vi": "Tôi nghe ra rồi, đây là giọng cô ấy."
+        },
+        {
+          "zh": "这个故事太有意思了，你讲下去吧。",
+          "pinyin": "Zhège gùshi tài yǒu yìsi le, nǐ jiǎng xiàqù ba.",
+          "vi": "Câu chuyện này hay quá, bạn kể tiếp đi."
+        }
+      ]
+    },
+    {
+      "code": "G3-059",
+      "category": "Kiểu câu",
+      "title": "Câu cảm thán: 多 + tính từ + 啊",
+      "structure": "多 + tính từ + 啊!",
+      "explanation_vi": "多 đứng trước tính từ, cuối câu thường có 啊, để bày tỏ cảm xúc mạnh: biết bao, thật là.",
+      "examples": [
+        {
+          "zh": "这张照片照得多好看啊！",
+          "pinyin": "Zhè zhāng zhàopiàn zhào de duō hǎokàn a!",
+          "vi": "Tấm ảnh này chụp đẹp biết bao!"
+        },
+        {
+          "zh": "能参加今天的晚会，我多开心啊！",
+          "pinyin": "Néng cānjiā jīntiān de wǎnhuì, wǒ duō kāixīn a!",
+          "vi": "Được dự dạ hội hôm nay, tôi vui biết bao!"
+        }
+      ]
+    },
+    {
+      "code": "G3-060",
+      "category": "Giới từ",
+      "title": "Giới từ 关于 (về)",
+      "structure": "关于 + N, …; 关于 + N + 的 + N",
+      "explanation_vi": "Giới thiệu chủ đề, phạm vi nói tới. Đứng đầu câu hoặc làm định ngữ: 关于音乐的书.",
+      "examples": [
+        {
+          "zh": "我很喜欢看关于动物的节目。",
+          "pinyin": "Wǒ hěn xǐhuan kàn guānyú dòngwù de jiémù.",
+          "vi": "Tôi rất thích xem chương trình về động vật."
+        },
+        {
+          "zh": "关于这次表演，大家还有问题吗？",
+          "pinyin": "Guānyú zhè cì biǎoyǎn, dàjiā hái yǒu wèntí ma?",
+          "vi": "Về buổi biểu diễn lần này, mọi người còn câu hỏi gì không?"
+        }
+      ],
+      "allow": [
+        "还有"
+      ]
+    },
+    {
+      "code": "G3-061",
+      "category": "Liên từ",
+      "title": "如果……就…… (nếu… thì…)",
+      "structure": "如果 + điều kiện, (S) + 就 + V",
+      "explanation_vi": "Câu giả thiết. 就 đứng sau chủ ngữ của vế sau.",
+      "examples": [
+        {
+          "zh": "如果有时间，我就去南方旅游。",
+          "pinyin": "Rúguǒ yǒu shíjiān, wǒ jiù qù nánfāng lǚyóu.",
+          "vi": "Nếu có thời gian, tôi sẽ đi du lịch miền Nam."
+        },
+        {
+          "zh": "如果你忘了带护照，就上不了飞机。",
+          "pinyin": "Rúguǒ nǐ wàng le dài hùzhào, jiù shàng bu liǎo fēijī.",
+          "vi": "Nếu bạn quên mang hộ chiếu thì không lên máy bay được."
+        }
+      ]
+    },
+    {
+      "code": "G3-062",
+      "category": "Giới từ",
+      "title": "直到 (mãi đến)",
+      "structure": "直到 + thời điểm / sự việc (+ S + 才 …)",
+      "explanation_vi": "Nhấn mạnh việc kéo dài tới một thời điểm, thường đi với 才 ở vế sau.",
+      "examples": [
+        {
+          "zh": "直到假期最后一天，他才回家。",
+          "pinyin": "Zhídào jiàqī zuìhòu yì tiān, tā cái huí jiā.",
+          "vi": "Mãi đến ngày cuối kỳ nghỉ anh ấy mới về nhà."
+        },
+        {
+          "zh": "我们一直玩儿到晚上十点。",
+          "pinyin": "Wǒmen yìzhí wánr dào wǎnshang shí diǎn.",
+          "vi": "Chúng tôi chơi suốt tới mười giờ tối."
+        }
+      ],
+      "allow": [
+        "回家",
+        "玩儿"
+      ]
+    },
+    {
+      "code": "G3-063",
+      "category": "Danh từ",
+      "title": "然后 và 后来",
+      "structure": "…, 然后 + V (cả quá khứ và tương lai); 后来 + … (chỉ quá khứ)",
+      "explanation_vi": "然后: sau đó, nối các bước liên tiếp, dùng được cho tương lai. 后来: về sau, chỉ dùng kể chuyện đã qua, thường cách một khoảng thời gian.",
+      "examples": [
+        {
+          "zh": "我们先去宾馆，然后去吃饭。",
+          "pinyin": "Wǒmen xiān qù bīnguǎn, ránhòu qù chī fàn.",
+          "vi": "Chúng ta đến khách sạn trước, sau đó đi ăn."
+        },
+        {
+          "zh": "他以前在北京工作，后来回国了。",
+          "pinyin": "Tā yǐqián zài Běijīng gōngzuò, hòulái huí guó le.",
+          "vi": "Trước đây anh ấy làm việc ở Bắc Kinh, về sau thì về nước."
+        }
+      ],
+      "allow": [
+        "吃饭",
+        "北京",
+        "回国"
+      ]
+    },
+    {
+      "code": "G3-064",
+      "category": "Động từ năng nguyện",
+      "title": "愿意 (bằng lòng, muốn)",
+      "structure": "愿意 + V; 不愿意 + V",
+      "explanation_vi": "Bày tỏ sẵn lòng làm việc gì (theo ý muốn của mình). Có thể làm vị ngữ độc lập: 我愿意.",
+      "examples": [
+        {
+          "zh": "你愿意跟我们一起去旅游吗？",
+          "pinyin": "Nǐ yuànyì gēn wǒmen yìqǐ qù lǚyóu ma?",
+          "vi": "Bạn có muốn đi du lịch cùng chúng tôi không?"
+        },
+        {
+          "zh": "周末他不愿意出门。",
+          "pinyin": "Zhōumò tā bú yuànyì chūmén.",
+          "vi": "Cuối tuần anh ấy không muốn ra ngoài."
+        }
+      ]
+    },
+    {
+      "code": "G3-065",
+      "category": "Đại từ",
+      "title": "Đại từ nghi vấn + 都 / 也 (phiếm chỉ)",
+      "structure": "什么 / 谁 / 哪儿 / 怎么 + 都 / 也 + V",
+      "explanation_vi": "Đại từ nghi vấn không dùng để hỏi mà chỉ “bất cứ”: 什么都吃 (gì cũng ăn), 谁也不知道 (không ai biết).",
+      "examples": [
+        {
+          "zh": "这只大熊猫什么都不想吃。",
+          "pinyin": "Zhè zhī dàxióngmāo shénme dōu bù xiǎng chī.",
+          "vi": "Con gấu trúc này chẳng muốn ăn gì."
+        },
+        {
+          "zh": "山上太冷了，哪儿也没有花。",
+          "pinyin": "Shān shang tài lěng le, nǎr yě méiyǒu huā.",
+          "vi": "Trên núi lạnh quá, chỗ nào cũng không có hoa."
+        }
+      ]
+    },
+    {
+      "code": "G3-066",
+      "category": "Phó từ",
+      "title": "特别 (đặc biệt, rất)",
+      "structure": "特别 + tính từ / V; 特别是…",
+      "explanation_vi": "Làm phó từ: rất, vô cùng. 特别是: nhất là. Cũng là tính từ: 很特别 (rất đặc biệt).",
+      "examples": [
+        {
+          "zh": "秋天的公园特别漂亮。",
+          "pinyin": "Qiūtiān de gōngyuán tèbié piàoliang.",
+          "vi": "Công viên mùa thu đẹp vô cùng."
+        },
+        {
+          "zh": "我喜欢动物，特别是马。",
+          "pinyin": "Wǒ xǐhuan dòngwù, tèbié shì mǎ.",
+          "vi": "Tôi thích động vật, nhất là ngựa."
+        }
+      ]
+    },
+    {
+      "code": "G3-067",
+      "category": "Phó từ",
+      "title": "几乎 (hầu như)",
+      "structure": "几乎 + 都 / 没 / V",
+      "explanation_vi": "Gần như toàn bộ hoặc gần như không. Thường đi với 都 hoặc phủ định.",
+      "examples": [
+        {
+          "zh": "这条河边几乎都是树。",
+          "pinyin": "Zhè tiáo hé biān jīhū dōu shì shù.",
+          "vi": "Ven con sông này hầu như toàn là cây."
+        },
+        {
+          "zh": "这里冬天几乎不下雨。",
+          "pinyin": "Zhèli dōngtiān jīhū bú xià yǔ.",
+          "vi": "Ở đây mùa đông hầu như không mưa."
+        }
+      ]
+    },
+    {
+      "code": "G3-068",
+      "category": "Kiểu câu",
+      "title": "一 + lượng từ + (N) + 也 / 都 + 不 / 没",
+      "structure": "一 + lượng từ + N + 也 / 都 + 不 / 没 + V",
+      "explanation_vi": "Phủ định tuyệt đối: một… cũng không. 一个人也没有 (không có lấy một người).",
+      "examples": [
+        {
+          "zh": "草地上一个人也没有。",
+          "pinyin": "Cǎodì shang yí ge rén yě méiyǒu.",
+          "vi": "Trên bãi cỏ không có lấy một người."
+        },
+        {
+          "zh": "冰箱里的水果，他一个都没吃。",
+          "pinyin": "Bīngxiāng li de shuǐguǒ, tā yí ge dōu méi chī.",
+          "vi": "Hoa quả trong tủ lạnh, cậu ấy chẳng ăn quả nào."
+        }
+      ],
+      "allow": [
+        "个人",
+        "没"
+      ]
+    },
+    {
+      "code": "G3-069",
+      "category": "Giới từ",
+      "title": "Giới từ 根据 (căn cứ vào)",
+      "structure": "根据 + N, S + V…",
+      "explanation_vi": "Nêu căn cứ, cơ sở của hành động hoặc nhận định.",
+      "examples": [
+        {
+          "zh": "根据新闻，明天会刮大风。",
+          "pinyin": "Gēnjù xīnwén, míngtiān huì guā dà fēng.",
+          "vi": "Theo tin tức, ngày mai sẽ có gió lớn."
+        },
+        {
+          "zh": "我们根据你的要求选了这个网站。",
+          "pinyin": "Wǒmen gēnjù nǐ de yāoqiú xuǎn le zhège wǎngzhàn.",
+          "vi": "Chúng tôi chọn trang web này theo yêu cầu của bạn."
+        }
+      ]
+    },
+    {
+      "code": "G3-070",
+      "category": "Cụm từ",
+      "title": "看来 (xem ra)",
+      "structure": "看来 + nhận định",
+      "explanation_vi": "Rút ra nhận định dựa trên điều đã thấy, thường đứng đầu câu.",
+      "examples": [
+        {
+          "zh": "他还没回邮件，看来今天很忙。",
+          "pinyin": "Tā hái méi huí yóujiàn, kànlái jīntiān hěn máng.",
+          "vi": "Anh ấy vẫn chưa trả lời email, xem ra hôm nay rất bận."
+        },
+        {
+          "zh": "电脑开不了机，看来是没电了。",
+          "pinyin": "Diànnǎo kāi bu liǎo jī, kànlái shì méi diàn le.",
+          "vi": "Máy tính không mở được, xem ra là hết điện rồi."
+        }
+      ],
+      "allow": [
+        "没"
+      ]
+    },
+    {
+      "code": "G3-071",
+      "category": "Phó từ",
+      "title": "总 / 总是 (luôn luôn)",
+      "structure": "S + 总 / 总是 + V",
+      "explanation_vi": "Hành động lặp lại thường xuyên, gần như không có ngoại lệ; đôi khi hàm ý phàn nàn.",
+      "examples": [
+        {
+          "zh": "他总是一边吃饭一边看手机。",
+          "pinyin": "Tā zǒngshì yìbiān chī fàn yìbiān kàn shǒujī.",
+          "vi": "Anh ấy lúc nào cũng vừa ăn vừa xem điện thoại."
+        },
+        {
+          "zh": "我总忘记关机。",
+          "pinyin": "Wǒ zǒng wàngjì guānjī.",
+          "vi": "Tôi luôn quên tắt máy."
+        }
+      ],
+      "allow": [
+        "吃饭"
+      ]
+    },
+    {
+      "code": "G3-072",
+      "category": "Phó từ",
+      "title": "常 / 常常 và 平时",
+      "structure": "常 / 常常 + V; 平时 + (S) + V…",
+      "explanation_vi": "常/常常: thường xuyên. 平时 là danh từ thời gian (ngày thường), đối lập với dịp đặc biệt như cuối tuần, ngày lễ.",
+      "examples": [
+        {
+          "zh": "我常常在网上看新闻。",
+          "pinyin": "Wǒ chángcháng zài wǎngshang kàn xīnwén.",
+          "vi": "Tôi thường đọc tin tức trên mạng."
+        },
+        {
+          "zh": "平时我很少看报纸，周末才看。",
+          "pinyin": "Píngshí wǒ hěn shǎo kàn bàozhǐ, zhōumò cái kàn.",
+          "vi": "Ngày thường tôi ít đọc báo, cuối tuần mới đọc."
+        }
+      ]
+    },
+    {
+      "code": "G3-073",
+      "category": "Phó từ",
+      "title": "又 và 再 (lại, nữa)",
+      "structure": "又 + V + 了 (đã lặp lại); 再 + V (sẽ lặp lại)",
+      "explanation_vi": "又 dùng cho việc lặp lại đã xảy ra; 再 dùng cho việc sẽ lặp lại trong tương lai hoặc lời đề nghị.",
+      "examples": [
+        {
+          "zh": "他又迟到了，老师很生气。",
+          "pinyin": "Tā yòu chídào le, lǎoshī hěn shēngqì.",
+          "vi": "Cậu ấy lại đến muộn, thầy giáo rất giận."
+        },
+        {
+          "zh": "别哭了，明天我们再来。",
+          "pinyin": "Bié kū le, míngtiān wǒmen zài lái.",
+          "vi": "Đừng khóc nữa, mai chúng ta lại đến."
+        }
+      ]
+    },
+    {
+      "code": "G3-074",
+      "category": "Phó từ",
+      "title": "可 nhấn mạnh ngữ khí",
+      "structure": "可 + tính từ / V (+ 了 / 啊)",
+      "explanation_vi": "Phó từ 可 trong khẩu ngữ nhấn mạnh cảm xúc: thật là, rất. Cuối câu thường có 了/啦/啊.",
+      "examples": [
+        {
+          "zh": "你可来了，我等你等得非常着急。",
+          "pinyin": "Nǐ kě lái le, wǒ děng nǐ děng de fēicháng zháojí.",
+          "vi": "Bạn đến rồi đấy à, tôi đợi bạn sốt ruột lắm."
+        },
+        {
+          "zh": "这次考试可不简单。",
+          "pinyin": "Zhè cì kǎoshì kě bù jiǎndān.",
+          "vi": "Kỳ thi lần này đâu có đơn giản."
+        }
+      ]
+    },
+    {
+      "code": "G3-075",
+      "category": "Phó từ",
+      "title": "当然 (đương nhiên)",
+      "structure": "当然 + V / mệnh đề; 当然 (trả lời một mình)",
+      "explanation_vi": "Khẳng định điều hiển nhiên. Có thể đứng đầu câu hoặc dùng một mình để trả lời.",
+      "examples": [
+        {
+          "zh": "你能来，我当然高兴。",
+          "pinyin": "Nǐ néng lái, wǒ dāngrán gāoxìng.",
+          "vi": "Bạn đến được thì tôi đương nhiên vui."
+        },
+        {
+          "zh": "“你同意吗？”“当然同意。”",
+          "pinyin": "“Nǐ tóngyì ma?” “Dāngrán tóngyì.”",
+          "vi": "“Bạn đồng ý không?” “Đương nhiên là đồng ý.”"
+        }
+      ]
+    },
+    {
+      "code": "G3-076",
+      "category": "Câu hỏi",
+      "title": "Câu hỏi tu từ 不是……吗？",
+      "structure": "S + 不是 + …… + 吗?",
+      "explanation_vi": "Không thật sự hỏi mà khẳng định điều người nói cho là đúng, thường kèm ngạc nhiên hoặc trách: chẳng phải… sao?",
+      "examples": [
+        {
+          "zh": "你不是说不来吗？怎么又来了？",
+          "pinyin": "Nǐ bú shì shuō bù lái ma? Zěnme yòu lái le?",
+          "vi": "Chẳng phải bạn nói không đến sao? Sao lại đến rồi?"
+        },
+        {
+          "zh": "他不是你的同学吗？你不认识他？",
+          "pinyin": "Tā bú shì nǐ de tóngxué ma? Nǐ bú rènshi tā?",
+          "vi": "Anh ấy chẳng phải bạn học của bạn sao? Bạn không quen à?"
+        }
+      ]
+    },
+    {
+      "code": "G3-077",
+      "category": "Phó từ",
+      "title": "其实 (thật ra)",
+      "structure": "其实 + mệnh đề",
+      "explanation_vi": "Nêu sự thật trái với điều người ta tưởng hoặc bổ sung, sửa lại điều vừa nói.",
+      "examples": [
+        {
+          "zh": "大家都以为他是老师，其实他是学生。",
+          "pinyin": "Dàjiā dōu yǐwéi tā shì lǎoshī, qíshí tā shì xuésheng.",
+          "vi": "Mọi người đều tưởng anh ấy là thầy giáo, thật ra anh ấy là học sinh."
+        },
+        {
+          "zh": "这个问题其实很简单。",
+          "pinyin": "Zhège wèntí qíshí hěn jiǎndān.",
+          "vi": "Vấn đề này thật ra rất đơn giản."
+        }
+      ]
+    },
+    {
+      "code": "G3-078",
+      "category": "Phó từ",
+      "title": "一定 (nhất định, chắc chắn)",
+      "structure": "一定 + V / tính từ; 不一定",
+      "explanation_vi": "Thể hiện quyết tâm (nhất định sẽ) hoặc phỏng đoán chắc chắn. 不一定: chưa chắc.",
+      "examples": [
+        {
+          "zh": "明天的会很重要，你一定要来。",
+          "pinyin": "Míngtiān de huì hěn zhòngyào, nǐ yídìng yào lái.",
+          "vi": "Cuộc họp ngày mai rất quan trọng, bạn nhất định phải đến."
+        },
+        {
+          "zh": "贵的东西不一定好。",
+          "pinyin": "Guì de dōngxi bù yídìng hǎo.",
+          "vi": "Đồ đắt chưa chắc đã tốt."
+        }
+      ],
+      "allow": [
+        "不一定"
+      ]
+    },
+    {
+      "code": "G3-079",
+      "category": "Động từ",
+      "title": "以为 và 认为",
+      "structure": "以为 + mệnh đề (tưởng là, thường sai); 认为 + mệnh đề (cho rằng)",
+      "explanation_vi": "以为: tưởng rằng, thường điều đó hóa ra không đúng. 认为: nêu quan điểm, nhận định nghiêm túc.",
+      "examples": [
+        {
+          "zh": "我以为今天是星期六，其实是星期五。",
+          "pinyin": "Wǒ yǐwéi jīntiān shì xīngqīliù, qíshí shì xīngqīwǔ.",
+          "vi": "Tôi tưởng hôm nay là thứ Bảy, thật ra là thứ Sáu."
+        },
+        {
+          "zh": "我认为环境问题非常重要。",
+          "pinyin": "Wǒ rènwéi huánjìng wèntí fēicháng zhòngyào.",
+          "vi": "Tôi cho rằng vấn đề môi trường vô cùng quan trọng."
+        }
+      ]
+    },
+    {
+      "code": "G3-080",
+      "category": "Đại từ",
+      "title": "怎样 (thế nào, ra sao)",
+      "structure": "怎样 + V; …怎样?",
+      "explanation_vi": "Giống 怎么样/怎么, nhưng thiên về văn viết; hỏi cách thức hoặc tình trạng.",
+      "examples": [
+        {
+          "zh": "我们应该怎样学好汉语？",
+          "pinyin": "Wǒmen yīnggāi zěnyàng xué hǎo Hànyǔ?",
+          "vi": "Chúng ta nên học như thế nào để giỏi tiếng Trung?"
+        },
+        {
+          "zh": "这个城市这几年发展得怎样？",
+          "pinyin": "Zhège chéngshì zhè jǐ nián fāzhǎn de zěnyàng?",
+          "vi": "Mấy năm nay thành phố này phát triển ra sao?"
+        }
+      ]
+    },
+    {
+      "code": "G3-081",
+      "category": "Động từ",
+      "title": "变 / 变成 (thay đổi, biến thành)",
+      "structure": "S + 变 + tính từ + 了; A + 变成 + B",
+      "explanation_vi": "变 + tính từ: trở nên (变冷了). 变成 + danh từ: biến thành cái khác.",
+      "examples": [
+        {
+          "zh": "几年不见，这里变成了一个大城市。",
+          "pinyin": "Jǐ nián bú jiàn, zhèli biànchéng le yí ge dà chéngshì.",
+          "vi": "Mấy năm không gặp, nơi đây đã thành một thành phố lớn."
+        },
+        {
+          "zh": "天气变冷了，多穿点儿衣服。",
+          "pinyin": "Tiānqì biàn lěng le, duō chuān diǎnr yīfu.",
+          "vi": "Trời trở lạnh rồi, mặc thêm áo vào."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "level": 2,
+  "questions": [
+    {
+      "code": "P2-V-01",
+      "skill": "vocab",
+      "type": "mcq",
+      "difficulty": 1,
+      "target_word": "眼睛",
+      "prompt_zh": "眼睛",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": [
+        "mắt",
+        "tai",
+        "miệng",
+        "tay"
+      ],
+      "answer": 0
+    },
+    {
+      "code": "P2-V-02",
+      "skill": "vocab",
+      "type": "mcq",
+      "difficulty": 1,
+      "target_word": "机场",
+      "prompt_zh": "机场",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": [
+        "nhà ga",
+        "sân bay",
+        "bến xe buýt",
+        "khách sạn"
+      ],
+      "answer": 1
+    },
+    {
+      "code": "P2-V-03",
+      "skill": "vocab",
+      "type": "mcq",
+      "difficulty": 1,
+      "target_word": "颜色",
+      "prompt_zh": "颜色",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": [
+        "quần áo",
+        "kích cỡ",
+        "màu sắc",
+        "giá cả"
+      ],
+      "answer": 2
+    },
+    {
+      "code": "P2-V-04",
+      "skill": "vocab",
+      "type": "mcq",
+      "difficulty": 2,
+      "target_word": "舒服",
+      "prompt_zh": "我今天身体很不舒服。",
+      "question_vi": "Từ “舒服” trong câu nghĩa là gì?",
+      "options": [
+        "vui vẻ",
+        "dễ chịu, khoẻ",
+        "bận rộn",
+        "mệt mỏi"
+      ],
+      "answer": 1
+    },
+    {
+      "code": "P2-V-05",
+      "skill": "vocab",
+      "type": "mcq",
+      "difficulty": 2,
+      "target_word": "告诉",
+      "prompt_zh": "请你告诉我他的名字。",
+      "question_vi": "Từ “告诉” trong câu nghĩa là gì?",
+      "options": [
+        "hỏi",
+        "nhớ",
+        "giới thiệu",
+        "nói cho biết"
+      ],
+      "answer": 3
+    },
+    {
+      "code": "P2-V-06",
+      "skill": "vocab",
+      "type": "mcq",
+      "difficulty": 2,
+      "target_word": "准备",
+      "prompt_zh": "明天考试，我今天在教室准备。",
+      "question_vi": "Từ “准备” trong câu nghĩa là gì?",
+      "options": [
+        "chuẩn bị",
+        "bắt đầu",
+        "nghỉ ngơi",
+        "chờ đợi"
+      ],
+      "answer": 0
+    },
+    {
+      "code": "P2-V-07",
+      "skill": "vocab",
+      "type": "mcq",
+      "difficulty": 3,
+      "target_word": "已经",
+      "prompt_zh": "我已经吃完饭了。",
+      "question_vi": "Từ “已经” trong câu nghĩa là gì?",
+      "options": [
+        "sắp",
+        "vẫn còn",
+        "đã",
+        "thường"
+      ],
+      "answer": 2
+    },
+    {
+      "code": "P2-V-08",
+      "skill": "vocab",
+      "type": "mcq",
+      "difficulty": 3,
+      "target_word": "希望",
+      "prompt_zh": "我希望你明天能来。",
+      "question_vi": "Từ “希望” trong câu nghĩa là gì?",
+      "options": [
+        "nhớ",
+        "hy vọng",
+        "quên",
+        "nghĩ"
+      ],
+      "answer": 1
+    },
+    {
+      "code": "P2-L-01",
+      "skill": "listening",
+      "type": "mcq",
+      "difficulty": 1,
+      "audio_zh": "我头疼，想去药店买药。",
+      "question_vi": "Người nói muốn đi đâu?",
+      "options": [
+        "bệnh viện",
+        "hiệu thuốc",
+        "trường học",
+        "siêu thị"
+      ],
+      "answer": 1,
+      "allow": [
+        "头疼"
+      ]
+    },
+    {
+      "code": "P2-L-02",
+      "skill": "listening",
+      "type": "mcq",
+      "difficulty": 1,
+      "audio_zh": "我的手表是黑色的。",
+      "question_vi": "Đồng hồ của người nói màu gì?",
+      "options": [
+        "đen",
+        "trắng",
+        "đỏ",
+        "xanh lá"
+      ],
+      "answer": 0
+    },
+    {
+      "code": "P2-L-03",
+      "skill": "listening",
+      "type": "mcq",
+      "difficulty": 2,
+      "audio_zh": "车站离我家很近，走路五分钟就到了。",
+      "question_vi": "Từ nhà người nói đi bộ đến bến xe mất bao lâu?",
+      "options": [
+        "15 phút",
+        "50 phút",
+        "5 phút",
+        "1 tiếng"
+      ],
+      "answer": 2
+    },
+    {
+      "code": "P2-L-04",
+      "skill": "listening",
+      "type": "mcq",
+      "difficulty": 2,
+      "audio_zh": "我爱好运动，经常跟朋友一起踢足球。",
+      "question_vi": "Người nói thường làm gì với bạn?",
+      "options": [
+        "bơi",
+        "chạy bộ",
+        "chơi bóng rổ",
+        "đá bóng"
+      ],
+      "answer": 3
+    },
+    {
+      "code": "P2-L-05",
+      "skill": "listening",
+      "type": "mcq",
+      "difficulty": 3,
+      "audio_zh": "我们坐地铁去吧，打车太慢了，路上车太多。",
+      "question_vi": "Vì sao người nói không muốn đi taxi?",
+      "options": [
+        "Taxi quá đắt",
+        "Đường đông xe, đi taxi chậm",
+        "Ga tàu điện ở gần",
+        "Không gọi được taxi"
+      ],
+      "answer": 1
+    },
+    {
+      "code": "P2-L-06",
+      "skill": "listening",
+      "type": "mcq",
+      "difficulty": 3,
+      "audio_zh": "电影快要开始了，但是小王还没来，我们再等他一会儿吧。",
+      "question_vi": "Họ định làm gì?",
+      "options": [
+        "Vào xem phim trước",
+        "Gọi điện cho Tiểu Vương",
+        "Đợi Tiểu Vương thêm một lúc",
+        "Về nhà"
+      ],
+      "answer": 2,
+      "allow": [
+        "没"
+      ]
+    },
+    {
+      "code": "P2-G-01",
+      "skill": "grammar",
+      "type": "mcq",
+      "difficulty": 1,
+      "grammar": "G2-023",
+      "prompt_zh": "哥哥___我高。",
+      "question_vi": "Chọn từ đúng điền vào chỗ trống.",
+      "options": [
+        "比",
+        "跟",
+        "离",
+        "往"
+      ],
+      "answer": 0
+    },
+    {
+      "code": "P2-G-02",
+      "skill": "grammar",
+      "type": "mcq",
+      "difficulty": 2,
+      "grammar": "G2-037",
+      "prompt_zh": "我家___学校不远。",
+      "question_vi": "Chọn từ đúng điền vào chỗ trống.",
+      "options": [
+        "从",
+        "离",
+        "往",
+        "在"
+      ],
+      "answer": 1
+    },
+    {
+      "code": "P2-G-03",
+      "skill": "grammar",
+      "type": "mcq",
+      "difficulty": 2,
+      "grammar": "G2-062",
+      "prompt_zh": "她说汉语说___很好。",
+      "question_vi": "Chọn từ đúng điền vào chỗ trống.",
+      "options": [
+        "的",
+        "地",
+        "得",
+        "了"
+      ],
+      "answer": 2
+    },
+    {
+      "code": "P2-G-04",
+      "skill": "grammar",
+      "type": "mcq",
+      "difficulty": 3,
+      "grammar": "G2-066",
+      "prompt_zh": "我去___中国，那里很好玩。",
+      "question_vi": "Chọn từ đúng điền vào chỗ trống.",
+      "options": [
+        "着",
+        "过",
+        "得",
+        "地"
+      ],
+      "answer": 1
+    },
+    {
+      "code": "P2-G-05",
+      "skill": "grammar",
+      "type": "reorder",
+      "difficulty": 2,
+      "grammar": "G2-012",
+      "tokens": [
+        "因为",
+        "下雨",
+        "所以",
+        "我",
+        "没去"
+      ],
+      "alts": [
+        "我因为下雨所以没去"
+      ],
+      "vi": "Vì trời mưa nên tôi đã không đi.",
+      "allow": [
+        "没"
+      ]
+    },
+    {
+      "code": "P2-G-06",
+      "skill": "grammar",
+      "type": "reorder",
+      "difficulty": 3,
+      "grammar": "G2-032",
+      "tokens": [
+        "虽然",
+        "这件衣服",
+        "很贵",
+        "但是",
+        "很好看"
+      ],
+      "vi": "Tuy cái áo này rất đắt nhưng rất đẹp."
+    },
+    {
+      "code": "P2-R-01",
+      "skill": "reading",
+      "type": "mcq",
+      "difficulty": 1,
+      "passage_zh": "我叫小明，我家有四口人：爸爸、妈妈、姐姐和我。我姐姐个子很高。",
+      "question_vi": "Nhà Tiểu Minh có mấy người?",
+      "options": [
+        "3 người",
+        "4 người",
+        "5 người",
+        "6 người"
+      ],
+      "answer": 1
+    },
+    {
+      "code": "P2-R-02",
+      "skill": "reading",
+      "type": "mcq",
+      "difficulty": 2,
+      "passage_zh": "今天是我的生日。妻子送我一个手表，孩子们给我画了一张画。我很快乐。",
+      "question_vi": "Vợ tặng người viết món gì?",
+      "options": [
+        "một bức tranh",
+        "một cái túi",
+        "một chiếc đồng hồ",
+        "một bó hoa"
+      ],
+      "answer": 2
+    },
+    {
+      "code": "P2-R-03",
+      "skill": "reading",
+      "type": "mcq",
+      "difficulty": 2,
+      "passage_zh": "这个商场的东西很多，但是有点儿贵。那个商场没有这个商场大，但是东西便宜。",
+      "question_vi": "Theo đoạn văn, điều nào đúng?",
+      "options": [
+        "Trung tâm này nhỏ hơn trung tâm kia",
+        "Trung tâm kia rẻ hơn",
+        "Trung tâm kia lớn hơn",
+        "Hai trung tâm giá như nhau"
+      ],
+      "answer": 1
+    },
+    {
+      "code": "P2-R-04",
+      "skill": "reading",
+      "type": "mcq",
+      "difficulty": 3,
+      "passage_zh": "小李上个星期去中国旅游了。他坐飞机去的，在那里住了五天。他说中国很好玩，明年还想去。",
+      "question_vi": "Câu nào KHÔNG đúng với đoạn văn?",
+      "options": [
+        "Tiểu Lý đi Trung Quốc tuần trước",
+        "Tiểu Lý đi bằng máy bay",
+        "Tiểu Lý ở đó năm ngày",
+        "Tiểu Lý không muốn quay lại"
+      ],
+      "answer": 3
+    }
+  ]
+}

@@ -1,0 +1,1091 @@
+{
+  "level": 1,
+  "points": [
+    {
+      "code": "G1-001",
+      "category": "Đại từ",
+      "title": "Đại từ nhân xưng",
+      "structure": "我 / 你 / 您 / 他 / 她 / 它 + 们",
+      "explanation_vi": "我 (tôi), 你 (bạn), 您 (ngài, lịch sự), 他 (anh ấy), 她 (cô ấy), 它 (nó, chỉ vật/con vật). Thêm 们 để chỉ số nhiều: 我们, 你们, 他们, 她们, 它们. 您 không thêm 们 trong khẩu ngữ thông thường.",
+      "examples": [
+        {
+          "zh": "我是老师，他们是学生。",
+          "pinyin": "Wǒ shì lǎoshī, tāmen shì xuésheng.",
+          "vi": "Tôi là giáo viên, họ là học sinh."
+        },
+        {
+          "zh": "您好！您是王老师吗？",
+          "pinyin": "Nín hǎo! Nín shì Wáng lǎoshī ma?",
+          "vi": "Chào ngài! Ngài là thầy Vương phải không?"
+        },
+        {
+          "zh": "这是我的猫，它很小。",
+          "pinyin": "Zhè shì wǒ de māo, tā hěn xiǎo.",
+          "vi": "Đây là con mèo của tôi, nó rất nhỏ."
+        }
+      ]
+    },
+    {
+      "code": "G1-002",
+      "category": "Đại từ",
+      "title": "Đại từ chỉ thị 这 / 那",
+      "structure": "这 / 那 + (số từ) + lượng từ + danh từ; 这 / 那 + 是 + …",
+      "explanation_vi": "这 chỉ cái gần (này), 那 chỉ cái xa (kia). Có thể đứng một mình làm chủ ngữ (这是…) hoặc đi với lượng từ trước danh từ (这本书, 那件衣服).",
+      "examples": [
+        {
+          "zh": "这是我妈妈，那是我爸爸。",
+          "pinyin": "Zhè shì wǒ māma, nà shì wǒ bàba.",
+          "vi": "Đây là mẹ tôi, kia là bố tôi."
+        },
+        {
+          "zh": "那件衣服很漂亮。",
+          "pinyin": "Nà jiàn yīfu hěn piàoliang.",
+          "vi": "Bộ quần áo kia rất đẹp."
+        }
+      ]
+    },
+    {
+      "code": "G1-003",
+      "category": "Đại từ",
+      "title": "Đại từ chỉ nơi chốn 这儿 / 那儿 / 这里 / 那里 / 这边 / 那边",
+      "structure": "这儿 / 这里 / 这边 (ở đây); 那儿 / 那里 / 那边 (ở đó)",
+      "explanation_vi": "Dùng để chỉ địa điểm gần hoặc xa. 这儿, 那儿 thiên về khẩu ngữ phương Bắc; 这里, 那里 dùng phổ biến; 这边, 那边 nhấn vào phía, bên.",
+      "examples": [
+        {
+          "zh": "我住在这儿，他住在那儿。",
+          "pinyin": "Wǒ zhù zài zhèr, tā zhù zài nàr.",
+          "vi": "Tôi sống ở đây, anh ấy sống ở đó."
+        },
+        {
+          "zh": "那里有一个很大的商店。",
+          "pinyin": "Nàli yǒu yí ge hěn dà de shāngdiàn.",
+          "vi": "Ở đó có một cửa hàng rất lớn."
+        },
+        {
+          "zh": "请到这边来。",
+          "pinyin": "Qǐng dào zhèbiān lái.",
+          "vi": "Mời qua bên này."
+        }
+      ]
+    },
+    {
+      "code": "G1-004",
+      "category": "Đại từ",
+      "title": "Đại từ chỉ số nhiều 这些 / 那些 / 一些 / 有些",
+      "structure": "这些 / 那些 / 一些 + danh từ",
+      "explanation_vi": "这些 (những … này), 那些 (những … kia), 一些 (một vài, một ít), 有些 (có một số). Không cần lượng từ phía sau.",
+      "examples": [
+        {
+          "zh": "这些书都是我的。",
+          "pinyin": "Zhèxiē shū dōu shì wǒ de.",
+          "vi": "Những quyển sách này đều là của tôi."
+        },
+        {
+          "zh": "我想买一些水果。",
+          "pinyin": "Wǒ xiǎng mǎi yìxiē shuǐguǒ.",
+          "vi": "Tôi muốn mua một ít hoa quả."
+        },
+        {
+          "zh": "有些同学喜欢唱歌。",
+          "pinyin": "Yǒuxiē tóngxué xǐhuan chàng gē.",
+          "vi": "Có một số bạn học thích hát."
+        }
+      ],
+      "allow": [
+        "唱歌"
+      ]
+    },
+    {
+      "code": "G1-005",
+      "category": "Đại từ nghi vấn",
+      "title": "Hỏi người và vật: 谁 / 什么",
+      "structure": "… 是谁？ / … 是什么？ / 什么 + danh từ",
+      "explanation_vi": "谁 hỏi người (ai), 什么 hỏi vật hoặc sự việc (gì, cái gì). Từ nghi vấn đứng đúng vị trí của thành phần cần hỏi, không đảo lên đầu câu. Câu đã có từ nghi vấn thì không thêm 吗.",
+      "examples": [
+        {
+          "zh": "他是谁？",
+          "pinyin": "Tā shì shéi?",
+          "vi": "Anh ấy là ai?"
+        },
+        {
+          "zh": "你叫什么名字？",
+          "pinyin": "Nǐ jiào shénme míngzi?",
+          "vi": "Bạn tên là gì?"
+        },
+        {
+          "zh": "你想吃什么？",
+          "pinyin": "Nǐ xiǎng chī shénme?",
+          "vi": "Bạn muốn ăn gì?"
+        }
+      ]
+    },
+    {
+      "code": "G1-006",
+      "category": "Đại từ nghi vấn",
+      "title": "Hỏi nơi chốn và lựa chọn: 哪 / 哪儿 / 哪里 / 哪些",
+      "structure": "在哪儿 / 去哪里；哪 + lượng từ + danh từ；哪些 + danh từ",
+      "explanation_vi": "哪儿, 哪里 hỏi nơi chốn (ở đâu). 哪 + lượng từ hỏi lựa chọn trong một nhóm (cái nào). 哪些 hỏi số nhiều (những cái nào). 哪国人 hỏi quốc tịch.",
+      "examples": [
+        {
+          "zh": "你家在哪儿？",
+          "pinyin": "Nǐ jiā zài nǎr?",
+          "vi": "Nhà bạn ở đâu?"
+        },
+        {
+          "zh": "你是哪国人？",
+          "pinyin": "Nǐ shì nǎ guó rén?",
+          "vi": "Bạn là người nước nào?"
+        },
+        {
+          "zh": "哪些菜好吃？",
+          "pinyin": "Nǎxiē cài hǎochī?",
+          "vi": "Những món nào ngon?"
+        }
+      ]
+    },
+    {
+      "code": "G1-007",
+      "category": "Đại từ nghi vấn",
+      "title": "Hỏi số lượng: 几 / 多少",
+      "structure": "几 + lượng từ + danh từ (thường < 10)；多少 (+ lượng từ) + danh từ",
+      "explanation_vi": "几 hỏi số nhỏ (thường dưới 10) và bắt buộc có lượng từ. 多少 hỏi số bất kỳ, lượng từ có thể bỏ. Hỏi giá: 多少钱？",
+      "examples": [
+        {
+          "zh": "你家有几口人？",
+          "pinyin": "Nǐ jiā yǒu jǐ kǒu rén?",
+          "vi": "Nhà bạn có mấy người?"
+        },
+        {
+          "zh": "你们学校有多少学生？",
+          "pinyin": "Nǐmen xuéxiào yǒu duōshao xuésheng?",
+          "vi": "Trường các bạn có bao nhiêu học sinh?"
+        },
+        {
+          "zh": "这个苹果多少钱？",
+          "pinyin": "Zhège píngguǒ duōshao qián?",
+          "vi": "Quả táo này bao nhiêu tiền?"
+        }
+      ]
+    },
+    {
+      "code": "G1-008",
+      "category": "Đại từ nghi vấn",
+      "title": "Hỏi cách thức và tình trạng: 怎么 / 怎么样",
+      "structure": "怎么 + động từ；… 怎么样？",
+      "explanation_vi": "怎么 + động từ hỏi cách làm (làm thế nào). 怎么样 đứng cuối câu hỏi tình trạng, ý kiến (thế nào). 怎么 cũng có thể hỏi nguyên nhân với giọng ngạc nhiên (sao lại).",
+      "examples": [
+        {
+          "zh": "这个字怎么读？",
+          "pinyin": "Zhège zì zěnme dú?",
+          "vi": "Chữ này đọc thế nào?"
+        },
+        {
+          "zh": "今天天气怎么样？",
+          "pinyin": "Jīntiān tiānqì zěnmeyàng?",
+          "vi": "Hôm nay thời tiết thế nào?"
+        },
+        {
+          "zh": "你怎么还不睡觉？",
+          "pinyin": "Nǐ zěnme hái bú shuì jiào?",
+          "vi": "Sao bạn vẫn chưa đi ngủ?"
+        }
+      ]
+    },
+    {
+      "code": "G1-009",
+      "category": "Số từ",
+      "title": "Số đếm 零 – 千",
+      "structure": "一 … 十；十一 … 九十九；百；千；零",
+      "explanation_vi": "Số từ 11–99 ghép theo hàng chục: 十一, 二十, 三十五. 百 là trăm, 千 là nghìn. Khi giữa có hàng trống thì đọc 零: 一百零五 (105).",
+      "examples": [
+        {
+          "zh": "我今年二十岁。",
+          "pinyin": "Wǒ jīnnián èrshí suì.",
+          "vi": "Năm nay tôi hai mươi tuổi."
+        },
+        {
+          "zh": "这件衣服三百五十块。",
+          "pinyin": "Zhè jiàn yīfu sānbǎi wǔshí kuài.",
+          "vi": "Bộ quần áo này 350 tệ."
+        },
+        {
+          "zh": "我们学校有一千零八十个学生。",
+          "pinyin": "Wǒmen xuéxiào yǒu yìqiān líng bāshí ge xuésheng.",
+          "vi": "Trường chúng tôi có 1080 học sinh."
+        }
+      ]
+    },
+    {
+      "code": "G1-010",
+      "category": "Số từ",
+      "title": "Phân biệt 二 và 两",
+      "structure": "两 + lượng từ + danh từ；二 dùng khi đếm, số thứ tự, trong số nhiều chữ số",
+      "explanation_vi": "Trước lượng từ dùng 两 (两个人, 两本书). Khi đếm số, đọc số điện thoại, số thứ tự, hàng đơn vị/chục trong số lớn thì dùng 二 (十二, 第二, 二月).",
+      "examples": [
+        {
+          "zh": "我有两个哥哥。",
+          "pinyin": "Wǒ yǒu liǎng ge gēge.",
+          "vi": "Tôi có hai anh trai."
+        },
+        {
+          "zh": "今天是二月十二号。",
+          "pinyin": "Jīntiān shì èr yuè shí'èr hào.",
+          "vi": "Hôm nay là ngày 12 tháng 2."
+        }
+      ]
+    },
+    {
+      "code": "G1-011",
+      "category": "Số từ",
+      "title": "Số thứ tự với 第",
+      "structure": "第 + số từ (+ lượng từ + danh từ)",
+      "explanation_vi": "Đặt 第 trước số đếm để tạo số thứ tự: 第一 (thứ nhất), 第二个 (cái thứ hai), 第三天 (ngày thứ ba).",
+      "examples": [
+        {
+          "zh": "这是我第一次来中国。",
+          "pinyin": "Zhè shì wǒ dì yī cì lái Zhōngguó.",
+          "vi": "Đây là lần đầu tiên tôi đến Trung Quốc."
+        },
+        {
+          "zh": "第二个问题我不会。",
+          "pinyin": "Dì èr ge wèntí wǒ bú huì.",
+          "vi": "Câu hỏi thứ hai tôi không biết làm."
+        }
+      ],
+      "allow": [
+        "次",
+        "第一",
+        "第二"
+      ]
+    },
+    {
+      "code": "G1-012",
+      "category": "Lượng từ",
+      "title": "Lượng từ thường gặp: 个 / 本 / 件 / 口 / 块 / 岁",
+      "structure": "số từ / 这 / 那 / 几 + lượng từ + danh từ",
+      "explanation_vi": "Giữa số từ (hoặc 这, 那, 几) và danh từ phải có lượng từ. 个 dùng chung nhiều nhất; 本 cho sách; 件 cho quần áo, sự việc; 口 đếm người trong nhà; 块 cho tiền hoặc miếng; 岁 đếm tuổi (không cần danh từ sau).",
+      "examples": [
+        {
+          "zh": "我买了三本书。",
+          "pinyin": "Wǒ mǎi le sān běn shū.",
+          "vi": "Tôi đã mua ba quyển sách."
+        },
+        {
+          "zh": "我家有四口人。",
+          "pinyin": "Wǒ jiā yǒu sì kǒu rén.",
+          "vi": "Nhà tôi có bốn người."
+        },
+        {
+          "zh": "她的女儿五岁。",
+          "pinyin": "Tā de nǚ'ér wǔ suì.",
+          "vi": "Con gái cô ấy năm tuổi."
+        }
+      ]
+    },
+    {
+      "code": "G1-013",
+      "category": "Danh từ",
+      "title": "Danh từ phương vị 上 / 下 / 里 / 外 / 前 / 后 / 边",
+      "structure": "danh từ + 上 / 下 / 里 / 外 / 前 / 后；外边",
+      "explanation_vi": "Đặt sau danh từ để chỉ vị trí: 桌子上 (trên bàn), 房间里 (trong phòng), 学校外 (ngoài trường), 饭前 / 饭后 (trước / sau bữa ăn). 外边 cũng có thể đứng riêng.",
+      "examples": [
+        {
+          "zh": "手机在桌子上。",
+          "pinyin": "Shǒujī zài zhuōzi shang.",
+          "vi": "Điện thoại ở trên bàn."
+        },
+        {
+          "zh": "房间里有两把椅子。",
+          "pinyin": "Fángjiān li yǒu liǎng bǎ yǐzi.",
+          "vi": "Trong phòng có hai cái ghế."
+        },
+        {
+          "zh": "外边下雨了。",
+          "pinyin": "Wàibian xià yǔ le.",
+          "vi": "Bên ngoài mưa rồi."
+        }
+      ],
+      "allow": [
+        "把"
+      ]
+    },
+    {
+      "code": "G1-014",
+      "category": "Danh từ",
+      "title": "Cách nói thời gian: năm, tháng, ngày, thứ",
+      "structure": "… 年 … 月 … 日 / 号 + 星期 …",
+      "explanation_vi": "Thứ tự từ lớn đến nhỏ: năm – tháng – ngày – thứ. Năm đọc từng chữ số (二〇二六年). Ngày: 号 (khẩu ngữ) hoặc 日 (viết). Thứ: 星期一 … 星期六, chủ nhật là 星期天 / 星期日.",
+      "examples": [
+        {
+          "zh": "今天几月几号？",
+          "pinyin": "Jīntiān jǐ yuè jǐ hào?",
+          "vi": "Hôm nay ngày mấy tháng mấy?"
+        },
+        {
+          "zh": "明天是星期天。",
+          "pinyin": "Míngtiān shì xīngqītiān.",
+          "vi": "Ngày mai là chủ nhật."
+        },
+        {
+          "zh": "我去年九月上大学。",
+          "pinyin": "Wǒ qùnián jiǔ yuè shàng dàxué.",
+          "vi": "Tháng 9 năm ngoái tôi vào đại học."
+        }
+      ]
+    },
+    {
+      "code": "G1-015",
+      "category": "Danh từ",
+      "title": "Cách nói giờ: 点 / 分 / 半",
+      "structure": "… 点 (… 分)；… 点半",
+      "explanation_vi": "点 là giờ, 分 là phút, 半 là rưỡi. Hỏi giờ: 现在几点？ Thời gian đứng trước động từ: 我七点起床.",
+      "examples": [
+        {
+          "zh": "现在几点？",
+          "pinyin": "Xiànzài jǐ diǎn?",
+          "vi": "Bây giờ mấy giờ?"
+        },
+        {
+          "zh": "我早上七点半起床。",
+          "pinyin": "Wǒ zǎoshang qī diǎn bàn qǐ chuáng.",
+          "vi": "Buổi sáng tôi dậy lúc bảy giờ rưỡi."
+        },
+        {
+          "zh": "电影八点十分开始。",
+          "pinyin": "Diànyǐng bā diǎn shí fēn kāishǐ.",
+          "vi": "Phim bắt đầu lúc tám giờ mười phút."
+        }
+      ],
+      "allow": [
+        "开始",
+        "十分"
+      ]
+    },
+    {
+      "code": "G1-016",
+      "category": "Danh từ",
+      "title": "Cách nói tiền: 块 / 元 / 毛 / 分",
+      "structure": "số + 块 / 元；多少钱？",
+      "explanation_vi": "元 là đơn vị viết, 块 là đơn vị khẩu ngữ (đồng tệ). Hỏi giá dùng 多少钱. Số tiền đặt sau danh từ chỉ đồ vật hoặc sau 是.",
+      "examples": [
+        {
+          "zh": "一个苹果五块钱。",
+          "pinyin": "Yí ge píngguǒ wǔ kuài qián.",
+          "vi": "Một quả táo năm tệ."
+        },
+        {
+          "zh": "这个手机两千元。",
+          "pinyin": "Zhège shǒujī liǎngqiān yuán.",
+          "vi": "Chiếc điện thoại này hai nghìn tệ."
+        }
+      ]
+    },
+    {
+      "code": "G1-017",
+      "category": "Phó từ",
+      "title": "Phó từ chỉ mức độ 很 / 太 / 非常 / 真",
+      "structure": "很 / 非常 / 真 + tính từ；太 + tính từ + 了",
+      "explanation_vi": "Đứng trước tính từ (hoặc động từ tâm lý như 喜欢, 想). 很 (rất, nhiều khi chỉ để câu tự nhiên), 非常 (vô cùng), 真 (thật là, mang cảm xúc), 太…了 (quá…, thường đi với 了).",
+      "examples": [
+        {
+          "zh": "这个饭店的菜非常好吃。",
+          "pinyin": "Zhège fàndiàn de cài fēicháng hǎochī.",
+          "vi": "Món ăn của nhà hàng này cực kỳ ngon."
+        },
+        {
+          "zh": "你的女朋友真漂亮！",
+          "pinyin": "Nǐ de nǚpéngyou zhēn piàoliang!",
+          "vi": "Bạn gái của bạn thật xinh!"
+        },
+        {
+          "zh": "我很喜欢我的老师。",
+          "pinyin": "Wǒ hěn xǐhuan wǒ de lǎoshī.",
+          "vi": "Tôi rất thích cô giáo của tôi."
+        }
+      ]
+    },
+    {
+      "code": "G1-018",
+      "category": "Phó từ",
+      "title": "Phủ định với 不",
+      "structure": "不 + động từ / tính từ",
+      "explanation_vi": "不 phủ định hiện tại, tương lai, thói quen hoặc ý muốn (không). 不 đọc thanh 2 (bú) khi đứng trước âm tiết thanh 4: 不是 (bú shì), 不去 (bú qù).",
+      "examples": [
+        {
+          "zh": "我不是医生。",
+          "pinyin": "Wǒ bú shì yīshēng.",
+          "vi": "Tôi không phải bác sĩ."
+        },
+        {
+          "zh": "今天不冷。",
+          "pinyin": "Jīntiān bù lěng.",
+          "vi": "Hôm nay không lạnh."
+        },
+        {
+          "zh": "他明天不上班。",
+          "pinyin": "Tā míngtiān bú shàng bān.",
+          "vi": "Ngày mai anh ấy không đi làm."
+        }
+      ]
+    },
+    {
+      "code": "G1-019",
+      "category": "Phó từ",
+      "title": "Phủ định với 没(有)",
+      "structure": "没(有) + động từ；没有 + danh từ",
+      "explanation_vi": "没有 phủ định sở hữu / tồn tại (không có) và phủ định việc đã xảy ra (chưa, đã không). Khi phủ định hành động thì bỏ 了.",
+      "examples": [
+        {
+          "zh": "我没有电脑。",
+          "pinyin": "Wǒ méiyǒu diànnǎo.",
+          "vi": "Tôi không có máy tính."
+        },
+        {
+          "zh": "他昨天没有来学校。",
+          "pinyin": "Tā zuótiān méiyǒu lái xuéxiào.",
+          "vi": "Hôm qua cậu ấy không đến trường."
+        },
+        {
+          "zh": "我还没有吃早饭。",
+          "pinyin": "Wǒ hái méiyǒu chī zǎofàn.",
+          "vi": "Tôi vẫn chưa ăn sáng."
+        }
+      ]
+    },
+    {
+      "code": "G1-020",
+      "category": "Phó từ",
+      "title": "Phó từ 也 / 都",
+      "structure": "chủ ngữ + 也 / 都 + động từ / tính từ；也都",
+      "explanation_vi": "也 (cũng), 都 (đều) đứng sau chủ ngữ, trước động từ. 都 tổng kết các đối tượng đứng trước nó. Khi dùng cả hai thì nói 也都.",
+      "examples": [
+        {
+          "zh": "我是学生，他也是学生。",
+          "pinyin": "Wǒ shì xuésheng, tā yě shì xuésheng.",
+          "vi": "Tôi là học sinh, anh ấy cũng là học sinh."
+        },
+        {
+          "zh": "我们都喜欢喝茶。",
+          "pinyin": "Wǒmen dōu xǐhuan hē chá.",
+          "vi": "Chúng tôi đều thích uống trà."
+        },
+        {
+          "zh": "她们也都是中国人。",
+          "pinyin": "Tāmen yě dōu shì Zhōngguó rén.",
+          "vi": "Họ cũng đều là người Trung Quốc."
+        }
+      ]
+    },
+    {
+      "code": "G1-021",
+      "category": "Phó từ",
+      "title": "Phó từ 只",
+      "structure": "只 + động từ (+ số lượng)",
+      "explanation_vi": "只 nghĩa là chỉ, đứng trước động từ để giới hạn phạm vi hoặc số lượng.",
+      "examples": [
+        {
+          "zh": "我只有一个妹妹。",
+          "pinyin": "Wǒ zhǐ yǒu yí ge mèimei.",
+          "vi": "Tôi chỉ có một em gái."
+        },
+        {
+          "zh": "他早上只喝牛奶。",
+          "pinyin": "Tā zǎoshang zhǐ hē niúnǎi.",
+          "vi": "Buổi sáng anh ấy chỉ uống sữa."
+        }
+      ],
+      "allow": [
+        "只有"
+      ]
+    },
+    {
+      "code": "G1-022",
+      "category": "Phó từ",
+      "title": "Phó từ 再 / 还",
+      "structure": "再 + động từ (lặp lại, ở tương lai)；还 + động từ / 还 + 有",
+      "explanation_vi": "再 chỉ hành động lặp lại hoặc tiếp tục trong tương lai (lại, nữa). 还 chỉ thêm vào (còn) hoặc trạng thái vẫn tiếp diễn (vẫn).",
+      "examples": [
+        {
+          "zh": "老师，请您再读一下。",
+          "pinyin": "Lǎoshī, qǐng nín zài dú yíxià.",
+          "vi": "Thầy ơi, xin thầy đọc lại một lần nữa."
+        },
+        {
+          "zh": "我还想买一个杯子。",
+          "pinyin": "Wǒ hái xiǎng mǎi yí ge bēizi.",
+          "vi": "Tôi còn muốn mua một cái cốc."
+        },
+        {
+          "zh": "十点了，他还在睡觉。",
+          "pinyin": "Shí diǎn le, tā hái zài shuì jiào.",
+          "vi": "Mười giờ rồi, anh ấy vẫn đang ngủ."
+        }
+      ]
+    },
+    {
+      "code": "G1-023",
+      "category": "Phó từ",
+      "title": "Hành động đang diễn ra: 在 / 正在 … (呢)",
+      "structure": "chủ ngữ + 在 / 正在 + động từ (+ 呢)",
+      "explanation_vi": "在, 正在 đặt trước động từ diễn tả hành động đang tiến hành (đang). Cuối câu có thể thêm 呢. Phủ định: 没(在) + động từ.",
+      "examples": [
+        {
+          "zh": "妈妈正在做饭呢。",
+          "pinyin": "Māma zhèngzài zuò fàn ne.",
+          "vi": "Mẹ đang nấu cơm."
+        },
+        {
+          "zh": "你在看什么？",
+          "pinyin": "Nǐ zài kàn shénme?",
+          "vi": "Bạn đang xem gì thế?"
+        },
+        {
+          "zh": "他们正在上课。",
+          "pinyin": "Tāmen zhèngzài shàng kè.",
+          "vi": "Họ đang lên lớp."
+        }
+      ]
+    },
+    {
+      "code": "G1-024",
+      "category": "Động từ năng nguyện",
+      "title": "Muốn: 想 / 要",
+      "structure": "想 / 要 + động từ；不想 + động từ",
+      "explanation_vi": "想 (muốn, mong) nhẹ nhàng; 要 (muốn, cần, sắp) mạnh hơn, có tính quyết định. Phủ định thường dùng 不想 (không muốn).",
+      "examples": [
+        {
+          "zh": "我想去中国学习汉语。",
+          "pinyin": "Wǒ xiǎng qù Zhōngguó xuéxí Hànyǔ.",
+          "vi": "Tôi muốn đến Trung Quốc học tiếng Hán."
+        },
+        {
+          "zh": "我要买两本书。",
+          "pinyin": "Wǒ yào mǎi liǎng běn shū.",
+          "vi": "Tôi muốn mua hai quyển sách."
+        },
+        {
+          "zh": "今天很冷，我不想出门。",
+          "pinyin": "Jīntiān hěn lěng, wǒ bù xiǎng chū mén.",
+          "vi": "Hôm nay rất lạnh, tôi không muốn ra ngoài."
+        }
+      ],
+      "allow": [
+        "出门"
+      ]
+    },
+    {
+      "code": "G1-025",
+      "category": "Động từ năng nguyện",
+      "title": "Biết, có thể: 会 / 能 / 可以",
+      "structure": "会 / 能 / 可以 + động từ",
+      "explanation_vi": "会: biết làm nhờ học (会说汉语). 能: có khả năng hoặc điều kiện (能来). 可以: được phép, có thể (可以坐这儿吗？). Phủ định: 不会, 不能, 不可以.",
+      "examples": [
+        {
+          "zh": "我会说一点儿汉语。",
+          "pinyin": "Wǒ huì shuō yìdiǎnr Hànyǔ.",
+          "vi": "Tôi biết nói một chút tiếng Hán."
+        },
+        {
+          "zh": "我明天要上班，不能来。",
+          "pinyin": "Wǒ míngtiān yào shàng bān, bù néng lái.",
+          "vi": "Ngày mai tôi phải đi làm, không đến được."
+        },
+        {
+          "zh": "我可以坐这儿吗？",
+          "pinyin": "Wǒ kěyǐ zuò zhèr ma?",
+          "vi": "Tôi có thể ngồi đây không?"
+        }
+      ]
+    },
+    {
+      "code": "G1-026",
+      "category": "Giới từ",
+      "title": "Giới từ 在 chỉ nơi chốn",
+      "structure": "chủ ngữ + 在 + nơi chốn + động từ",
+      "explanation_vi": "在 + địa điểm đặt trước động từ để nói hành động xảy ra ở đâu. Không đặt cụm 在 + địa điểm ở cuối câu như tiếng Việt (trừ với một số động từ như 住, 坐).",
+      "examples": [
+        {
+          "zh": "我在医院工作。",
+          "pinyin": "Wǒ zài yīyuàn gōngzuò.",
+          "vi": "Tôi làm việc ở bệnh viện."
+        },
+        {
+          "zh": "他们在学校吃午饭。",
+          "pinyin": "Tāmen zài xuéxiào chī wǔfàn.",
+          "vi": "Họ ăn trưa ở trường."
+        }
+      ]
+    },
+    {
+      "code": "G1-027",
+      "category": "Giới từ",
+      "title": "Giới từ 给",
+      "structure": "A + 给 + B + động từ (…)",
+      "explanation_vi": "给 + người đứng trước động từ chỉ đối tượng nhận hành động (cho, gửi tới): 给妈妈打电话 (gọi điện cho mẹ). 给 cũng là động từ: 给我一本书 (đưa tôi một quyển sách).",
+      "examples": [
+        {
+          "zh": "晚上我给妈妈打电话。",
+          "pinyin": "Wǎnshang wǒ gěi māma dǎ diànhuà.",
+          "vi": "Buổi tối tôi gọi điện cho mẹ."
+        },
+        {
+          "zh": "请给我一本书。",
+          "pinyin": "Qǐng gěi wǒ yì běn shū.",
+          "vi": "Làm ơn đưa tôi một quyển sách."
+        }
+      ]
+    },
+    {
+      "code": "G1-028",
+      "category": "Liên từ",
+      "title": "Liên từ 和",
+      "structure": "danh từ / đại từ + 和 + danh từ / đại từ",
+      "explanation_vi": "和 (và, với) nối danh từ hoặc đại từ. Không dùng 和 để nối hai câu hoặc hai động từ như chữ \"và\" trong tiếng Việt.",
+      "examples": [
+        {
+          "zh": "我和我姐姐都是大学生。",
+          "pinyin": "Wǒ hé wǒ jiějie dōu shì dàxuéshēng.",
+          "vi": "Tôi và chị gái tôi đều là sinh viên."
+        },
+        {
+          "zh": "桌子上有面包和鸡蛋。",
+          "pinyin": "Zhuōzi shang yǒu miànbāo hé jīdàn.",
+          "vi": "Trên bàn có bánh mì và trứng gà."
+        }
+      ]
+    },
+    {
+      "code": "G1-029",
+      "category": "Trợ từ",
+      "title": "Trợ từ kết cấu 的",
+      "structure": "định ngữ + 的 + danh từ",
+      "explanation_vi": "的 nối định ngữ với danh từ (của, mà). Với quan hệ thân thiết (家人, nơi chốn) có thể bỏ 的: 我妈妈, 我们学校. Cụm \"… 的\" cũng có thể thay danh từ: 这本书是我的.",
+      "examples": [
+        {
+          "zh": "这是我朋友的电脑。",
+          "pinyin": "Zhè shì wǒ péngyou de diànnǎo.",
+          "vi": "Đây là máy tính của bạn tôi."
+        },
+        {
+          "zh": "我喜欢吃妈妈做的菜。",
+          "pinyin": "Wǒ xǐhuan chī māma zuò de cài.",
+          "vi": "Tôi thích ăn món mẹ nấu."
+        },
+        {
+          "zh": "那个大杯子是你的吗？",
+          "pinyin": "Nàge dà bēizi shì nǐ de ma?",
+          "vi": "Cái cốc to kia là của bạn à?"
+        }
+      ]
+    },
+    {
+      "code": "G1-030",
+      "category": "Trợ từ",
+      "title": "Trợ từ ngữ khí 吗",
+      "structure": "câu trần thuật + 吗？",
+      "explanation_vi": "Thêm 吗 vào cuối câu trần thuật để tạo câu hỏi có / không. Trả lời bằng cách lặp lại động từ / tính từ (是, 不是; 喜欢, 不喜欢).",
+      "examples": [
+        {
+          "zh": "你是老师吗？",
+          "pinyin": "Nǐ shì lǎoshī ma?",
+          "vi": "Bạn là giáo viên à?"
+        },
+        {
+          "zh": "你喜欢喝咖啡吗？",
+          "pinyin": "Nǐ xǐhuan hē kāfēi ma?",
+          "vi": "Bạn có thích uống cà phê không?"
+        }
+      ],
+      "allow": [
+        "咖啡"
+      ]
+    },
+    {
+      "code": "G1-031",
+      "category": "Trợ từ",
+      "title": "Trợ từ ngữ khí 呢",
+      "structure": "danh từ / đại từ + 呢？；câu hỏi + 呢？",
+      "explanation_vi": "名词 / 代词 + 呢？ hỏi lại cùng câu hỏi trước (còn … thì sao?) hoặc hỏi vị trí (… đâu?). 呢 ở cuối câu hỏi có từ nghi vấn làm câu mềm hơn.",
+      "examples": [
+        {
+          "zh": "我很好，你呢？",
+          "pinyin": "Wǒ hěn hǎo, nǐ ne?",
+          "vi": "Tôi khỏe, còn bạn?"
+        },
+        {
+          "zh": "我的手机呢？",
+          "pinyin": "Wǒ de shǒujī ne?",
+          "vi": "Điện thoại của tôi đâu rồi?"
+        },
+        {
+          "zh": "你在做什么呢？",
+          "pinyin": "Nǐ zài zuò shénme ne?",
+          "vi": "Bạn đang làm gì vậy?"
+        }
+      ]
+    },
+    {
+      "code": "G1-032",
+      "category": "Trợ từ",
+      "title": "Trợ từ ngữ khí 吧",
+      "structure": "câu + 吧",
+      "explanation_vi": "吧 ở cuối câu dùng để đề nghị, rủ rê (… đi), hoặc phỏng đoán chờ xác nhận (chắc là … nhỉ?).",
+      "examples": [
+        {
+          "zh": "我们去吃饭吧。",
+          "pinyin": "Wǒmen qù chī fàn ba.",
+          "vi": "Chúng ta đi ăn cơm đi."
+        },
+        {
+          "zh": "你是大卫的哥哥吧？",
+          "pinyin": "Nǐ shì Dàwèi de gēge ba?",
+          "vi": "Anh là anh trai của David phải không?"
+        }
+      ],
+      "allow": [
+        "吃饭"
+      ]
+    },
+    {
+      "code": "G1-033",
+      "category": "Trợ từ",
+      "title": "Trợ từ 了 (đã xảy ra / thay đổi)",
+      "structure": "động từ + 了 (+ tân ngữ)；câu + 了",
+      "explanation_vi": "了 sau động từ hoặc cuối câu cho biết hành động đã xảy ra, hoặc tình hình đã thay đổi (rồi). Phủ định dùng 没(有) và bỏ 了.",
+      "examples": [
+        {
+          "zh": "我昨天买了一件新衣服。",
+          "pinyin": "Wǒ zuótiān mǎi le yí jiàn xīn yīfu.",
+          "vi": "Hôm qua tôi đã mua một bộ quần áo mới."
+        },
+        {
+          "zh": "他去医院了。",
+          "pinyin": "Tā qù yīyuàn le.",
+          "vi": "Anh ấy đi bệnh viện rồi."
+        },
+        {
+          "zh": "下雪了！",
+          "pinyin": "Xià xuě le!",
+          "vi": "Tuyết rơi rồi!"
+        }
+      ],
+      "allow": [
+        "下雪"
+      ]
+    },
+    {
+      "code": "G1-034",
+      "category": "Câu",
+      "title": "Câu chữ 是",
+      "structure": "A + 是 + B；A + 不是 + B",
+      "explanation_vi": "是 nối hai danh từ / đại từ, khẳng định A là B. Phủ định đặt 不 trước 是.",
+      "examples": [
+        {
+          "zh": "玛丽是我的同学。",
+          "pinyin": "Mǎlì shì wǒ de tóngxué.",
+          "vi": "Mary là bạn học của tôi."
+        },
+        {
+          "zh": "他不是中国人。",
+          "pinyin": "Tā bú shì Zhōngguó rén.",
+          "vi": "Anh ấy không phải người Trung Quốc."
+        }
+      ]
+    },
+    {
+      "code": "G1-035",
+      "category": "Câu",
+      "title": "Câu chữ 有 chỉ sở hữu",
+      "structure": "A + 有 + B；A + 没有 + B",
+      "explanation_vi": "有 diễn tả A có B. Phủ định là 没有, không dùng 不有.",
+      "examples": [
+        {
+          "zh": "我有两个孩子。",
+          "pinyin": "Wǒ yǒu liǎng ge háizi.",
+          "vi": "Tôi có hai đứa con."
+        },
+        {
+          "zh": "我今天没有时间。",
+          "pinyin": "Wǒ jīntiān méiyǒu shíjiān.",
+          "vi": "Hôm nay tôi không có thời gian."
+        }
+      ]
+    },
+    {
+      "code": "G1-036",
+      "category": "Câu",
+      "title": "Câu tồn tại: nơi chốn + 有 + người / vật",
+      "structure": "nơi chốn + 有 + số lượng + danh từ",
+      "explanation_vi": "Dùng 有 để nói ở đâu đó có cái gì (chưa xác định). Nơi chốn đứng đầu câu.",
+      "examples": [
+        {
+          "zh": "学校外边有一个书店。",
+          "pinyin": "Xuéxiào wàibian yǒu yí ge shūdiàn.",
+          "vi": "Bên ngoài trường có một hiệu sách."
+        },
+        {
+          "zh": "杯子里没有水了。",
+          "pinyin": "Bēizi li méiyǒu shuǐ le.",
+          "vi": "Trong cốc hết nước rồi."
+        }
+      ]
+    },
+    {
+      "code": "G1-037",
+      "category": "Câu",
+      "title": "Câu chỉ vị trí: người / vật + 在 + nơi chốn",
+      "structure": "người / vật (xác định) + 在 + nơi chốn",
+      "explanation_vi": "在 làm động từ, cho biết người hoặc vật đã xác định đang ở đâu. Phủ định: 不在.",
+      "examples": [
+        {
+          "zh": "我爸爸在公司。",
+          "pinyin": "Wǒ bàba zài gōngsī.",
+          "vi": "Bố tôi đang ở công ty."
+        },
+        {
+          "zh": "王老师不在房间里。",
+          "pinyin": "Wáng lǎoshī bú zài fángjiān li.",
+          "vi": "Thầy Vương không có trong phòng."
+        }
+      ]
+    },
+    {
+      "code": "G1-038",
+      "category": "Câu",
+      "title": "Câu vị ngữ tính từ",
+      "structure": "chủ ngữ + 很 / 太 / 不 + tính từ",
+      "explanation_vi": "Tính từ làm vị ngữ trực tiếp, không dùng 是. Câu khẳng định thường có 很 (hoặc phó từ mức độ khác) phía trước tính từ.",
+      "examples": [
+        {
+          "zh": "今天很热。",
+          "pinyin": "Jīntiān hěn rè.",
+          "vi": "Hôm nay rất nóng."
+        },
+        {
+          "zh": "这个商店的东西不贵。",
+          "pinyin": "Zhège shāngdiàn de dōngxi bú guì.",
+          "vi": "Đồ ở cửa hàng này không đắt."
+        }
+      ]
+    },
+    {
+      "code": "G1-039",
+      "category": "Câu",
+      "title": "Câu vị ngữ danh từ",
+      "structure": "chủ ngữ + danh từ / số lượng (ngày, tuổi, giá)",
+      "explanation_vi": "Khi nói ngày tháng, thứ, tuổi, giá tiền, có thể dùng cụm danh từ làm vị ngữ mà không cần 是. Phủ định thì phải dùng 不是.",
+      "examples": [
+        {
+          "zh": "今天星期五。",
+          "pinyin": "Jīntiān xīngqīwǔ.",
+          "vi": "Hôm nay thứ sáu."
+        },
+        {
+          "zh": "我儿子八岁。",
+          "pinyin": "Wǒ érzi bā suì.",
+          "vi": "Con trai tôi tám tuổi."
+        },
+        {
+          "zh": "苹果一块钱一个。",
+          "pinyin": "Píngguǒ yí kuài qián yí ge.",
+          "vi": "Táo một tệ một quả."
+        }
+      ]
+    },
+    {
+      "code": "G1-040",
+      "category": "Câu",
+      "title": "Câu vị ngữ động từ và vị trí trạng ngữ thời gian",
+      "structure": "chủ ngữ + thời gian + (在 + nơi chốn) + động từ + tân ngữ",
+      "explanation_vi": "Trật tự cơ bản: chủ ngữ – động từ – tân ngữ. Thời gian đứng trước động từ (có thể đứng đầu câu), không đặt cuối câu như tiếng Việt.",
+      "examples": [
+        {
+          "zh": "我今天晚上看电视。",
+          "pinyin": "Wǒ jīntiān wǎnshang kàn diànshì.",
+          "vi": "Tối nay tôi xem tivi."
+        },
+        {
+          "zh": "明天下午我去商店。",
+          "pinyin": "Míngtiān xiàwǔ wǒ qù shāngdiàn.",
+          "vi": "Chiều mai tôi đi cửa hàng."
+        }
+      ]
+    },
+    {
+      "code": "G1-041",
+      "category": "Câu hỏi",
+      "title": "Câu hỏi chính phản",
+      "structure": "động từ / tính từ + 不 / 没 + động từ / tính từ",
+      "explanation_vi": "Ghép dạng khẳng định và phủ định để hỏi (có … không): 是不是, 有没有, 去不去, 好不好. Câu này không thêm 吗.",
+      "examples": [
+        {
+          "zh": "你明天去不去学校？",
+          "pinyin": "Nǐ míngtiān qù bu qù xuéxiào?",
+          "vi": "Ngày mai bạn có đến trường không?"
+        },
+        {
+          "zh": "你有没有姐姐？",
+          "pinyin": "Nǐ yǒu méiyǒu jiějie?",
+          "vi": "Bạn có chị gái không?"
+        },
+        {
+          "zh": "这个菜好吃不好吃？",
+          "pinyin": "Zhège cài hǎochī bu hǎochī?",
+          "vi": "Món này có ngon không?"
+        }
+      ],
+      "allow": [
+        "有没有"
+      ]
+    },
+    {
+      "code": "G1-042",
+      "category": "Câu hỏi",
+      "title": "Câu hỏi dùng 好吗 / 可以吗 / 对吗",
+      "structure": "đề nghị / nhận định + ，好吗？ / 可以吗？ / 对吗？",
+      "explanation_vi": "Thêm 好吗, 可以吗 sau một đề nghị để hỏi ý người nghe; thêm 对吗 để xin xác nhận điều mình nói.",
+      "examples": [
+        {
+          "zh": "我们明天去看电影，好吗？",
+          "pinyin": "Wǒmen míngtiān qù kàn diànyǐng, hǎo ma?",
+          "vi": "Mai chúng ta đi xem phim, được không?"
+        },
+        {
+          "zh": "你家有一只狗，对吗？",
+          "pinyin": "Nǐ jiā yǒu yì zhī gǒu, duì ma?",
+          "vi": "Nhà bạn có một con chó, đúng không?"
+        }
+      ]
+    },
+    {
+      "code": "G1-043",
+      "category": "Câu",
+      "title": "Câu cầu khiến: 请 … / 不要 …",
+      "structure": "请 + động từ；不要 + động từ",
+      "explanation_vi": "请 đứng đầu câu để mời, nhờ lịch sự (xin mời, làm ơn). 不要 + động từ để khuyên, cấm (đừng).",
+      "examples": [
+        {
+          "zh": "请坐，请喝茶。",
+          "pinyin": "Qǐng zuò, qǐng hē chá.",
+          "vi": "Mời ngồi, mời uống trà."
+        },
+        {
+          "zh": "上课的时候不要玩手机。",
+          "pinyin": "Shàng kè de shíhou búyào wán shǒujī.",
+          "vi": "Trong giờ học đừng chơi điện thoại."
+        }
+      ],
+      "allow": [
+        "请坐"
+      ]
+    },
+    {
+      "code": "G1-044",
+      "category": "Câu",
+      "title": "Câu cảm thán: 太 … 了 / 真 …",
+      "structure": "太 + tính từ + 了！；真 + tính từ！",
+      "explanation_vi": "Dùng để bày tỏ cảm xúc mạnh: 太好了！(tuyệt quá!), 真好看！(đẹp thật!).",
+      "examples": [
+        {
+          "zh": "太好了！明天不上课。",
+          "pinyin": "Tài hǎo le! Míngtiān bú shàng kè.",
+          "vi": "Tuyệt quá! Ngày mai không phải lên lớp."
+        },
+        {
+          "zh": "这件衣服太贵了！",
+          "pinyin": "Zhè jiàn yīfu tài guì le!",
+          "vi": "Bộ quần áo này đắt quá!"
+        }
+      ]
+    },
+    {
+      "code": "G1-045",
+      "category": "Câu",
+      "title": "Câu liên động: 去 / 来 + nơi chốn + làm gì",
+      "structure": "chủ ngữ + 去 / 来 + nơi chốn + động từ + tân ngữ",
+      "explanation_vi": "Hai động từ nối tiếp nhau cùng một chủ ngữ: động từ thứ nhất là đi đâu, động từ thứ hai là mục đích.",
+      "examples": [
+        {
+          "zh": "我去超市买东西。",
+          "pinyin": "Wǒ qù chāoshì mǎi dōngxi.",
+          "vi": "Tôi đi siêu thị mua đồ."
+        },
+        {
+          "zh": "她来中国学汉语。",
+          "pinyin": "Tā lái Zhōngguó xué Hànyǔ.",
+          "vi": "Cô ấy đến Trung Quốc học tiếng Hán."
+        },
+        {
+          "zh": "小明坐出租车去医院。",
+          "pinyin": "Xiǎo Míng zuò chūzūchē qù yīyuàn.",
+          "vi": "Tiểu Minh đi taxi đến bệnh viện."
+        }
+      ]
+    },
+    {
+      "code": "G1-046",
+      "category": "Phó từ",
+      "title": "有点儿 và 一点儿",
+      "structure": "有点儿 + tính từ (không hài lòng)；động từ / tính từ + 一点儿",
+      "explanation_vi": "有点儿 đứng trước tính từ, thường mang ý không như mong muốn (hơi …). 一点儿 đứng sau động từ (một chút) hoặc sau tính từ để so sánh nhẹ.",
+      "examples": [
+        {
+          "zh": "今天有点儿冷。",
+          "pinyin": "Jīntiān yǒudiǎnr lěng.",
+          "vi": "Hôm nay hơi lạnh."
+        },
+        {
+          "zh": "我想吃一点儿米饭。",
+          "pinyin": "Wǒ xiǎng chī yìdiǎnr mǐfàn.",
+          "vi": "Tôi muốn ăn một chút cơm."
+        }
+      ]
+    },
+    {
+      "code": "G1-047",
+      "category": "Cụm từ",
+      "title": "… 的时候",
+      "structure": "động từ / cụm từ + 的时候",
+      "explanation_vi": "Chỉ thời điểm (khi …, lúc …). Cả cụm đứng trước động từ chính như một trạng ngữ thời gian.",
+      "examples": [
+        {
+          "zh": "吃饭的时候不要说话。",
+          "pinyin": "Chī fàn de shíhou búyào shuō huà.",
+          "vi": "Lúc ăn cơm đừng nói chuyện."
+        },
+        {
+          "zh": "我小的时候很喜欢猫。",
+          "pinyin": "Wǒ xiǎo de shíhou hěn xǐhuan māo.",
+          "vi": "Hồi nhỏ tôi rất thích mèo."
+        }
+      ],
+      "allow": [
+        "吃饭"
+      ]
+    },
+    {
+      "code": "G1-048",
+      "category": "Cụm từ",
+      "title": "Câu giao tiếp cố định",
+      "structure": "谢谢 — 不客气；对不起 — 没关系；再见；请问 …",
+      "explanation_vi": "Những câu cố định dùng hằng ngày: cảm ơn và đáp lại, xin lỗi và đáp lại, tạm biệt, hỏi lịch sự (请问, xin hỏi).",
+      "examples": [
+        {
+          "zh": "谢谢你！—— 不客气。",
+          "pinyin": "Xièxie nǐ! — Bú kèqi.",
+          "vi": "Cảm ơn bạn! — Không có gì."
+        },
+        {
+          "zh": "对不起，我来晚了。—— 没关系。",
+          "pinyin": "Duìbuqǐ, wǒ lái wǎn le. — Méi guānxi.",
+          "vi": "Xin lỗi, tôi đến muộn. — Không sao."
+        },
+        {
+          "zh": "请问，书店在哪里？",
+          "pinyin": "Qǐngwèn, shūdiàn zài nǎli?",
+          "vi": "Xin hỏi, hiệu sách ở đâu?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3)
 
-> Trạng thái: **xong giai đoạn 2, 3 và 4 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 4 dạng bài + FSRS + attempts ở trang `/practice`; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7).
+> Trạng thái: **xong giai đoạn 2, 3, 3b và 4 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt; danh sách chữ Hán suy ra từ từ vựng).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -63,8 +63,8 @@ Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Clou
 - **Từ vựng HSK 3.0**: repo `complete-hsk-vocabulary` (MIT). Cấp HSK theo **đại cương HSK 3.0 sửa đổi 11/2025** (áp dụng thi từ 07/2026). Cấp theo chuẩn 2021 lưu ở cột phụ `hsk_level_2021`. Chỉ import cấp 1–5. Script: `scripts/seed/build-words.mjs`.
 - **Nghĩa / pinyin**: CC-CEDICT (CC BY-SA, phải ghi nguồn).
 - **Nghĩa tiếng Việt**: lấy từ **CVDICT** (từ điển Trung–Việt định dạng CC-CEDICT, CC BY-SA 4.0, phải ghi nguồn), không dùng AI. Lưu cờ `vi_reviewed=false`; sửa dần khi học (seed lại không ghi đè nghĩa đã duyệt).
-- **Ngữ pháp**: bảng điểm ngữ pháp cấp 1–5 trong chuẩn HSK 3.0. Mỗi điểm có cấu trúc, giải thích tiếng Việt và 2–3 ví dụ (AI sinh, mình duyệt).
-- **Chữ Hán**: chuẩn 3.0 có thêm danh sách chữ Hán theo cấp. Seed vào để theo dõi, chưa làm bài luyện viết. Dataset hiện dùng không có danh sách này, cần tìm nguồn khác (giai đoạn 3b).
+- **Ngữ pháp**: bảng điểm ngữ pháp cấp 1–5 dựng theo đại cương ngữ pháp HSK 3.0 (2021). Mỗi điểm có cấu trúc, giải thích tiếng Việt và 2–3 ví dụ. Giai đoạn 3b: Claude soạn một lần thành JSON (`scripts/seed/content/grammar-hsk{L}.json`), người dùng duyệt, không sinh lại khi học. Số điểm: 48 / 83 / 81 / 84 / 72. Script `scripts/seed/build-content.mjs` kiểm tra câu ví dụ chỉ dùng từ thuộc cấp ≤ cấp của điểm ngữ pháp.
+- **Chữ Hán**: chuẩn 3.0 có danh sách chữ Hán theo cấp nhưng dataset không có. Tạm **suy ra từ từ vựng**: cấp của chữ = cấp thấp nhất của từ chứa nó (248 / 123 / 282 / 439 / 432 chữ mới). Seed vào để theo dõi, chưa làm bài luyện viết. Có nguồn chính thức thì thay sau.
 
 Quy mô từ vựng (đại cương 11/2025, đếm theo dataset đã seed; đại cương công bố tròn 300 / 500 / 1000 / 2000 / 3600):
 
@@ -77,7 +77,7 @@ Quy mô từ vựng (đại cương 11/2025, đếm theo dataset đã seed; đ�
 | 5 | 3497 | 1547 |
 
 ### 4.2 Bám giáo trình
-- Mỗi cấp được chia thành **Unit theo chủ đề + điểm ngữ pháp** của chuẩn HSK 3.0. HSK 3 có nhiều Unit nhất và được làm kỹ nhất. Làm cùng ngữ pháp ở giai đoạn 3b.
+- Mỗi cấp được chia thành **Unit theo chủ đề + điểm ngữ pháp** của chuẩn HSK 3.0. HSK 3 có nhiều Unit nhất và được làm kỹ nhất. Đã làm ở giai đoạn 3b: 11 / 9 / 20 / 23 / 30 Unit cho cấp 1–5, mỗi từ mới và mỗi điểm ngữ pháp thuộc đúng 1 Unit (`units-hsk{L}.json`).
 - **Lưu ý bản quyền**: chỉ bám *chủ đề, danh sách từ và ngữ pháp* của chuẩn và giáo trình. Không chép bài khoá, hội thoại hay bài tập trong sách. Câu ví dụ và bài tập đều do AI sinh.
 
 ### 4.3 AI sinh bài tập
@@ -101,7 +101,7 @@ Nếu chọn "chưa biết gì" thì bỏ qua phần B và bắt đầu từ HSK
 ### 5.2 Phần B: bài kiểm tra thích ứng (khoảng 10–15 phút, 30–40 câu)
 - Bắt đầu ở cấp người dùng tự đánh giá. Trả lời đúng thì lên cấp, sai thì xuống cấp (adaptive, kiểu bậc thang), trong phạm vi HSK 1–5.
 - Trộn đủ 4 nhóm: **từ vựng** (chữ ↔ nghĩa), **nghe** (TTS), **ngữ pháp / sắp xếp câu**, **đọc hiểu câu ngắn**.
-- Câu hỏi lấy từ một **bộ đề placement cố định**, duyệt kỹ trước. Không sinh AI tại chỗ, để kết quả ổn định.
+- Câu hỏi lấy từ một **bộ đề placement cố định**, duyệt kỹ trước. Không sinh AI tại chỗ, để kết quả ổn định. Đã soạn ở giai đoạn 3b: 24 câu mỗi cấp (từ vựng 8, nghe 6, ngữ pháp 6, đọc 4; độ khó 1–3), tổng 120 câu (`placement-hsk{L}.json`). Bài 30–40 câu chỉ dùng một phần ngân hàng này.
 - Từ vựng được kiểm tra theo **mẫu ngẫu nhiên có phân tầng** theo cấp và tần suất. Tỉ lệ đúng trên mẫu dùng để ước tính số từ đã biết ở từng cấp.
 
 ### 5.3 Kết quả
@@ -224,10 +224,12 @@ telegram_link_codes(code_hash, user_id, expires_at, used_at)
 
 words(id, hanzi UNIQUE, traditional, pinyin, pinyin_numbered, meaning_en, meaning_vi,
       vi_reviewed, pos, hsk_level, hsk_level_2021, frequency, alt_forms_json)   -- đã có (giai đoạn 3)
-grammar_points(id, code, title, structure, explanation_vi, hsk_level)
-units(id, level, order_no, title, topic)
-unit_items(unit_id, item_type('word'|'grammar'), item_id, order_no)
-examples(id, item_type, item_id, zh, pinyin, vi, source('ai'|'manual'))
+grammar_points(id, code UNIQUE, hsk_level, order_no, category, title, structure,
+               explanation_vi)                                        -- đã có (giai đoạn 3b)
+units(id, code UNIQUE, level, order_no, title, topic)                 -- đã có (3b)
+unit_items(unit_id, item_type('word'|'grammar'), item_id, order_no)   -- đã có (3b)
+examples(id, item_type, item_id, order_no, zh, pinyin, vi, source('ai'|'manual'))  -- đã có (3b)
+hanzi(char PK, hsk_level, first_word, word_count)                     -- suy ra từ words (3b)
 
 question_bank(id, type('mcq'|'listening'|'reorder'|...), payload_json,
               target_item_type, target_item_id, level, quality_flag, created_at)
@@ -237,7 +239,8 @@ srs_cards(id, user_id, item_type, item_id, skill('recog'|'listen'|'recall'|'gram
 user_items(user_id, item_type, item_id, status('new'|'learning'|'known'|'mastered'))
 -- Khảo sát & lộ trình
 onboarding_surveys(id, user_id, answers_json, completed_at)          -- phần A
-placement_questions(id, level, skill, payload_json, difficulty)      -- bộ đề cố định
+placement_questions(id, code UNIQUE, level, skill, type('mcq'|'reorder'),
+                    payload_json, difficulty)                        -- bộ đề cố định (3b)
 placement_attempts(id, user_id, question_id, correct, time_ms, created_at)
 placement_results(user_id, overall_level, skill_levels_json,
                   est_known_words_json, completed_at)
@@ -292,7 +295,7 @@ Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`...
 | 1 | Khung dự án: monorepo, Vite + Hono + D1 + Drizzle, deploy "hello" lên Cloudflare | URL chạy được, CI deploy | 1 ngày |
 | 2 | Auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký | Đăng nhập được trên production | 1–2 ngày |
 | 3 | Seed từ vựng HSK 3.0 cấp 1–5 (đại cương 11/2025) + nghĩa EN (CC-CEDICT) + nghĩa VI (CVDICT) | Bảng `words` có 3497 từ | 1 ngày |
-| 3b | Ngữ pháp cấp 1–5, Unit theo chủ đề, danh sách chữ Hán; soạn **bộ đề placement** | D1 có đủ dữ liệu cho onboarding | 2–3 ngày |
+| 3b | Ngữ pháp cấp 1–5, Unit theo chủ đề, danh sách chữ Hán; soạn **bộ đề placement** | D1 có đủ dữ liệu cho onboarding ✅ (xong local, chờ duyệt nội dung) | 2–3 ngày |
 | 4 | Component 4 dạng bài (flashcard, trắc nghiệm, nghe TTS, sắp xếp câu) + FSRS + attempts | Làm được từng dạng bài ✅ (xong local, trang `/practice`) | 3 ngày |
 | 5 | **Onboarding**: khảo sát phần A + bài kiểm tra thích ứng phần B + màn kết quả + **path builder** | Có lộ trình cá nhân sau khi đăng ký | 3 ngày |
 | 6 | Session planner theo lộ trình + trang "Hôm nay" + cron 00:00 | Có bài tập mỗi ngày | 2 ngày |

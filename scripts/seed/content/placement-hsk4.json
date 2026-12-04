@@ -1,0 +1,150 @@
+{
+  "level": 4,
+  "questions": [
+    {
+      "code": "P4-V-01", "skill": "vocab", "type": "mcq", "difficulty": 1,
+      "target_word": "景色", "prompt_zh": "景色",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": ["thời tiết", "phong cảnh", "màu sắc", "tính cách"], "answer": 1
+    },
+    {
+      "code": "P4-V-02", "skill": "vocab", "type": "mcq", "difficulty": 1,
+      "target_word": "打折", "prompt_zh": "打折",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": ["trả tiền", "đổi hàng", "giảm giá", "đặt trước"], "answer": 2
+    },
+    {
+      "code": "P4-V-03", "skill": "vocab", "type": "mcq", "difficulty": 1,
+      "target_word": "失望", "prompt_zh": "失望",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": ["thất vọng", "mất ngủ", "bỏ cuộc", "hối hận"], "answer": 0
+    },
+    {
+      "code": "P4-V-04", "skill": "vocab", "type": "mcq", "difficulty": 2,
+      "target_word": "粗心", "prompt_zh": "粗心",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": ["cẩn thận", "kiên nhẫn", "dũng cảm", "cẩu thả, sơ ý"], "answer": 3
+    },
+    {
+      "code": "P4-V-05", "skill": "vocab", "type": "mcq", "difficulty": 2,
+      "target_word": "推迟", "prompt_zh": "推迟",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": ["huỷ bỏ", "hoãn lại", "đẩy nhanh", "đến muộn"], "answer": 1
+    },
+    {
+      "code": "P4-V-06", "skill": "vocab", "type": "mcq", "difficulty": 2,
+      "target_word": "浪费", "prompt_zh": "浪费",
+      "question_vi": "Từ này nghĩa là gì?",
+      "options": ["tiết kiệm", "ô nhiễm", "bảo vệ", "lãng phí"], "answer": 3
+    },
+    {
+      "code": "P4-V-07", "skill": "vocab", "type": "mcq", "difficulty": 3,
+      "target_word": "吸引", "prompt_zh": "这部电影的故事非常吸引人，我看了三遍。",
+      "question_vi": "Từ 吸引 trong câu nghĩa là gì?",
+      "options": ["thu hút", "giới thiệu", "làm cảm động", "làm sợ hãi"], "answer": 0
+    },
+    {
+      "code": "P4-V-08", "skill": "vocab", "type": "mcq", "difficulty": 3,
+      "target_word": "积累", "prompt_zh": "他工作了十年，积累了很多经验。",
+      "question_vi": "Từ 积累 trong câu nghĩa là gì?",
+      "options": ["chia sẻ", "đánh mất", "tích lũy", "ghi chép"], "answer": 2
+    },
+
+    {
+      "code": "P4-L-01", "skill": "listening", "type": "mcq", "difficulty": 1,
+      "audio_zh": "今天上班的时候路上堵车，我晚到了半个小时。",
+      "question_vi": "Vì sao người nói đến muộn?",
+      "options": ["dậy muộn", "tắc đường", "xe bị hỏng", "trời mưa"], "answer": 1
+    },
+    {
+      "code": "P4-L-02", "skill": "listening", "type": "mcq", "difficulty": 1,
+      "audio_zh": "这件衣服原来五百块，现在打折，便宜了一百块。",
+      "question_vi": "Bây giờ chiếc áo giá bao nhiêu?",
+      "options": ["300 tệ", "400 tệ", "450 tệ", "500 tệ"], "answer": 1
+    },
+    {
+      "code": "P4-L-03", "skill": "listening", "type": "mcq", "difficulty": 2,
+      "audio_zh": "我本来打算周末去公园玩，可是听说周末有大雨，只好待在房间里看书了。",
+      "question_vi": "Cuối tuần người nói sẽ làm gì?",
+      "options": ["đi công viên chơi", "đi bơi", "ở trong phòng đọc sách", "đi mua sắm"], "answer": 2
+    },
+    {
+      "code": "P4-L-04", "skill": "listening", "type": "mcq", "difficulty": 2,
+      "audio_zh": "小王对这次面试很满意，他觉得经理对他的印象不错。",
+      "question_vi": "Tiểu Vương cảm thấy thế nào về buổi phỏng vấn?",
+      "options": ["thất vọng", "lo lắng", "không rõ", "hài lòng"], "answer": 3
+    },
+    {
+      "code": "P4-L-05", "skill": "listening", "type": "mcq", "difficulty": 3,
+      "audio_zh": "尽管这家饭馆的菜有点儿贵，但是味道确实不错，所以每天都有很多顾客。",
+      "question_vi": "Câu nào đúng về nhà hàng này?",
+      "options": ["Món ăn rẻ nhưng không ngon", "Hơi đắt nhưng ngon", "Có rất ít khách", "Sắp đóng cửa"], "answer": 1
+    },
+    {
+      "code": "P4-L-06", "skill": "listening", "type": "mcq", "difficulty": 3,
+      "audio_zh": "我们原来计划下星期举行比赛，由于很多队员受伤了，只好推迟到年底。",
+      "question_vi": "Vì sao trận đấu bị hoãn?",
+      "options": ["Nhiều cầu thủ bị thương", "Không đủ kinh phí", "Thời tiết xấu", "Không có sân thi đấu"], "answer": 0
+    },
+
+    {
+      "code": "P4-G-01", "skill": "grammar", "type": "mcq", "difficulty": 1, "grammar": "G4-018",
+      "prompt_zh": "外面下大雨，我们___在教室里等着。",
+      "question_vi": "Chọn từ đúng điền vào chỗ trống.",
+      "options": ["竟然", "只好", "不必", "难道"], "answer": 1
+    },
+    {
+      "code": "P4-G-02", "skill": "grammar", "type": "mcq", "difficulty": 2, "grammar": "G4-048",
+      "prompt_zh": "___天气怎么样，他每天都去跑步。",
+      "question_vi": "Chọn từ đúng điền vào chỗ trống.",
+      "options": ["虽然", "因为", "不管", "既然"], "answer": 2
+    },
+    {
+      "code": "P4-G-03", "skill": "grammar", "type": "mcq", "difficulty": 2, "grammar": "G4-064",
+      "prompt_zh": "他忙得___周末都要加班。",
+      "question_vi": "Chọn từ đúng điền vào chỗ trống.",
+      "options": ["连", "就", "才", "却"], "answer": 0
+    },
+    {
+      "code": "P4-G-04", "skill": "grammar", "type": "mcq", "difficulty": 3, "grammar": "G4-050",
+      "prompt_zh": "___明天下雨，比赛也会按时举行。",
+      "question_vi": "Chọn từ đúng điền vào chỗ trống.",
+      "options": ["因为", "只要", "所以", "即使"], "answer": 3
+    },
+    {
+      "code": "P4-G-05", "skill": "grammar", "type": "reorder", "difficulty": 2, "grammar": "G4-072",
+      "tokens": ["我的", "自行车", "让", "弟弟", "骑走了"],
+      "vi": "Xe đạp của tôi bị em trai đạp đi mất rồi."
+    },
+    {
+      "code": "P4-G-06", "skill": "grammar", "type": "reorder", "difficulty": 3, "grammar": "G4-056",
+      "tokens": ["他", "不仅", "会说汉语", "而且", "说得", "非常流利"],
+      "vi": "Anh ấy không những biết nói tiếng Trung mà còn nói rất lưu loát."
+    },
+
+    {
+      "code": "P4-R-01", "skill": "reading", "type": "mcq", "difficulty": 1,
+      "passage_zh": "我家附近新开了一家健身房，价格不贵，环境也很好。我打算从下星期开始每个星期去三次。",
+      "question_vi": "Người viết định đến phòng tập mấy lần mỗi tuần?",
+      "options": ["1 lần", "2 lần", "3 lần", "4 lần"], "answer": 2
+    },
+    {
+      "code": "P4-R-02", "skill": "reading", "type": "mcq", "difficulty": 2,
+      "passage_zh": "小李以前很害羞，不敢在别人面前说话。上大学以后，他参加了很多活动，现在变得又活泼又自信。",
+      "question_vi": "Bây giờ Tiểu Lý là người thế nào?",
+      "options": ["Vẫn rất hay ngại", "Hoạt bát và tự tin", "Không thích tham gia hoạt động", "Ít nói, sống khép kín"], "answer": 1
+    },
+    {
+      "code": "P4-R-03", "skill": "reading", "type": "mcq", "difficulty": 2,
+      "passage_zh": "通知：这个星期五下午办公室要修理空调，大家下午可以不来上班，但是星期六上午要按时到。",
+      "question_vi": "Thông báo cho biết điều gì?",
+      "options": ["Thứ Bảy được nghỉ cả ngày", "Chiều thứ Sáu phải đến sớm", "Văn phòng sắp chuyển chỗ", "Chiều thứ Sáu không cần đi làm"], "answer": 3
+    },
+    {
+      "code": "P4-R-04", "skill": "reading", "type": "mcq", "difficulty": 3,
+      "passage_zh": "很多人认为，学外语最重要的是记大量的词语。其实，这样做的效果并不好。如果只背词语，不在生活中使用，很快就会忘记。所以，最好的方法是一边学一边用。",
+      "question_vi": "Theo đoạn văn, cách học ngoại ngữ tốt nhất là gì?",
+      "options": ["Vừa học vừa dùng", "Học thuộc thật nhiều từ", "Chỉ tập trung vào ngữ pháp", "Xem nhiều phim"], "answer": 0
+    }
+  ]
+}

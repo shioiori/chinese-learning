@@ -1,0 +1,32 @@
+{
+  "level": 3,
+  "questions": [
+    {"code":"P3-V-01","skill":"vocab","type":"mcq","difficulty":1,"target_word":"邻居","prompt_zh":"邻居","question_vi":"Từ này nghĩa là gì?","options":["hàng xóm","đồng nghiệp","họ hàng","bạn học"],"answer":0},
+    {"code":"P3-V-02","skill":"vocab","type":"mcq","difficulty":1,"target_word":"礼物","prompt_zh":"礼物","question_vi":"Từ này nghĩa là gì?","options":["lá thư","quà tặng","tiền mừng","bó hoa"],"answer":1},
+    {"code":"P3-V-03","skill":"vocab","type":"mcq","difficulty":1,"target_word":"季节","prompt_zh":"季节","question_vi":"Từ này nghĩa là gì?","options":["thời tiết","tháng","mùa","ngày lễ"],"answer":2},
+    {"code":"P3-V-04","skill":"vocab","type":"mcq","difficulty":2,"target_word":"担心","prompt_zh":"孩子很晚还没回来，妈妈很担心。","question_vi":"Từ “担心” trong câu nghĩa là gì?","options":["tức giận","lo lắng","vui mừng","mệt mỏi"],"answer":1,"allow":["没"]},
+    {"code":"P3-V-05","skill":"vocab","type":"mcq","difficulty":2,"target_word":"认真","prompt_zh":"他上课的时候非常认真。","question_vi":"Từ “认真” trong câu nghĩa là gì?","options":["chăm chú, nghiêm túc","lười biếng","ồn ào","vội vàng"],"answer":0},
+    {"code":"P3-V-06","skill":"vocab","type":"mcq","difficulty":2,"target_word":"满意","prompt_zh":"老师对我的作业很满意。","question_vi":"Từ “满意” trong câu nghĩa là gì?","options":["ngạc nhiên","lo lắng","hài lòng","quan tâm"],"answer":2},
+    {"code":"P3-V-07","skill":"vocab","type":"mcq","difficulty":3,"target_word":"发现","prompt_zh":"下了车，我才发现手机不见了。","question_vi":"Từ “发现” trong câu nghĩa là gì?","options":["quên","phát hiện ra","hy vọng","tin rằng"],"answer":1},
+    {"code":"P3-V-08","skill":"vocab","type":"mcq","difficulty":3,"target_word":"习惯","prompt_zh":"我已经习惯了这里的生活。","question_vi":"Từ “习惯” trong câu nghĩa là gì?","options":["yêu thích","chán ghét","lựa chọn","quen với"],"answer":3},
+
+    {"code":"P3-L-01","skill":"listening","type":"mcq","difficulty":1,"audio_zh":"我的护照找不到了，你看见了吗？","question_vi":"Người nói không tìm thấy cái gì?","options":["điện thoại","hộ chiếu","ví tiền","vé máy bay"],"answer":1},
+    {"code":"P3-L-02","skill":"listening","type":"mcq","difficulty":1,"audio_zh":"这个周末我打算跟家人去公园。","question_vi":"Cuối tuần này người nói định đi đâu?","options":["ngân hàng","siêu thị","công viên","bệnh viện"],"answer":2},
+    {"code":"P3-L-03","skill":"listening","type":"mcq","difficulty":2,"audio_zh":"我的车坏了，今天只能骑自行车去上班。","question_vi":"Hôm nay người nói đi làm bằng gì?","options":["ô tô","xe đạp","xe buýt","tàu điện ngầm"],"answer":1},
+    {"code":"P3-L-04","skill":"listening","type":"mcq","difficulty":2,"audio_zh":"银行九点开门，现在才八点半，我们还要等半个小时。","question_vi":"Họ còn phải đợi bao lâu?","options":["9 tiếng","1 tiếng","15 phút","30 phút"],"answer":3},
+    {"code":"P3-L-05","skill":"listening","type":"mcq","difficulty":3,"audio_zh":"这家饭馆的菜虽然有点儿贵，但是很好吃，环境也很安静。","question_vi":"Người nói thấy nhà hàng này thế nào?","options":["Rẻ nhưng ồn ào","Hơi đắt nhưng ngon và yên tĩnh","Ngon nhưng ồn ào","Đắt và không ngon"],"answer":1},
+    {"code":"P3-L-06","skill":"listening","type":"mcq","difficulty":3,"audio_zh":"小王让我告诉你，明天的会不是上午九点，是下午三点。","question_vi":"Cuộc họp ngày mai bắt đầu lúc mấy giờ?","options":["Buổi sáng như cũ","3 giờ chiều mai","3 giờ chiều nay","3 giờ sáng mai"],"answer":1},
+
+    {"code":"P3-G-01","skill":"grammar","type":"mcq","difficulty":1,"grammar":"G3-016","prompt_zh":"外面很冷，请你___门关好。","question_vi":"Chọn từ đúng điền vào chỗ trống.","options":["把","被","向","对"],"answer":0},
+    {"code":"P3-G-02","skill":"grammar","type":"mcq","difficulty":1,"grammar":"G3-036","prompt_zh":"雨越下___大，我们别出去了。","question_vi":"Chọn từ đúng điền vào chỗ trống.","options":["更","越","很","最"],"answer":1},
+    {"code":"P3-G-03","skill":"grammar","type":"mcq","difficulty":2,"grammar":"G3-056","prompt_zh":"桌子上的蛋糕___弟弟吃了。","question_vi":"Chọn từ đúng điền vào chỗ trống.","options":["把","对","被","从"],"answer":2},
+    {"code":"P3-G-04","skill":"grammar","type":"mcq","difficulty":2,"grammar":"G3-040","prompt_zh":"只有多听多说，___能学好汉语。","question_vi":"Chọn từ đúng điền vào chỗ trống.","options":["就","都","也","才"],"answer":3},
+    {"code":"P3-G-05","skill":"grammar","type":"reorder","difficulty":3,"grammar":"G3-054","tokens":["这个城市","不但","很干净","而且","很安静"],"alts":[],"vi":"Thành phố này không những sạch sẽ mà còn rất yên tĩnh."},
+    {"code":"P3-G-06","skill":"grammar","type":"reorder","difficulty":3,"grammar":"G3-047","tokens":["除了","汉语","他","还","会说","两种外语"],"alts":["他除了汉语还会说两种外语"],"vi":"Ngoài tiếng Trung, anh ấy còn biết nói hai ngoại ngữ khác."},
+
+    {"code":"P3-R-01","skill":"reading","type":"mcq","difficulty":1,"passage_zh":"我的邻居是一位医生。他每天都很忙，周末也常常去医院工作。","question_vi":"Người hàng xóm làm nghề gì?","options":["giáo viên","bác sĩ","cảnh sát","tài xế"],"answer":1},
+    {"code":"P3-R-02","skill":"reading","type":"mcq","difficulty":2,"passage_zh":"今年冬天特别冷，我买了一件新大衣。妈妈说颜色很好看，可是有点儿长。","question_vi":"Mẹ nhận xét chiếc áo khoác thế nào?","options":["Màu không đẹp nhưng vừa người","Quá đắt","Màu đẹp nhưng hơi dài","Hơi ngắn"],"answer":2},
+    {"code":"P3-R-03","skill":"reading","type":"mcq","difficulty":2,"passage_zh":"小李打算明年去中国留学。为了提高汉语水平，她每天早上都听半个小时的中文歌。","question_vi":"Mỗi sáng Tiểu Lý làm gì để nâng cao tiếng Trung?","options":["Đọc báo tiếng Trung","Nói chuyện với bạn Trung Quốc","Học từ mới một tiếng","Nghe bài hát tiếng Trung nửa tiếng"],"answer":3},
+    {"code":"P3-R-04","skill":"reading","type":"mcq","difficulty":3,"passage_zh":"上个星期我去医院检查身体，医生说我太胖了，应该多运动。所以我现在每天晚上都去公园跑步，已经瘦了两公斤。","question_vi":"Vì sao người viết chạy bộ mỗi tối?","options":["Vì rất thích chạy bộ","Vì bác sĩ khuyên nên vận động nhiều hơn","Vì bạn bè rủ đi","Vì sắp có kỳ thi thể thao"],"answer":1}
+  ]
+}
