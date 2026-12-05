@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { attemptResponseSchema, practiceResponseSchema, type PracticeItem } from "@cl/shared";
+import { attemptResponseSchema, practiceResponseSchema, upcomingResponseSchema, type PracticeItem } from "@cl/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { getQuestion, parseReorder, reorderTokens } from "../src/services/question-bank";
@@ -198,5 +198,49 @@ describe("practice", () => {
 
     const nf = await attempt(cookie, { type: "reorder", sentenceId: 99999, tokens: ["我"] });
     expect(nf.res.status).toBe(404);
+  });
+
+  it("preview: danh sách từ của lượt, trùng với các câu", async () => {
+    const cookie = await login();
+    for (const type of ["flashcard", "mcq", "listening"]) {
+      const res = await call("GET", `/api/practice?type=${type}&level=1&limit=3`, undefined, cookie);
+      const data = practiceResponseSchema.parse(await res.json());
+      expect(data.preview.map((e) => e.kind === "word" && e.word.hanzi)).toEqual(["爱", "八", "爸爸"]);
+      expect(data.preview.every((e) => e.kind === "word" && e.isNew)).toBe(true);
+    }
+  });
+
+  it("từ sắp học + đánh dấu đã học: từ bị thay bằng từ khác, thẻ recog/listen ổn định cao", async () => {
+    const cookie = await login();
+    const upcoming = async () => {
+      const res = await call("GET", "/api/practice/upcoming?level=1&limit=3", undefined, cookie);
+      expect(res.status).toBe(200);
+      return upcomingResponseSchema.parse(await res.json()).words.map((w) => w.word.hanzi);
+    };
+    expect(await upcoming()).toEqual(["爱", "八", "爸爸"]);
+
+    expect((await call("POST", "/api/practice/words/9002/known", {}, cookie)).status).toBe(200);
+    expect(await upcoming()).toEqual(["爱", "爸爸", "杯子"]);
+
+    // Không còn ra ở flashcard (thẻ recog) lẫn nghe (thẻ listen).
+    const fc = await practice(cookie, "flashcard", 1, 3);
+    expect(fc.map((i) => i.type === "flashcard" && i.word.hanzi)).toEqual(["爱", "爸爸", "杯子"]);
+    const ls = await practice(cookie, "listening", 1, 6);
+    expect(ls.some((i) => i.type === "listening" && i.wordId === 9002)).toBe(false);
+
+    const cards = await env.DB.prepare(
+      `SELECT c.skill, c.due_at, c.fsrs_state_json, u.status FROM srs_cards c
+       JOIN user_items u ON u.user_id = c.user_id AND u.item_type = 'word' AND u.item_id = c.item_id
+       WHERE c.item_id = 9002 ORDER BY c.id DESC LIMIT 2`,
+    ).all<{ skill: string; due_at: number; fsrs_state_json: string; status: string }>();
+    expect(cards.results.map((c) => c.skill).sort()).toEqual(["listen", "recog"]);
+    for (const c of cards.results) {
+      expect(c.status).toBe("known");
+      expect(c.due_at - Date.now() / 1000).toBeGreaterThan(24 * 86400);
+      expect(JSON.parse(c.fsrs_state_json).stability).toBe(30);
+    }
+
+    expect((await call("POST", "/api/practice/words/99999/known", {}, cookie)).status).toBe(404);
+    expect((await call("POST", "/api/practice/words/9001/known", {})).status).toBe(401);
   });
 });

@@ -13,6 +13,7 @@ import {
   practiceResponseSchema,
   progressResponseSchema,
   todayResponseSchema,
+  upcomingResponseSchema,
   type AttemptRequest,
   type AttemptResponse,
   type AuthConfigResponse,
@@ -35,6 +36,7 @@ import {
   type ReportQuestionRequest,
   type SurveyRequest,
   type TodayResponse,
+  type UpcomingResponse,
 } from "@cl/shared";
 
 /** Bất kỳ schema nào có parse() (Zod) — tránh phụ thuộc trực tiếp vào zod ở web. */
@@ -108,6 +110,9 @@ export const api = {
   },
   attempt: (b: AttemptRequest): Promise<AttemptResponse> =>
     request("POST", "/api/practice/attempts", attemptResponseSchema, b),
+  upcomingWords: (level: number, limit = 12): Promise<UpcomingResponse> =>
+    request("GET", `/api/practice/upcoming?level=${level}&limit=${limit}`, upcomingResponseSchema),
+  markWordKnown: (wordId: number) => request("POST", `/api/practice/words/${wordId}/known`, okSchema, {}),
   reportQuestion: (questionId: number, b: ReportQuestionRequest = {}) =>
     request("POST", `/api/practice/questions/${questionId}/report`, okSchema, b),
 

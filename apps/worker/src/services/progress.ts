@@ -94,12 +94,14 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
       .bind(nowSec, tomorrowEnd, userId),
     db.prepare("SELECT skill_levels_json, completed_at FROM placement_results WHERE user_id = ?").bind(userId),
     db.prepare("SELECT current_unit_id FROM user_progress WHERE user_id = ?").bind(userId),
-    // Từ mới thực sự học: thẻ recog tạo sau khảo sát (thẻ khảo sát gieo sẵn tạo cùng lúc với kết quả).
+    // Từ mới thực sự học: thẻ recog tạo sau khảo sát (thẻ khảo sát gieo sẵn tạo cùng lúc với kết quả)
+    // và đã có lượt trả lời (bỏ thẻ của từ người học tự đánh dấu "đã học" ở trang Luyện tập).
     db
       .prepare(
         `SELECT COUNT(*) AS n, MIN(created_at) AS first FROM srs_cards
          WHERE user_id = ? AND skill = 'recog' AND created_at >= ?
-           AND created_at > COALESCE((SELECT completed_at FROM placement_results WHERE user_id = ?), 0) + 60`,
+           AND created_at > COALESCE((SELECT completed_at FROM placement_results WHERE user_id = ?), 0) + 60
+           AND EXISTS (SELECT 1 FROM attempts a WHERE a.srs_card_id = srs_cards.id)`,
       )
       .bind(userId, nowSec - RATE_WINDOW_DAYS * 86400, userId),
   ]);

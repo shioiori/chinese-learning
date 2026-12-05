@@ -172,7 +172,28 @@ export const practiceItemSchema = z.discriminatedUnion("type", [
 ]);
 export type PracticeItem = z.infer<typeof practiceItemSchema>;
 
-export const practiceResponseSchema = z.object({ items: z.array(practiceItemSchema) });
+/** Mục hiện ở danh sách xem trước lượt luyện: từ, hoặc điểm ngữ pháp (mục tiêu của câu sắp xếp). */
+export const previewEntrySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("word"), word: wordSchema, isNew: z.boolean() }),
+  z.object({ kind: z.literal("grammar"), id: z.number(), title: z.string(), structure: z.string().nullable() }),
+]);
+export type PreviewEntry = z.infer<typeof previewEntrySchema>;
+
+export const practiceResponseSchema = z.object({
+  items: z.array(practiceItemSchema),
+  /** Từ / điểm ngữ pháp của lượt (sắp xếp câu, điền từ: chỉ mục tiêu của câu), bỏ trùng. */
+  preview: z.array(previewEntrySchema),
+});
+
+/** GET /api/practice/upcoming: các từ sắp học ở một cấp (đến hạn ôn trước, rồi từ mới). */
+export const upcomingQuerySchema = z.object({
+  level: z.coerce.number().int().min(1).max(5).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+export const upcomingResponseSchema = z.object({
+  words: z.array(z.object({ word: wordSchema, isNew: z.boolean() })),
+});
+export type UpcomingResponse = z.infer<typeof upcomingResponseSchema>;
 export type PracticeResponse = z.infer<typeof practiceResponseSchema>;
 
 export const attemptRequestSchema = z.discriminatedUnion("type", [

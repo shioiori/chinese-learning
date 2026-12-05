@@ -8,7 +8,10 @@ import {
   type Option,
   type PracticeItem,
   type PracticeResponse,
+  type PreviewEntry,
+  type UpcomingResponse,
   type Word,
+  upcomingQuerySchema,
 } from "@cl/shared";
 import type { AppEnv } from "../app";
 import { attempts, srsCards, userItems } from "../db/schema-learning";
@@ -27,7 +30,9 @@ import {
   pickReorderIds,
   reorderItem,
   reorderTokens,
+  type QuestionRow,
 } from "../services/question-bank";
+import { KNOWN_STABILITY, knownDue, seededCard } from "../services/placement";
 import { advanceSession, type SessionRow } from "../services/session-planner";
 import { itemStatusFromCard, newCard, parseCard, review, serializeCard } from "../services/srs";
 
@@ -37,6 +42,47 @@ const skillFor = (type: "flashcard" | "mcq" | "listening" | "fill_blank"): Skill
 const nowSec = (d: Date) => Math.floor(d.getTime() / 1000);
 
 export { shortMeaning };
+
+/** Danh sách xem trước cho câu trong kho: chỉ mục tiêu của câu (từ hoặc điểm ngữ pháp), bỏ trùng, giữ thứ tự. */
+async function previewForQuestions(db: D1Database, userId: number, rows: QuestionRow[]): Promise<PreviewEntry[]> {
+  const idsOf = (t: "word" | "grammar") => [
+    ...new Set(rows.flatMap((r) => (r.target_item_type === t && r.target_item_id ? [r.target_item_id] : []))),
+  ];
+  const wordIds = idsOf("word");
+  const grammarIds = idsOf("grammar");
+  const ph = (n: number) => Array(n).fill("?").join(",");
+  const words = new Map<number, PreviewEntry>();
+  const grammar = new Map<number, PreviewEntry>();
+  if (wordIds.length > 0) {
+    const res = await db
+      .prepare(
+        `SELECT ${WORD_COLS}, NOT EXISTS (SELECT 1 FROM srs_cards c WHERE c.user_id = ? AND c.item_type = 'word'
+           AND c.item_id = w.id AND c.skill = 'recog') AS is_new
+         FROM words w WHERE w.id IN (${ph(wordIds.length)})`,
+      )
+      .bind(userId, ...wordIds)
+      .all<WordDbRow & { is_new: number }>();
+    for (const r of res.results) words.set(r.id, { kind: "word", word: toWord(r), isNew: r.is_new === 1 });
+  }
+  if (grammarIds.length > 0) {
+    const res = await db
+      .prepare(`SELECT id, title, structure FROM grammar_points WHERE id IN (${ph(grammarIds.length)})`)
+      .bind(...grammarIds)
+      .all<{ id: number; title: string; structure: string | null }>();
+    for (const g of res.results) grammar.set(g.id, { kind: "grammar", id: g.id, title: g.title, structure: g.structure });
+  }
+  const out: PreviewEntry[] = [];
+  const seen = new Set<PreviewEntry>();
+  for (const r of rows) {
+    if (!r.target_item_id) continue;
+    const e = (r.target_item_type === "word" ? words : grammar).get(r.target_item_id);
+    if (e && !seen.has(e)) {
+      seen.add(e);
+      out.push(e);
+    }
+  }
+  return out;
+}
 
 export const practiceRoutes = new Hono<AppEnv & { Variables: AuthVars }>();
 practiceRoutes.use("*", requireAuth);
@@ -55,19 +101,28 @@ practiceRoutes.get("/", async (c) => {
   if (type === "reorder") {
     const ids = await pickReorderIds(c.env.DB, user.id, level, limit);
     const rows = await getQuestions(c.env.DB, ids);
+    const used: QuestionRow[] = [];
     const items = ids.flatMap((id) => {
-      const it = rows.get(id) && reorderItem(rows.get(id)!);
-      return it ? [it] : [];
+      const row = rows.get(id);
+      const it = row && reorderItem(row);
+      if (!it) return [];
+      used.push(row);
+      return [it];
     });
-    return c.json({ items } satisfies PracticeResponse);
+    const preview = await previewForQuestions(c.env.DB, user.id, used);
+    return c.json({ items, preview } satisfies PracticeResponse);
   }
   if (type === "fill_blank") {
     const rows = await pickFillBlankAtLevel(c.env.DB, user.id, level, limit);
+    const used: QuestionRow[] = [];
     const items = rows.flatMap((r) => {
       const it = fillBlankItem(r);
-      return it ? [it] : [];
+      if (!it) return [];
+      used.push(r);
+      return [it];
     });
-    return c.json({ items } satisfies PracticeResponse);
+    const preview = await previewForQuestions(c.env.DB, user.id, used);
+    return c.json({ items, preview } satisfies PracticeResponse);
   }
 
   const skill = skillFor(type);
@@ -100,6 +155,7 @@ practiceRoutes.get("/", async (c) => {
     ...due.results.map((r) => ({ r, isNew: false })),
     ...fresh.map((r) => ({ r, isNew: true })),
   ];
+  const preview: PreviewEntry[] = rows.map(({ r, isNew }) => ({ kind: "word", word: toWord(r), isNew }));
 
   if (type === "flashcard") {
     const items: PracticeItem[] = rows.map(({ r, isNew }) => ({
@@ -108,7 +164,7 @@ practiceRoutes.get("/", async (c) => {
       isNew,
       word: toWord(r),
     }));
-    return c.json({ items } satisfies PracticeResponse);
+    return c.json({ items, preview } satisfies PracticeResponse);
   }
 
   // mcq / listening: phương án nhiễu là từ ngẫu nhiên cùng cấp (một batch cho mọi câu).
@@ -146,7 +202,84 @@ practiceRoutes.get("/", async (c) => {
     }
     return { type: "listening", key: `listening-${word.id}`, isNew, wordId: word.id, tts: word.hanzi, options: shuffled };
   });
-  return c.json({ items } satisfies PracticeResponse);
+  return c.json({ items, preview } satisfies PracticeResponse);
+});
+
+/**
+ * GET /api/practice/upcoming?level=&limit=
+ * Từ sắp học ở một cấp: từ có thẻ recog/listen đến hạn (quá hạn lâu nhất trước), rồi từ chưa có thẻ recog
+ * (tần suất cao trước) — cùng cách chọn với lượt luyện. Dùng cho bước "đánh dấu từ đã học" trước khi chọn dạng bài.
+ */
+practiceRoutes.get("/upcoming", async (c) => {
+  const q = validate(c.req.query(), upcomingQuerySchema);
+  if (!q.ok) return c.json(q.body, q.status);
+  const { level, limit } = q.data;
+  const user = c.get("user");
+  const now = nowSec(new Date());
+  const due = await c.env.DB.prepare(
+    `SELECT ${WORD_COLS} FROM words w JOIN (
+       SELECT item_id, MIN(due_at) AS due FROM srs_cards
+       WHERE user_id = ? AND item_type = 'word' AND skill IN ('recog', 'listen') AND due_at <= ?
+       GROUP BY item_id) d ON d.item_id = w.id
+     WHERE w.hsk_level = ? ORDER BY d.due LIMIT ?`,
+  )
+    .bind(user.id, now, level, limit)
+    .all<WordDbRow>();
+  const rest = limit - due.results.length;
+  const fresh =
+    rest > 0
+      ? (
+          await c.env.DB.prepare(
+            `SELECT ${WORD_COLS} FROM words w
+             WHERE w.hsk_level = ? AND NOT EXISTS (
+               SELECT 1 FROM srs_cards c
+               WHERE c.user_id = ? AND c.item_type = 'word' AND c.item_id = w.id AND c.skill = 'recog')
+             ORDER BY w.frequency IS NULL, w.frequency, w.id LIMIT ?`,
+          )
+            .bind(level, user.id, rest)
+            .all<WordDbRow>()
+        ).results
+      : [];
+  return c.json({
+    words: [
+      ...due.results.map((r) => ({ word: toWord(r), isNew: false })),
+      ...fresh.map((r) => ({ word: toWord(r), isNew: true })),
+    ],
+  } satisfies UpcomingResponse);
+});
+
+/**
+ * POST /api/practice/words/:id/known — người học đánh dấu "từ đã học".
+ * Như từ trả lời đúng trong khảo sát: thẻ recog + listen độ ổn định 30 ngày, đến hạn sau 25–40 ngày
+ * (ghi đè thẻ có sẵn), user_items = known (không hạ mastered). Không ghi attempts.
+ */
+practiceRoutes.post("/words/:id/known", async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id) || id <= 0) return c.json(apiError("not_found", "Không có từ này"), 404);
+  const exists = await c.env.DB.prepare("SELECT 1 FROM words WHERE id = ?").bind(id).first();
+  if (!exists) return c.json(apiError("not_found", "Không có từ này"), 404);
+  const user = c.get("user");
+  const now = new Date();
+  const ts = nowSec(now);
+  const card = seededCard(now, KNOWN_STABILITY, knownDue(now));
+  const cardStmt = c.env.DB.prepare(
+    `INSERT INTO srs_cards (user_id, item_type, item_id, skill, fsrs_state_json, due_at, last_review_at, created_at)
+     VALUES (?, 'word', ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (user_id, item_type, item_id, skill) DO UPDATE SET
+       fsrs_state_json = excluded.fsrs_state_json, due_at = excluded.due_at, last_review_at = excluded.last_review_at`,
+  );
+  await c.env.DB.batch([
+    ...(["recog", "listen"] as const).map((skill) =>
+      cardStmt.bind(user.id, id, skill, serializeCard(card), nowSec(card.due), ts, ts),
+    ),
+    c.env.DB.prepare(
+      `INSERT INTO user_items (user_id, item_type, item_id, status, updated_at) VALUES (?, 'word', ?, 'known', ?)
+       ON CONFLICT (user_id, item_type, item_id) DO UPDATE SET
+         status = CASE WHEN user_items.status = 'mastered' THEN 'mastered' ELSE 'known' END,
+         updated_at = excluded.updated_at`,
+    ).bind(user.id, id, ts),
+  ]);
+  return c.json({ ok: true });
 });
 
 /**
