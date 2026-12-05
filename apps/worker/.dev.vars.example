@@ -2,6 +2,6 @@
 # Lấy key Gemini tại Google AI Studio. Production: npx wrangler secret put GEMINI_API_KEY
 GEMINI_API_KEY=
 
-# Tuỳ chọn (giai đoạn 9): token truy cập ntfy, chỉ cần khi server ntfy tự host yêu cầu đăng nhập.
-# Production: npx wrangler secret put NTFY_TOKEN
-# NTFY_TOKEN=
+# Web Push (giai đoạn 9): khoá VAPID dạng JWK. Không điền tay: chạy `node scripts/vapid-keygen.mjs --dev-vars`.
+# Production: node scripts/vapid-keygen.mjs | npx wrangler secret put VAPID_PRIVATE_JWK
+# VAPID_PRIVATE_JWK=
