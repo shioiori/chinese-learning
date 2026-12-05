@@ -16,6 +16,7 @@ export const words = sqliteTable(
     meaningEn: text("meaning_en").notNull(), // CC-CEDICT, nối bằng "; "
     meaningVi: text("meaning_vi"), // CVDICT; null nếu không tra được
     viReviewed: integer("vi_reviewed", { mode: "boolean" }).notNull().default(false),
+    hanviet: text("hanviet"), // âm Hán Việt theo cách đọc chính, vd "học tập" (hanviet-pinyin-wordlist)
     pos: text("pos"), // nhãn từ loại, nối bằng ","
     hskLevel: integer("hsk_level").notNull(),
     hskLevel2021: integer("hsk_level_2021"),

@@ -10,7 +10,9 @@ npm run db:seed:local      # = build-words.mjs rồi nạp scripts/seed/out/word
 `build-words.mjs` tự tải dữ liệu vào `scripts/seed/.cache/` (không commit) và sinh `scripts/seed/out/words.sql` (không commit). Có thể chạy lại nhiều lần: dùng UPSERT theo `hanzi`, nghĩa VI đã duyệt (`vi_reviewed = 1`) được giữ nguyên.
 
 - Cấp HSK: theo **đại cương HSK 3.0 sửa đổi 11/2025** (nhãn `newest-N` trong dataset), chỉ cấp 1–5. Cột `hsk_level_2021` lưu cấp theo chuẩn 2021 để tham khảo.
-- Từ có nhiều cách đọc (vd 行, 长, 啊): chọn một cách đọc chính theo heuristic (bỏ tên riêng, nghĩa "họ"/"biến thể", lấy cách đọc nhiều nghĩa nhất). Các cách đọc còn lại nằm trong `alt_forms_json`. Heuristic có thể chọn sai (vd 长 ra *zhǎng* thay vì *cháng*), cần duyệt tay.
+- Từ có nhiều cách đọc (vd 行, 长, 啊): cách đọc chính = pinyin trong **đại cương từ vựng 11/2025** ở đúng cấp của từ (vd 长 cấp 2 → *cháng*); pinyin và thanh điệu lưu theo đại cương (kể cả biến điệu 一 / 不). Nhiều mục cùng cấp (vd 系 *jì / xì*) thì ưu tiên cách đọc có nhiều nghĩa nhất. Từ dataset không khớp đại cương được sửa tay trong `OVERRIDES`. Các cách đọc còn lại nằm trong `alt_forms_json`. `--report` in danh sách từ đổi cách đọc / chỉnh thanh điệu.
+- Nghĩa VI: bỏ nghĩa "họ [X]", thay "biến thể của X" bằng nghĩa của X, bỏ chú thích "(biến thể của X)".
+- Âm Hán Việt (`hanviet`, vd "học tập"): tra từng chữ theo chữ phồn thể + pinyin của cách đọc chính; không có dòng khớp pinyin thì lấy dòng `*`, rồi cùng âm khác thanh, rồi cách đọc đầu tiên.
 
 ## Nội dung giai đoạn 3b (ngữ pháp, Unit, chữ Hán, placement)
 
@@ -38,5 +40,7 @@ Nội dung soạn tay (Claude soạn, người dùng duyệt) nằm trong `scrip
 |---|---|---|
 | Danh sách từ, cấp HSK, pinyin, nghĩa EN | [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (nghĩa EN lấy từ CC-CEDICT) | MIT; CC-CEDICT: CC BY-SA 4.0 |
 | Nghĩa tiếng Việt | [CVDICT](https://github.com/ph0ngp/CVDICT) | CC BY-SA 4.0 |
+| Pinyin đại cương HSK 3.0 bản 11/2025 (chọn cách đọc chính) | [krmanik/HSK-3.0](https://github.com/krmanik/HSK-3.0) (`Scripts and data/新版HSK考试大纲-词汇_cleaned.txt`) | CC BY-SA 4.0 |
+| Âm Hán Việt | [hanviet-pinyin-wordlist](https://github.com/ph0ngp/hanviet-pinyin-wordlist) | MIT |
 
 CC BY-SA yêu cầu ghi nguồn: app cần có trang/khối "Nguồn dữ liệu" nêu CC-CEDICT (MDBG) và CVDICT.
