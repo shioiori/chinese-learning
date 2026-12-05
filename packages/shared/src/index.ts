@@ -90,7 +90,8 @@ export const publicUserSchema = z.object({
   displayName: z.string(),
   username: z.string(),
   email: z.string(),
-  telegramLinked: z.boolean(),
+  /** Đã bật thông báo ntfy (giai đoạn 9). */
+  notificationsEnabled: z.boolean(),
   createdAt: z.string(),
 });
 export type PublicUser = z.infer<typeof publicUserSchema>;
@@ -487,31 +488,32 @@ export const calibrationSchema = z.object({
 });
 export type Calibration = z.infer<typeof calibrationSchema>;
 
-// ───────────────────────── Thông báo Telegram (giai đoạn 9) ─────────────────────────
+// ───────────────────────── Thông báo qua ntfy (giai đoạn 9) ─────────────────────────
 
-/** blocked = người dùng chặn bot (đã tự ngắt kết nối); failed = gửi lỗi sau khi đã thử lại. Chỉ xét 7 ngày qua. */
-export const telegramIssueSchema = z.object({
-  kind: z.enum(["blocked", "failed"]),
-  at: z.string(),
-  error: z.string().nullable(),
-});
-export type TelegramIssue = z.infer<typeof telegramIssueSchema>;
+/** Lần gửi tin gần nhất (7 ngày qua) bị lỗi. */
+export const notifyIssueSchema = z.object({ at: z.string(), error: z.string().nullable() });
+export type NotifyIssue = z.infer<typeof notifyIssueSchema>;
 
-export const telegramStatusSchema = z.object({
-  /** Đã đặt TELEGRAM_BOT_USERNAME: mới tạo được link kết nối. */
-  botConfigured: z.boolean(),
-  botUsername: z.string().nullable(),
-  linked: z.boolean(),
+export const notificationStatusSchema = z.object({
+  /** Đã có topic ntfy (đã bật thông báo). */
+  enabled: z.boolean(),
+  /** Server ntfy, vd https://ntfy.sh. */
+  server: z.string(),
+  /** Topic bí mật: ai biết topic đều đọc được tin. Chỉ trả cho chính người dùng. */
+  topic: z.string().nullable(),
+  /** Trang web của topic trên server ntfy. */
+  subscribeUrl: z.string().nullable(),
+  /** Deep link mở app ntfy Android và đăng ký topic (ntfy://<host>/<topic>). */
+  appLink: z.string().nullable(),
   notifyReminder: z.boolean(),
   notifyCompleted: z.boolean(),
-  issue: telegramIssueSchema.nullable(),
+  issue: notifyIssueSchema.nullable(),
 });
-export type TelegramStatus = z.infer<typeof telegramStatusSchema>;
+export type NotificationStatus = z.infer<typeof notificationStatusSchema>;
 
-/** Mã liên kết dùng một lần, hết hạn sau 10 phút. */
-export const TELEGRAM_LINK_TTL_MIN = 10;
-export const telegramLinkResponseSchema = z.object({ url: z.string(), expiresAt: z.string() });
-export type TelegramLinkResponse = z.infer<typeof telegramLinkResponseSchema>;
+/** rotate = tạo topic mới (topic cũ ngừng nhận tin, phải đăng ký lại trong app). */
+export const enableNotificationsRequestSchema = z.object({ rotate: z.boolean().optional() });
+export type EnableNotificationsRequest = z.infer<typeof enableNotificationsRequestSchema>;
 
 export const notificationSettingsRequestSchema = z
   .object({ notifyReminder: z.boolean().optional(), notifyCompleted: z.boolean().optional() })
@@ -559,8 +561,8 @@ export const progressResponseSchema = z.object({
   accuracy: z.array(z.object({ type: z.enum(ACCURACY_TYPES), d7: countPair, d30: countPair })),
   reviews: z.object({ overdue: z.number(), tomorrow: z.number() }),
   calibration: calibrationSchema.nullable(),
-  /** Sự cố gửi tin Telegram gần đây (giai đoạn 9), để báo trên Dashboard. */
-  telegramIssue: telegramIssueSchema.nullable(),
+  /** Sự cố gửi thông báo gần đây (giai đoạn 9), để báo trên Dashboard. */
+  notifyIssue: notifyIssueSchema.nullable(),
 });
 export type ProgressResponse = z.infer<typeof progressResponseSchema>;
 
@@ -577,6 +579,7 @@ export const API_ERROR_CODES = [
   "not_found",
   "conflict",
   "internal_error",
+  "notify_failed",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

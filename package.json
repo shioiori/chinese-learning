@@ -18,8 +18,7 @@
     "seed:check": "node scripts/seed/build-content.mjs --check",
     "db:seed:local": "npm run seed:build && npm run db:seed:local -w @cl/worker",
     "db:seed:remote": "npm run seed:build && npm run db:seed:remote -w @cl/worker",
-    "deploy": "npm run build && npm run deploy -w @cl/worker",
-    "telegram:webhook": "node scripts/set-telegram-webhook.ts"
+    "deploy": "npm run build && npm run deploy -w @cl/worker"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

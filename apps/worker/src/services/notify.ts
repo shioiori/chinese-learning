@@ -1,8 +1,8 @@
-// Giai đoạn 9: các sự kiện gửi tin Telegram (PLAN.md mục 9.3).
+// Giai đoạn 9: các sự kiện gửi thông báo qua ntfy (PLAN.md mục 9).
 // Nhắc bài lúc 20:00 VN nếu bài hôm nay chưa xong; tin tóm tắt ngay khi hoàn thành bài.
-import { APP_TIMEZONE, type TelegramIssue } from "@cl/shared";
+import { APP_TIMEZONE, type NotifyIssue } from "@cl/shared";
 import type { NOTIFICATION_TYPES } from "../db/schema-notify";
-import { escapeHtml, type Notifier, type NotifyMessage, type SendResult } from "./notifier";
+import type { Notifier, NotifyMessage, SendResult } from "./notifier";
 import { computeStreak } from "./progress";
 import { ensureTodaySession, sessionProgress, type PlanJson } from "./session-planner";
 
@@ -45,24 +45,24 @@ export async function sendOnce(
   } catch (err) {
     r = { status: "failed", error: String(err instanceof Error ? err.message : err).slice(0, 300) };
   }
-  if (r.status === "not_linked") {
-    // Ngắt kết nối giữa chừng: bỏ chỗ đã giữ, coi như chưa từng gửi.
+  if (r.status === "disabled") {
+    // Tắt thông báo giữa chừng: bỏ chỗ đã giữ, coi như chưa từng gửi.
     await db.prepare("DELETE FROM notification_log WHERE user_id = ? AND date = ? AND type = ?").bind(userId, date, type).run();
     return r;
   }
   await db
     .prepare("UPDATE notification_log SET status = ?, error = ?, sent_at = ? WHERE user_id = ? AND date = ? AND type = ?")
-    .bind(r.status, "error" in r ? r.error : null, r.status === "sent" ? nowSec(now) : null, userId, date, type)
+    .bind(r.status, r.status === "failed" ? r.error : null, r.status === "sent" ? nowSec(now) : null, userId, date, type)
     .run();
-  if (r.status !== "sent") console.warn(`[notify] ${type} cho user ${userId}: ${r.status} — ${"error" in r ? r.error : ""}`);
+  if (r.status === "failed") console.warn(`[notify] ${type} cho user ${userId}: ${r.error}`);
   return r;
 }
 
-type NotifyUser = { telegram_chat_id: string | null; notify_reminder: number; notify_completed: number };
+type NotifyUser = { ntfy_topic: string | null; notify_reminder: number; notify_completed: number };
 
 async function notifyUser(db: D1Database, userId: number): Promise<NotifyUser | null> {
   return db
-    .prepare("SELECT telegram_chat_id, notify_reminder, notify_completed FROM users WHERE id = ?")
+    .prepare("SELECT ntfy_topic, notify_reminder, notify_completed FROM users WHERE id = ?")
     .bind(userId)
     .first<NotifyUser>();
 }
@@ -75,16 +75,31 @@ export function completedMessage(
   if (s.newWords > 0) parts.push(`+${s.newWords} từ mới`);
   if (s.streak > 0) parts.push(`chuỗi ${s.streak} ngày 🔥`);
   return {
-    html: `🎉 <b>Xong bài hôm nay!</b>\n${escapeHtml(parts.join(" · "))}`,
-    buttons: baseUrl ? [{ text: "Xem tiến độ", url: `${baseUrl}/path` }] : undefined,
+    title: "Xong bài hôm nay!",
+    body: parts.join(" · "),
+    tags: ["tada"],
+    click: baseUrl ? `${baseUrl}/path` : undefined,
   };
 }
 
 export function reminderMessage(s: { remaining: number; done: number; total: number }, baseUrl: string | null): NotifyMessage {
   const progress = s.done > 0 ? ` (đã qua ${s.done}/${s.total})` : "";
   return {
-    html: `📚 Hôm nay bạn còn <b>${s.remaining} câu</b> chưa làm${progress}.`,
+    title: "Nhắc bài hôm nay",
+    body: `Hôm nay bạn còn ${s.remaining} câu chưa làm${progress}.`,
+    tags: ["books"],
+    click: baseUrl ? `${baseUrl}/` : undefined,
     buttons: baseUrl ? [{ text: "Vào học ngay", url: `${baseUrl}/` }] : undefined,
+  };
+}
+
+/** Tin thử từ trang Cài đặt, để kiểm tra app ntfy đã nhận được. */
+export function testMessage(baseUrl: string | null): NotifyMessage {
+  return {
+    title: "Thông báo đã hoạt động",
+    body: "Bạn sẽ nhận nhắc bài lúc 20:00 (nếu bài hôm nay chưa xong) và kết quả khi làm xong bài.",
+    tags: ["white_check_mark"],
+    click: baseUrl ? `${baseUrl}/settings` : undefined,
   };
 }
 
@@ -98,7 +113,7 @@ export async function notifyCompleted(
   now = new Date(),
 ): Promise<SendResult | { status: "duplicate" | "skipped" }> {
   const u = await notifyUser(db, userId);
-  if (!u?.telegram_chat_id || !u.notify_completed) return { status: "skipped" };
+  if (!u?.ntfy_topic || !u.notify_completed) return { status: "skipped" };
   const session = await db
     .prepare("SELECT date, plan_json, score FROM daily_sessions WHERE id = ? AND user_id = ? AND status = 'completed'")
     .bind(sessionId, userId)
@@ -124,7 +139,7 @@ export async function notifyCompleted(
 
 export type ReminderSummary = { candidates: number; sent: number; done: number; failed: number; skipped: number };
 
-/** Cron 20:00 VN: nhắc người đã liên kết Telegram, bật nhắc bài, mà bài hôm nay còn câu chưa qua. */
+/** Cron 20:00 VN: nhắc người đã bật thông báo (có topic ntfy) + bật nhắc bài, mà bài hôm nay còn câu chưa qua. */
 export async function runEveningReminder(
   db: D1Database,
   notifier: Notifier,
@@ -134,7 +149,7 @@ export async function runEveningReminder(
   const { results } = await db
     .prepare(
       `SELECT u.id FROM users u JOIN user_progress p ON p.user_id = u.id
-       WHERE u.telegram_chat_id IS NOT NULL AND u.notify_reminder = 1
+       WHERE u.ntfy_topic IS NOT NULL AND u.notify_reminder = 1
          AND p.placement_done = 1 AND p.current_path_id IS NOT NULL`,
     )
     .all<{ id: number }>();
@@ -155,7 +170,7 @@ export async function runEveningReminder(
       }
       const r = await sendOnce(db, notifier, id, date, "reminder", reminderMessage({ remaining: p.total - p.done, done: p.done, total: p.total }, baseUrl), now);
       if (r.status === "sent") out.sent++;
-      else if (r.status === "failed" || r.status === "blocked") out.failed++;
+      else if (r.status === "failed") out.failed++;
       else out.skipped++;
     } catch (err) {
       out.failed++;
@@ -165,11 +180,8 @@ export async function runEveningReminder(
   return out;
 }
 
-/**
- * Sự cố gửi tin gần nhất cần báo: lần gửi gần nhất (7 ngày qua) bị lỗi, hoặc bị chặn mà người dùng chưa kết nối lại.
- * Gửi thành công sau đó thì hết báo.
- */
-export async function telegramIssue(db: D1Database, userId: number, linked: boolean, now = new Date()): Promise<TelegramIssue | null> {
+/** Sự cố gửi tin cần báo: lần gửi gần nhất (7 ngày qua) bị lỗi. Gửi thành công sau đó thì hết báo. */
+export async function notifyIssue(db: D1Database, userId: number, now = new Date()): Promise<NotifyIssue | null> {
   const row = await db
     .prepare(
       `SELECT status, error, created_at FROM notification_log
@@ -177,9 +189,6 @@ export async function telegramIssue(db: D1Database, userId: number, linked: bool
     )
     .bind(userId, nowSec(now) - ISSUE_WINDOW_DAYS * 86400)
     .first<{ status: string; error: string | null; created_at: number }>();
-  if (!row) return null;
-  const at = new Date(row.created_at * 1000).toISOString();
-  if (row.status === "failed") return { kind: "failed", at, error: row.error };
-  if (row.status === "blocked" && !linked) return { kind: "blocked", at, error: row.error };
-  return null;
+  if (!row || row.status !== "failed") return null;
+  return { at: new Date(row.created_at * 1000).toISOString(), error: row.error };
 }

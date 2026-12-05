@@ -1,7 +1,7 @@
 // Giai đoạn 8: số liệu Dashboard tiến độ. PLAN.md mục 8.
 import { ACCURACY_TYPES, SKILL_KEYS, type ProgressResponse } from "@cl/shared";
 import { recentCalibration, vnDayStart, weekdayOf } from "./calibration";
-import { telegramIssue } from "./notify";
+import { notifyIssue } from "./notify";
 import { addDays, daysBetween, type PathJson } from "./path-builder";
 import { latestPath, todayVN } from "./path-store";
 
@@ -215,12 +215,6 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
     accuracy,
     reviews: { overdue: rv.overdue, tomorrow: rv.tomorrow },
     calibration: await recentCalibration(db, userId, today),
-    telegramIssue: await telegramIssue(
-      db,
-      userId,
-      (await db.prepare("SELECT telegram_chat_id FROM users WHERE id = ?").bind(userId).first<{ telegram_chat_id: string | null }>())
-        ?.telegram_chat_id != null,
-      now,
-    ),
+    notifyIssue: await notifyIssue(db, userId, now),
   };
 }

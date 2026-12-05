@@ -2,8 +2,6 @@
 # Lấy key Gemini tại Google AI Studio. Production: npx wrangler secret put GEMINI_API_KEY
 GEMINI_API_KEY=
 
-# Telegram bot (giai đoạn 9). Token lấy từ @BotFather. Production: npx wrangler secret put TELEGRAM_BOT_TOKEN
-TELEGRAM_BOT_TOKEN=
-# Chuỗi ngẫu nhiên tự tạo (A-Z a-z 0-9 _ -, 1–256 ký tự), Telegram gửi lại trong header mỗi update.
-# Production: npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
-TELEGRAM_WEBHOOK_SECRET=
+# Tuỳ chọn (giai đoạn 9): token truy cập ntfy, chỉ cần khi server ntfy tự host yêu cầu đăng nhập.
+# Production: npx wrangler secret put NTFY_TOKEN
+# NTFY_TOKEN=

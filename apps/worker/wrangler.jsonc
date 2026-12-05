@@ -6,13 +6,13 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
-  // SPA build từ apps/web. /api/* và /webhook/* đi vào Worker trước,
+  // SPA build từ apps/web. /api/* đi vào Worker trước,
   // mọi đường dẫn khác trả về index.html (client-side routing).
   "assets": {
     "directory": "../web/dist",
     "not_found_handling": "single-page-application",
     // /__scheduled: để `wrangler dev --test-scheduled` kích hoạt cron khi dev (production trả 404).
-    "run_worker_first": ["/api/*", "/webhook/*", "/__scheduled"]
+    "run_worker_first": ["/api/*", "/__scheduled"]
   },
 
   "d1_databases": [
@@ -39,18 +39,19 @@
   "triggers": {
     "crons": [
       "0 17 * * *",   // 00:00 VN: sinh bài tập ngày mới
-      "0 13 * * *",   // 20:00 VN: nhắc bài chưa làm (Telegram)
+      "0 13 * * *",   // 20:00 VN: nhắc bài chưa làm (ntfy)
       "30 16 * * *"   // 23:30 VN: AI sinh ngân hàng câu hỏi (Gemini), trước khi sinh bài 00:00
     ]
   },
 
   "vars": {
     "ALLOW_SIGNUP": "true",
-    // "console" = chỉ ghi log, không gửi thật. "telegram" = gửi qua bot (cần secret TELEGRAM_BOT_TOKEN, giai đoạn 9).
-    "NOTIFIER": "console",
-    // Tên bot (không có @) để dựng deep link kết nối t.me/<bot>?start=<mã>. Để trống = chưa tạo bot, nút kết nối bị khoá.
-    "TELEGRAM_BOT_USERNAME": "",
-    // URL gốc của web (https) cho nút "Vào học ngay" trong tin. Để trống hoặc không phải https thì tin không có nút.
+    // Thông báo đẩy (giai đoạn 9): "ntfy" = gửi thật tới app ntfy trên điện thoại; "console" = chỉ ghi log.
+    "NOTIFIER": "ntfy",
+    // Server ntfy. Mặc định ntfy.sh công cộng (miễn phí, không cần tài khoản). Tự host thì đổi ở đây;
+    // cần đăng nhập thì đặt secret NTFY_TOKEN (`wrangler secret put NTFY_TOKEN`, local: .dev.vars).
+    "NTFY_SERVER": "https://ntfy.sh",
+    // URL gốc của web, để bấm vào thông báo / nút "Vào học ngay" mở đúng trang. Để trống thì tin không có link.
     "APP_URL": "",
     // Model Gemini sinh câu hỏi (giai đoạn 7). Key: secret GEMINI_API_KEY (`wrangler secret put`, local: .dev.vars). Không commit.
     "GEMINI_MODEL": "gemini-2.5-flash"

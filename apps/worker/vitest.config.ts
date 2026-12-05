@@ -11,9 +11,8 @@ export default defineConfig(async () => {
         miniflare: {
           bindings: {
             TEST_MIGRATIONS: migrations,
-            // Giai đoạn 9: giá trị giả cho test webhook / deep link (không phải secret thật).
-            TELEGRAM_WEBHOOK_SECRET: "test-webhook-secret",
-            TELEGRAM_BOT_USERNAME: "hsk_test_bot",
+            // Giai đoạn 9: test không gửi thông báo thật tới ntfy.sh.
+            NOTIFIER: "console",
           },
         },
       }),

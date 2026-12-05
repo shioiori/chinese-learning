@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3)
 
-> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5, 6, 7, 8 và 9 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Mỗi ngày" + cron 00:00 sinh bài; AI (Gemini) sinh ngân hàng câu hỏi `question_bank` lúc 23:30 + dạng bài điền từ + nút báo lỗi câu; Dashboard tiến độ gộp vào trang `/path` + hiệu chỉnh tốc độ mỗi thứ Hai; thông báo Telegram: liên kết bằng deep link + webhook, nhắc bài 20:00, tin hoàn thành, công tắc trong Cài đặt; chưa deploy, chưa chạy thử với Gemini key thật, chưa tạo bot Telegram thật). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (giai đoạn 9: Telegram bot — mã liên kết 10 phút lưu hash, webhook kiểm secret header, nhắc bài 20:00 chỉ khi còn câu chưa qua, tin hoàn thành gửi nền khi phiên vừa xong, `notification_log` giữ chỗ trước khi gửi để không trùng, bị chặn (403) thì tự ngắt kết nối, sự cố gửi tin báo trên Dashboard; biến `TELEGRAM_BOT_USERNAME`, `APP_URL`; trang `/practice`: chọn cấp xong có bước **"Từ sắp học"** (từ đến hạn ôn rồi từ mới, cùng cách chọn với lượt luyện), mỗi từ có nút **"Đánh dấu là từ đã học"** = lưu `known` + thẻ `recog`/`listen` độ ổn định 30 ngày, từ khác được đưa vào thay; chọn dạng bài nào cũng hiện danh sách của lượt trước (sắp xếp câu / điền từ: chỉ từ / điểm ngữ pháp mục tiêu của câu), bấm **"Bắt đầu"** mới vào học; tốc độ thực tế ở Dashboard chỉ đếm thẻ đã có lượt trả lời; trang Lộ trình có menu dọc bên trái, mỗi lần một card; ẩn card chuỗi ngày học; bỏ ghi chú dưới trình độ theo kỹ năng; trang "Hôm nay" đổi tên thành **"Mỗi ngày"**; bài hằng ngày chỉ xong khi mọi câu đã qua: câu sai, kể cả flashcard "Quên", phải luyện lại đúng **2 lần liên tiếp**; giai đoạn 8: Dashboard **gộp vào trang Lộ trình** `/path`; hiệu chỉnh tốc độ mỗi thứ Hai 00:00 VN, xét 7 ngày qua: tăng +2 khi đúng ≥ 90% và thẻ quá hạn < 1 ngày ôn, giảm −2 khi đúng < 75% hoặc quá hạn > 2 ngày ôn hoặc hoàn thành < 50% bài, cần ≥ 3 ngày học; quota tự tính thì **tự đổi**, quota người dùng tự đặt thì **chỉ đề xuất**; trình độ hiện tại: từ vựng tính lại, kỹ năng khác giữ cấp khảo sát kèm độ chính xác 30 ngày; giai đoạn 7: LLM = **Gemini 2.5 Flash** qua Gemini API, key `GEMINI_API_KEY` là secret; sinh 2 dạng: sắp xếp câu + điền từ; batch bù kho theo nhu cầu, tối đa 3 lần gọi/đêm; validate: tách từ, mọi từ cấp ≤ cấp mục tiêu; kho trống thì dùng 14 câu mẫu (đã chuyển vào `question_bank`, `source='manual'`); điền từ ôn thẻ `recog`, thay ~50% câu trắc nghiệm khi kho có câu cho từ đó; giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
+> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5, 6, 7, 8 và 9 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Mỗi ngày" + cron 00:00 sinh bài; AI (Gemini) sinh ngân hàng câu hỏi `question_bank` lúc 23:30 + dạng bài điền từ + nút báo lỗi câu; Dashboard tiến độ gộp vào trang `/path` + hiệu chỉnh tốc độ mỗi thứ Hai; thông báo đẩy qua app **ntfy** trên Android: topic bí mật, nhắc bài 20:00, tin hoàn thành, tin thử, công tắc trong Cài đặt; chưa deploy, chưa chạy thử với Gemini key thật). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (giai đoạn 9: **bỏ Telegram** (tạo tài khoản Telegram tốn tiền), chuyển sang thông báo đẩy qua **app ntfy** trên điện thoại Android: server sinh topic bí mật cho mỗi người, Worker publish lên ntfy.sh, Cài đặt có bật / tắt, tạo topic mới, gửi tin thử; nhắc bài 20:00 chỉ khi còn câu chưa qua; tin hoàn thành gửi nền khi phiên vừa xong; `notification_log` giữ chỗ trước khi gửi để không trùng; lỗi gửi báo trên Dashboard; trang `/practice`: chọn cấp xong có bước **"Từ sắp học"** (từ đến hạn ôn rồi từ mới, cùng cách chọn với lượt luyện), mỗi từ có nút **"Đánh dấu là từ đã học"** = lưu `known` + thẻ `recog`/`listen` độ ổn định 30 ngày, từ khác được đưa vào thay; chọn dạng bài nào cũng hiện danh sách của lượt trước (sắp xếp câu / điền từ: chỉ từ / điểm ngữ pháp mục tiêu của câu), bấm **"Bắt đầu"** mới vào học; tốc độ thực tế ở Dashboard chỉ đếm thẻ đã có lượt trả lời; trang Lộ trình có menu dọc bên trái, mỗi lần một card; ẩn card chuỗi ngày học; bỏ ghi chú dưới trình độ theo kỹ năng; trang "Hôm nay" đổi tên thành **"Mỗi ngày"**; bài hằng ngày chỉ xong khi mọi câu đã qua: câu sai, kể cả flashcard "Quên", phải luyện lại đúng **2 lần liên tiếp**; giai đoạn 8: Dashboard **gộp vào trang Lộ trình** `/path`; hiệu chỉnh tốc độ mỗi thứ Hai 00:00 VN, xét 7 ngày qua: tăng +2 khi đúng ≥ 90% và thẻ quá hạn < 1 ngày ôn, giảm −2 khi đúng < 75% hoặc quá hạn > 2 ngày ôn hoặc hoàn thành < 50% bài, cần ≥ 3 ngày học; quota tự tính thì **tự đổi**, quota người dùng tự đặt thì **chỉ đề xuất**; trình độ hiện tại: từ vựng tính lại, kỹ năng khác giữ cấp khảo sát kèm độ chính xác 30 ngày; giai đoạn 7: LLM = **Gemini 2.5 Flash** qua Gemini API, key `GEMINI_API_KEY` là secret; sinh 2 dạng: sắp xếp câu + điền từ; batch bù kho theo nhu cầu, tối đa 3 lần gọi/đêm; validate: tách từ, mọi từ cấp ≤ cấp mục tiêu; kho trống thì dùng 14 câu mẫu (đã chuyển vào `question_bank`, `source='manual'`); điền từ ôn thẻ `recog`, thay ~50% câu trắc nghiệm khi kho có câu cho từ đó; giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → Telegram bot → chốt **app ntfy**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -12,7 +12,7 @@
 - **Lộ trình bám theo trình độ người dùng là chính.** HSK 3 là mục tiêu mặc định và có nội dung được đầu tư kỹ nhất, nhưng điểm xuất phát, tốc độ và mục tiêu đều cá nhân hoá.
 - Có bài tập mỗi ngày, được sinh **theo tiến độ học**: từ mới + ôn lại kiến thức cũ (SRS) + luyện kỹ năng còn yếu.
 - Bốn dạng bài: Flashcard SRS, trắc nghiệm, nghe (TTS), sắp xếp câu / ngữ pháp. Từ giai đoạn 7 có thêm **điền từ vào chỗ trống** (câu do AI sinh). Không bắt buộc ngày nào cũng đủ 4 dạng; hệ thống tự phân phối.
-- Thông báo qua **Telegram bot** (miễn phí, push lên điện thoại), gửi tới tài khoản Telegram người dùng đã liên kết:
+- Thông báo đẩy lên điện thoại Android qua **app ntfy** (miễn phí, không cần tạo tài khoản), gửi tới topic bí mật của người dùng (đổi từ Telegram ngày 2026-12-05):
   - 20:00 (giờ VN) mà bài hôm nay chưa xong thì gửi nhắc nhở.
   - Làm xong bài thì gửi tóm tắt kết quả.
 - Hiện chỉ có 1 người dùng, nhưng vẫn có đăng ký / đăng nhập đầy đủ. Có cờ để khoá đăng ký sau khi đã tạo tài khoản.
@@ -25,7 +25,6 @@
 │  Worker "chinese-learning"  (1 Worker duy nhất)                    │
 │   ├─ Static assets: React SPA (Vite build)                         │
 │   ├─ /api/*   : Hono router (auth, lessons, exercises, progress)   │
-│   ├─ /webhook/telegram : nhận update từ bot (lệnh /start để liên kết)│
 │   └─ scheduled(): Cron Triggers                                    │
 │        • 17:00 UTC (00:00 VN) : sinh bài tập ngày mới              │
 │          (thứ Hai: hiệu chỉnh tốc độ hằng tuần trước)              │
@@ -38,8 +37,8 @@
 └────────────────────────────────────────────────────────────────────┘
           │                                   │
           ▼                                   ▼
-   Telegram Bot API                    Gemini API (gemini-2.5-flash)
-   (sendMessage, setWebhook)           sinh câu hỏi (batch ban đêm)
+   ntfy.sh (publish JSON)              Gemini API (gemini-2.5-flash)
+   → app ntfy trên Android             sinh câu hỏi (batch ban đêm)
 ```
 
 Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Cloudflare đang dồn Pages vào Workers, một Worker thì deploy một lệnh, dùng chung binding D1/KV, cron chạy cùng chỗ.
@@ -191,7 +190,7 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
   - Từ mới lấy theo thứ tự Unit trong lộ trình (bỏ từ đã có thẻ `recog` hoặc đã `known`/`probably_known`/`mastered`); mỗi từ mới = 1 flashcard + 1 câu nghe. Flashcard từ mới xếp đầu để làm quen, phần còn lại xáo trộn.
   - Sắp xếp câu ~10% (tối thiểu 2). Giai đoạn 7: lấy từ `question_bank`, cấp ≤ cấp Unit đang học, thứ tự: câu chưa làm trước (câu AI trước câu mẫu, cấp cao trước), rồi câu làm lâu nhất; bỏ câu bị báo lỗi.
   - Điền từ (giai đoạn 7): thẻ `recog` lẽ ra ra trắc nghiệm (ôn tập hoặc kỹ năng yếu) mà từ đó có câu điền từ trong kho thì ~50% đổi sang điền từ (câu người học làm ít lần nhất). Kế hoạch lưu `{type:'fill_blank', id: wordId, qid}`. Khi chọn kỹ năng yếu, điền từ tính chung với trắc nghiệm. Kỹ năng yếu = dạng bài (trắc nghiệm / nghe / sắp xếp) accuracy thấp nhất 7 ngày qua (cần ≥ 5 lượt và < 90%): thêm ~15% câu loại đó, lấy từ thẻ sắp đến hạn.
-  - `GET /api/today` sinh phiên lazily nếu cron chưa chạy (unique `(user_id, date)`, ngày theo giờ VN). Cron 17:00 UTC gọi `generateDaily` cho mọi người đã xong onboarding. `POST /api/practice/attempts` nhận thêm `sessionId`; một câu **qua** khi đúng ngay lần đầu, hoặc (đã từng sai, kể cả flashcard "Quên") đúng **2 lần liên tiếp** sau lần sai cuối; tính lại từ `attempts` (`itemState`, `RETRY_STREAK`). Mọi câu qua thì `completed`; điểm = số câu đúng ngay lần đầu. Trang "Mỗi ngày" đưa câu sai trở lại hàng đợi sau ~3 câu; `GET /api/today` trả các câu chưa qua và `retries` (key → số lần đúng còn cần) để làm tiếp sau khi tải lại. Phiên đã `completed` theo luật cũ mà còn câu chưa qua thì được mở lại. Mỗi lần luyện lại vẫn ghi `attempts` và cập nhật FSRS như lượt thường. Chưa có tin Telegram (giai đoạn 9).
+  - `GET /api/today` sinh phiên lazily nếu cron chưa chạy (unique `(user_id, date)`, ngày theo giờ VN). Cron 17:00 UTC gọi `generateDaily` cho mọi người đã xong onboarding. `POST /api/practice/attempts` nhận thêm `sessionId`; một câu **qua** khi đúng ngay lần đầu, hoặc (đã từng sai, kể cả flashcard "Quên") đúng **2 lần liên tiếp** sau lần sai cuối; tính lại từ `attempts` (`itemState`, `RETRY_STREAK`). Mọi câu qua thì `completed`; điểm = số câu đúng ngay lần đầu. Trang "Mỗi ngày" đưa câu sai trở lại hàng đợi sau ~3 câu; `GET /api/today` trả các câu chưa qua và `retries` (key → số lần đúng còn cần) để làm tiếp sau khi tải lại. Phiên đã `completed` theo luật cũ mà còn câu chưa qua thì được mở lại. Mỗi lần luyện lại vẫn ghi `attempts` và cập nhật FSRS như lượt thường. Làm xong phiên thì gửi thông báo hoàn thành qua ntfy (giai đoạn 9).
 
 ## 8. Theo dõi tiến độ (Dashboard)
 
@@ -212,51 +211,40 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
 - Độ chính xác 7 / 30 ngày theo dạng bài (trắc nghiệm, điền từ, nghe, sắp xếp; flashcard không tính). Số thẻ đến hạn bây giờ và đến hết ngày mai.
 - Đề thi thử: chỉ có dòng giữ chỗ, làm ở giai đoạn 10.
 
-## 9. Thông báo qua Telegram bot
+## 9. Thông báo đẩy qua app ntfy
 
-Lý do chọn: miễn phí, API chính thức, không cần brandname hay khung 48 giờ, chạy tốt trên Workers. Tin bot hiện thành push notification trên điện thoại (Android / iOS) như tin nhắn Telegram thường. (Đã cân nhắc và loại: Zalo OA vì có thể phải trả phí và bị giới hạn 48 giờ; SMS vì tốn tiền và phải đăng ký brandname.)
+Chốt 2026-12-05, thay Telegram bot (tạo tài khoản Telegram tốn tiền). [ntfy](https://ntfy.sh) là dịch vụ thông báo đẩy mã nguồn mở: người dùng cài app **ntfy** trên Android (Google Play / F-Droid), đăng ký theo dõi một **topic**; server chỉ cần một HTTP POST để đẩy tin. Miễn phí, không cần tài khoản hay secret. (Đã cân nhắc và loại: Zalo OA vì phí và giới hạn 48 giờ; SMS vì tốn tiền và brandname; Telegram vì phải tạo tài khoản; Web Push / app Android tự viết vì tốn công hơn.)
 
-### 9.1 Thiết lập bot (giai đoạn 0, làm 1 lần)
-- Chat với `@BotFather`, gõ `/newbot` để nhận **bot token**. Lưu token bằng `wrangler secret put TELEGRAM_BOT_TOKEN`, **không commit**.
-- Tạo một chuỗi ngẫu nhiên làm `TELEGRAM_WEBHOOK_SECRET` (cũng lưu bằng secret).
-- Sau khi deploy, gọi `setWebhook` một lần: url = `https://<domain>/webhook/telegram`, `secret_token` = giá trị trên, `allowed_updates=["message"]`. Có script trong `scripts/` để làm việc này.
+### 9.1 Bật thông báo
+1. Cài đặt → mục **"Thông báo trên điện thoại"** → **"Bật thông báo"**. Server sinh topic bí mật `hsk-` + 24 ký tự base64url (144 bit ngẫu nhiên) và lưu vào `users.ntfy_topic`.
+2. Trang hiện hướng dẫn: cài app, bấm **"Mở trong app ntfy"** (deep link `ntfy://<host>/<topic>`, chỉ chạy khi mở trang trên chính điện thoại) hoặc nhập topic bằng tay (có nút sao chép).
+3. **"Gửi tin thử"** để kiểm tra điện thoại nhận được (giới hạn 5 lần / 10 phút).
+4. **"Tạo topic mới"** (topic cũ ngừng nhận, phải đăng ký lại) và **"Tắt thông báo"** (xoá topic).
+- Bảo mật: ai biết topic đều đọc được tin, nên topic chỉ hiện cho chính người dùng, tin không chứa dữ liệu nhạy cảm (chỉ số câu, số từ, chuỗi ngày). Lộ topic thì tạo topic mới.
 
-### 9.2 Liên kết tài khoản
-1. Trang Cài đặt có nút **"Kết nối Telegram"**. Server sinh mã ngẫu nhiên dùng một lần (hết hạn 10 phút), lưu **hash** của mã vào `telegram_link_codes`.
-2. Nút mở deep link `https://t.me/<bot_username>?start=<mã>`. Người dùng bấm **Start** trong Telegram.
-3. Telegram gửi `/start <mã>` tới `/webhook/telegram`. Worker:
-   - Kiểm header `X-Telegram-Bot-Api-Secret-Token`, sai thì trả 401.
-   - Khớp mã (còn hạn, chưa dùng), lưu `telegram_chat_id` vào user, đánh dấu mã đã dùng.
-   - Trả lời trong chat: "✅ Đã kết nối với tài khoản <tên>".
-4. Có nút **"Ngắt kết nối"**. Nếu người dùng chặn bot (API trả 403), tự xoá `telegram_chat_id` và báo trên Dashboard.
-5. Tin `/start` không kèm mã, hoặc mã sai: bot trả lời hướng dẫn vào web để lấy link. Bot **không** nhận lệnh nào khác.
-
-### 9.3 Sự kiện gửi tin
+### 9.2 Sự kiện gửi tin
 | Sự kiện | Khi nào | Nội dung (ví dụ) |
 |---|---|---|
-| Nhắc bài | Cron 20:00 VN, nếu `daily_session.status != completed` | "📚 Hôm nay bạn còn **18 câu** chưa làm." + nút **[Vào học ngay]** |
-| Hoàn thành | Ngay khi hoàn tất session (gọi trong `ctx.waitUntil`) | "🎉 Xong bài hôm nay! Đúng 32/40 · +8 từ mới · chuỗi 12 ngày 🔥" |
+| Nhắc bài | Cron 20:00 VN, nếu bài hôm nay còn câu chưa qua | "Nhắc bài hôm nay — Hôm nay bạn còn **18 câu** chưa làm." + nút **[Vào học ngay]** |
+| Hoàn thành | Ngay khi phiên chuyển sang `completed` (gửi nền trong `ctx.waitUntil`) | "Xong bài hôm nay! — Đúng 32/40 · +8 từ mới · chuỗi 12 ngày 🔥" |
 
-- Gửi bằng `sendMessage` (`parse_mode: "HTML"`, có escape nội dung), nút là `inline_keyboard` dạng URL.
-- Bảng `notification_log` có khoá unique `(user_id, date, type)` để không gửi trùng khi cron chạy lại hoặc khi người dùng nộp bài nhiều lần.
-- Lỗi 429 thì chờ đúng `retry_after` rồi thử lại. Lỗi mạng / 5xx thì thử lại tối đa 2 lần. Vẫn lỗi thì ghi `status=failed` và báo trên Dashboard.
+- Publish dạng JSON lên gốc server ntfy: `topic`, `title`, `message`, `tags` (emoji), `click` (mở web), `actions` (nút `view`). Có `APP_URL` thì bấm vào tin mở đúng trang, không có thì tin không có link.
+- Bảng `notification_log` có khoá unique `(user_id, date, type)`: **giữ chỗ** (`status='pending'`) trước khi gửi rồi ghi `sent` / `failed`, nên cron chạy lại hay nộp bài nhiều lần không gửi trùng. Tin lỗi không gửi lại. Tắt thông báo giữa chừng thì bỏ chỗ đã giữ.
+- Lỗi 429 thì chờ `Retry-After` (mặc định 2 giây, tối đa 30 giây) rồi thử lại; lỗi mạng / 5xx thử lại; tổng tối đa 2 lần thử lại. Vẫn lỗi thì ghi `failed` và báo trên Dashboard (trang `/path`) + Cài đặt, trong 7 ngày hoặc tới khi gửi thành công.
 - Cài đặt có công tắc bật / tắt từng loại tin (nhắc bài, hoàn thành).
-- Interface `Notifier` (`send(userId, message)`) tách khỏi logic. `TelegramNotifier` là implementation chính. `ConsoleNotifier` dùng khi dev (biến `NOTIFIER=console`) chỉ ghi log. Sau này có thể thêm Web Push mà không sửa logic.
+- Interface `Notifier` (`send(userId, message)`) tách khỏi logic. `NtfyNotifier` là implementation chính. `ConsoleNotifier` (biến `NOTIFIER=console`, dùng trong test) chỉ ghi log.
 
-### 9.4 Đã làm (giai đoạn 9, `services/notifier/`, `services/notify.ts`, `routes/telegram.ts`, `routes/webhook-telegram.ts`)
-- Cấu hình: biến `NOTIFIER` (`console` / `telegram`), `TELEGRAM_BOT_USERNAME` (tên bot không có @, để trống thì nút kết nối bị khoá), `APP_URL` (URL https của web cho nút trong tin; không phải https thì tin không có nút). Secret `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (mẫu trong `.dev.vars.example`). `NOTIFIER=telegram` mà thiếu token thì quay về ghi log.
-- API: `GET /api/telegram` (trạng thái + công tắc + sự cố), `POST /api/telegram/link` (mã 24 byte base64url, chỉ lưu SHA-256, hết hạn 10 phút; tạo mã mới thì huỷ mã cũ chưa dùng), `POST /api/telegram/unlink`, `POST /api/telegram/settings`.
-- Webhook `POST /webhook/telegram`: so secret header theo hằng thời gian, sai / chưa đặt secret thì 401. Chỉ xử lý `/start` trong chat riêng; đánh dấu mã đã dùng có điều kiện (`UPDATE … RETURNING`) nên mã chỉ dùng được một lần; một chat chỉ gắn một tài khoản (gắn sang tài khoản mới thì gỡ khỏi tài khoản cũ). Update khác trả 200 và bỏ qua.
-- Gửi tin: `notification_log` giữ chỗ (`status='pending'`, khoá unique `(user_id, date, type)`) **trước** khi gửi, rồi ghi `sent` / `failed` / `blocked`; tài khoản chưa liên kết thì bỏ chỗ đã giữ. Tin lỗi không gửi lại.
-- Nhắc bài (cron 20:00 VN): người đã liên kết, bật nhắc, xong onboarding; sinh phiên hôm nay nếu chưa có; chỉ gửi khi còn câu chưa qua (tính theo luật luyện lại). Tin hoàn thành: khi lượt trả lời làm phiên chuyển sang `completed`, gửi nền (`waitUntil`): đúng ngay lần đầu / tổng câu, số từ mới, chuỗi ngày.
-- Dashboard (trang `/path`) và Cài đặt báo sự cố: lần gửi gần nhất trong 7 ngày bị lỗi, hoặc bị chặn mà chưa kết nối lại.
-- Script `npm run telegram:webhook -- https://<domain>` (`scripts/set-telegram-webhook.ts`, chạy bằng Node có type stripping): đọc token / secret từ biến môi trường hoặc `apps/worker/.dev.vars`, gọi `setWebhook` (`allowed_updates=["message"]`), in tên bot và `getWebhookInfo`; `--delete` để gỡ.
-- Chưa làm: tạo bot thật (giai đoạn 0), đặt webhook trên production (cần deploy).
+### 9.3 Đã làm (giai đoạn 9, `services/notifier/{ntfy,console}.ts`, `services/notify.ts`, `routes/notifications.ts`)
+- Cấu hình: biến `NOTIFIER` (`ntfy` mặc định / `console`), `NTFY_SERVER` (mặc định `https://ntfy.sh`; tự host thì đổi), `APP_URL` (URL gốc của web cho link trong tin). Secret tuỳ chọn `NTFY_TOKEN` (Bearer) khi server tự host yêu cầu đăng nhập.
+- API: `GET /api/notifications` (trạng thái, topic, deep link, công tắc, sự cố), `POST /api/notifications/enable` (`rotate: true` = topic mới), `POST /api/notifications/disable`, `POST /api/notifications/test`, `POST /api/notifications/settings`.
+- Đã thử thật ở local: tin thử và tin nhắc bài tới ntfy.sh, tiếng Việt hiển thị đúng.
+- Lưu ý: ntfy.sh công cộng giới hạn số tin theo IP gửi; Worker chạy trên IP dùng chung của Cloudflare nên có thể bị 429 nếu IP đó bận. Gặp thường xuyên thì tạo tài khoản ntfy (token) hoặc tự host ntfy.
+- Chưa làm: chạy trên production (cần deploy).
 
 ## 10. Xác thực
 
 - Đăng ký: **tên hiển thị, tên đăng nhập, email, mật khẩu — tất cả bắt buộc**. Tên đăng nhập 3–32 ký tự (a-z, số, `_`, `.`; bắt đầu bằng chữ cái), lưu chữ thường; email cũng lưu chữ thường. Cả hai đều unique.
-- Đăng nhập bằng **tên đăng nhập hoặc email** trong cùng một ô (có `@` thì coi là email). Không thu thập số điện thoại; thông báo đi qua Telegram (liên kết trong Cài đặt).
+- Đăng nhập bằng **tên đăng nhập hoặc email** trong cùng một ô (có `@` thì coi là email). Không thu thập số điện thoại; thông báo đẩy qua app ntfy (bật trong Cài đặt).
 - Mật khẩu băm PBKDF2-SHA256 (≥100k vòng, salt riêng), dùng WebCrypto nên không cần thư viện native.
 - Session: token ngẫu nhiên, lưu **hash** trong D1, cookie `HttpOnly; Secure; SameSite=Lax`, hạn 30 ngày, tự gia hạn.
 - Rate limit đăng nhập (đếm trong KV theo IP và tài khoản).
@@ -268,9 +256,8 @@ Lý do chọn: miễn phí, API chính thức, không cần brandname hay khung 
 ```
 users(id, username, email, display_name, password_hash, password_salt,
       daily_new_quota, daily_minutes,
-      telegram_chat_id, notify_reminder, notify_completed, timezone, created_at)
+      ntfy_topic, notify_reminder, notify_completed, timezone, created_at)
 sessions(id, user_id, token_hash, expires_at)
-telegram_link_codes(code_hash PK, user_id, expires_at, used_at, created_at)   -- đã có (giai đoạn 9)
 
 words(id, hanzi UNIQUE, traditional, pinyin, pinyin_numbered, meaning_en, meaning_vi,
       vi_reviewed, pos, hsk_level, hsk_level_2021, frequency, alt_forms_json)   -- đã có (giai đoạn 3)
@@ -313,7 +300,7 @@ path_calibrations(id, user_id, week_start, old_quota, new_quota,
                   UNIQUE(user_id, week_start)                         -- đã có (giai đoạn 8)
 
 notification_log(id, user_id, date, type('reminder'|'completed'), channel,
-                 status('pending'|'sent'|'failed'|'blocked'), error, created_at, sent_at)
+                 status('pending'|'sent'|'failed'), error, created_at, sent_at)
                  UNIQUE(user_id, date, type)                          -- đã có (giai đoạn 9)
 ```
 
@@ -330,27 +317,26 @@ chinese-learning/
 │  │     └─ lib/           # api client, tts, pinyin utils
 │  └─ worker/              # Cloudflare Worker (Hono)
 │     ├─ src/
-│     │  ├─ routes/        # auth, today, practice, progress, onboarding, telegram, webhook-telegram
-│     │  ├─ services/      # placement, path-builder, path-store, calibration, progress, session-planner, srs, llm, question-gen, question-bank, notify, notifier/{telegram,console}
+│     │  ├─ routes/        # auth, today, practice, progress, onboarding, notifications
+│     │  ├─ services/      # placement, path-builder, path-store, calibration, progress, session-planner, srs, llm, question-gen, question-bank, notify, notifier/{ntfy,console}
 │     │  ├─ cron/          # index.ts: generate-daily, question-gen, evening-reminder
 │     │  └─ db/            # drizzle schema
 │     ├─ migrations/
 │     └─ wrangler.jsonc
 ├─ packages/shared/        # Zod schemas, types, hằng số
-├─ scripts/set-telegram-webhook.ts  # gọi setWebhook sau khi deploy
 ├─ scripts/seed/           # import dataset HSK 3.0, CC-CEDICT, sinh nghĩa VI, bộ đề placement
 ├─ .gitignore              # gồm .claude/, .dev.vars
 ├─ CLAUDE.md               # trỏ tới PLAN.md cho mọi session
 └─ PLAN.md
 ```
 
-Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GEMINI_API_KEY`...) để trong `wrangler secret` và `.dev.vars` (local, không commit).
+Secrets (`GEMINI_API_KEY`, `NTFY_TOKEN` nếu có...) để trong `wrangler secret` và `.dev.vars` (local, không commit).
 
 ## 13. Các giai đoạn triển khai
 
 | # | Giai đoạn | Kết quả | Ước lượng |
 |---|---|---|---|
-| 0 | **Tạo Telegram bot** qua @BotFather, lưu token bằng secret | Có bot token | 10 phút |
+| 0 | ~~Tạo Telegram bot~~ (bỏ 2026-12-05): chỉ cần cài app ntfy trên điện thoại | Có app ntfy | 5 phút |
 | 1 | Khung dự án: monorepo, Vite + Hono + D1 + Drizzle, deploy "hello" lên Cloudflare | URL chạy được, CI deploy | 1 ngày |
 | 2 | Auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký | Đăng nhập được trên production | 1–2 ngày |
 | 3 | Seed từ vựng HSK 3.0 cấp 1–5 (đại cương 11/2025) + nghĩa EN (CC-CEDICT) + nghĩa VI (CVDICT) | Bảng `words` có 3497 từ | 1 ngày |
@@ -360,16 +346,16 @@ Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GEMINI_API_KEY`...) �
 | 6 | Session planner theo lộ trình + trang "Mỗi ngày" + cron 00:00 | Có bài tập mỗi ngày ✅ (xong local, trang `/`) | 2 ngày |
 | 7 | AI sinh question bank (batch ban đêm) + validate | Bài tập đa dạng, không lặp ✅ (xong local: Gemini, sắp xếp + điền từ, báo lỗi câu; chưa chạy với key thật) | 2 ngày |
 | 8 | Dashboard tiến độ + hiệu chỉnh lộ trình hằng tuần | Theo dõi tiến độ đầy đủ ✅ (xong local: Dashboard trong `/path`, hiệu chỉnh tốc độ thứ Hai; nhảy cóc chờ giai đoạn 10) | 2 ngày |
-| 9 | Thông báo: liên kết Telegram (deep link + webhook), `TelegramNotifier`, cron 20:00, tin hoàn thành, công tắc bật/tắt | Nhận tin Telegram thật ✅ (xong local với `ConsoleNotifier` + webhook giả lập; chờ tạo bot thật và deploy) | 1,5 ngày |
+| 9 | Thông báo: app ntfy (topic bí mật, tin thử), `NtfyNotifier`, cron 20:00, tin hoàn thành, công tắc bật/tắt | Nhận thông báo thật trên điện thoại ✅ (xong local, đã gửi thật tới ntfy.sh; chờ deploy) | 1,5 ngày |
 | 10 | Bài kiểm tra Unit, đề thi thử, PWA (cài lên điện thoại), audio R2 | Hoàn thiện | 3 ngày |
 
-Tổng: khoảng **4–5 tuần** làm part-time. Giai đoạn 0 chỉ mất vài phút, làm lúc nào cũng được trước giai đoạn 9.
+Tổng: khoảng **4–5 tuần** làm part-time. Giai đoạn 0 chỉ là cài app ntfy, làm lúc nào cũng được.
 
 ## 14. Chi phí dự kiến
 
 - Cloudflare Workers / D1 / KV: **miễn phí** ở quy mô 1 người dùng.
 - LLM sinh bài: Gemini 2.5 Flash, batch ban đêm tối đa 3 lần gọi, thường nằm trong hạn mức miễn phí của Gemini API; nếu trả phí thì ước tính **dưới 1 USD/tháng**.
-- Telegram Bot API: **miễn phí**.
+- ntfy.sh: **miễn phí** (không cần tài khoản; có giới hạn số tin theo IP).
 
 ## 15. Câu hỏi còn mở
 

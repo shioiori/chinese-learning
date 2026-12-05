@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Field, FormError, SubmitButton } from "../components/form";
 import { useMe } from "../features/auth/auth";
-import { TelegramSection } from "../features/notifications/Telegram";
+import { NotificationsSection } from "../features/notifications/Notifications";
 import { AdjustPathForm } from "../features/onboarding/AdjustPathForm";
 import { isOnboarded, useOnboardingStatus } from "../features/onboarding/onboarding";
 import { api, ApiRequestError } from "../lib/api";
@@ -118,14 +118,14 @@ export function SettingsPage() {
           <dd>{user.username}</dd>
           <dt className="text-stone-500">Email</dt>
           <dd>{user.email}</dd>
-          <dt className="text-stone-500">Telegram</dt>
-          <dd>{user.telegramLinked ? "Đã kết nối" : <span className="text-stone-400">Chưa kết nối</span>}</dd>
+          <dt className="text-stone-500">Thông báo</dt>
+          <dd>{user.notificationsEnabled ? "Đang bật (ntfy)" : <span className="text-stone-400">Chưa bật</span>}</dd>
         </dl>
       </section>
 
       <LearningPathSection />
 
-      <TelegramSection />
+      <NotificationsSection />
 
       <section className="max-w-md rounded-lg border border-stone-200 bg-white p-6">
         <h2 className="mb-3 font-semibold">Đổi mật khẩu</h2>

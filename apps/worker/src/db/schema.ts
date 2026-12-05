@@ -25,8 +25,9 @@ export const users = sqliteTable("users", {
   // Đặt ở giai đoạn 5 (onboarding / path builder).
   dailyNewQuota: integer("daily_new_quota"),
   dailyMinutes: integer("daily_minutes"),
-  // Giai đoạn 9: chat id Telegram sau khi liên kết bot (PLAN.md mục 9.2). NULL = chưa liên kết.
-  telegramChatId: text("telegram_chat_id"),
+  // Giai đoạn 9: topic ntfy bí mật (app ntfy trên điện thoại theo dõi topic này). NULL = chưa bật thông báo.
+  // Ai biết topic đều đọc được tin, nên chỉ hiện cho chính người dùng và có thể tạo lại.
+  ntfyTopic: text("ntfy_topic"),
   notifyReminder: integer("notify_reminder", { mode: "boolean" }).notNull().default(true),
   notifyCompleted: integer("notify_completed", { mode: "boolean" }).notNull().default(true),
   timezone: text("timezone").notNull().default("Asia/Ho_Chi_Minh"),

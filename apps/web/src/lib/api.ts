@@ -12,8 +12,7 @@ import {
   placementNextResponseSchema,
   practiceResponseSchema,
   progressResponseSchema,
-  telegramLinkResponseSchema,
-  telegramStatusSchema,
+  notificationStatusSchema,
   todayResponseSchema,
   upcomingResponseSchema,
   type AttemptRequest,
@@ -24,9 +23,9 @@ import {
   type HealthResponse,
   type LearningPath,
   type LoginRequest,
+  type EnableNotificationsRequest,
   type NotificationSettingsRequest,
-  type TelegramLinkResponse,
-  type TelegramStatus,
+  type NotificationStatus,
   type MeResponse,
   type OnboardingResult,
   type OnboardingStatus,
@@ -59,6 +58,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   not_found: "Không tìm thấy dữ liệu",
   conflict: "Thao tác không hợp lệ ở trạng thái hiện tại",
   internal_error: "Lỗi máy chủ, vui lòng thử lại",
+  notify_failed: "Gửi thông báo không thành công",
 };
 
 export class ApiRequestError extends Error {
@@ -118,11 +118,14 @@ export const api = {
   upcomingWords: (level: number, limit = 12): Promise<UpcomingResponse> =>
     request("GET", `/api/practice/upcoming?level=${level}&limit=${limit}`, upcomingResponseSchema),
   markWordKnown: (wordId: number) => request("POST", `/api/practice/words/${wordId}/known`, okSchema, {}),
-  telegramStatus: (): Promise<TelegramStatus> => request("GET", "/api/telegram", telegramStatusSchema),
-  telegramLink: (): Promise<TelegramLinkResponse> => request("POST", "/api/telegram/link", telegramLinkResponseSchema, {}),
-  telegramUnlink: (): Promise<TelegramStatus> => request("POST", "/api/telegram/unlink", telegramStatusSchema, {}),
-  telegramSettings: (b: NotificationSettingsRequest): Promise<TelegramStatus> =>
-    request("POST", "/api/telegram/settings", telegramStatusSchema, b),
+  notificationStatus: (): Promise<NotificationStatus> => request("GET", "/api/notifications", notificationStatusSchema),
+  enableNotifications: (b: EnableNotificationsRequest): Promise<NotificationStatus> =>
+    request("POST", "/api/notifications/enable", notificationStatusSchema, b),
+  disableNotifications: (): Promise<NotificationStatus> =>
+    request("POST", "/api/notifications/disable", notificationStatusSchema, {}),
+  testNotification: () => request("POST", "/api/notifications/test", okSchema, {}),
+  notificationSettings: (b: NotificationSettingsRequest): Promise<NotificationStatus> =>
+    request("POST", "/api/notifications/settings", notificationStatusSchema, b),
   reportQuestion: (questionId: number, b: ReportQuestionRequest = {}) =>
     request("POST", `/api/practice/questions/${questionId}/report`, okSchema, b),
 

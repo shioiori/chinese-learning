@@ -1,34 +1,29 @@
-// Giai đoạn 9: interface gửi thông báo, tách khỏi logic sự kiện (PLAN.md mục 9.3).
-// TelegramNotifier là implementation chính; ConsoleNotifier (NOTIFIER=console) chỉ ghi log khi dev.
+// Giai đoạn 9: interface gửi thông báo, tách khỏi logic sự kiện (PLAN.md mục 9).
+// NtfyNotifier (đẩy tới app ntfy trên điện thoại) là implementation chính; ConsoleNotifier (NOTIFIER=console) chỉ ghi log.
 
-/** Nội dung tin: HTML kiểu Telegram (chỉ <b>, <i>, <a>...; nội dung động phải escape) + nút mở URL. */
+/** Nội dung tin: văn bản thuần (không HTML), bấm vào tin mở `click`, nút mở URL. */
 export type NotifyMessage = {
-  html: string;
+  title: string;
+  body: string;
+  /** Tag ntfy: tên emoji (vd "books", "tada") hiện trước tiêu đề. */
+  tags?: string[];
+  click?: string;
   buttons?: { text: string; url: string }[];
 };
 
 export type SendResult =
   | { status: "sent" }
-  /** Người dùng chặn bot (Telegram trả 403): chat id đã bị xoá khỏi tài khoản. */
-  | { status: "blocked"; error: string }
   | { status: "failed"; error: string }
-  /** Tài khoản chưa liên kết Telegram: không gửi gì. */
-  | { status: "not_linked" };
+  /** Người dùng chưa bật thông báo (chưa có topic): không gửi gì. */
+  | { status: "disabled" };
 
 export interface Notifier {
-  readonly channel: "telegram" | "console";
-  /** Gửi tới tài khoản Telegram đã liên kết của người dùng. */
+  readonly channel: "ntfy" | "console";
+  /** Gửi tới topic ntfy của người dùng. */
   send(userId: number, message: NotifyMessage): Promise<SendResult>;
-  /** Trả lời thẳng vào một chat (dùng trong webhook, trước khi biết người dùng là ai). */
-  reply(chatId: string, message: NotifyMessage): Promise<SendResult>;
 }
 
-/** Escape nội dung động trước khi chèn vào tin parse_mode HTML. */
-export function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-export async function linkedChatId(db: D1Database, userId: number): Promise<string | null> {
-  const row = await db.prepare("SELECT telegram_chat_id FROM users WHERE id = ?").bind(userId).first<{ telegram_chat_id: string | null }>();
-  return row?.telegram_chat_id ?? null;
+export async function userTopic(db: D1Database, userId: number): Promise<string | null> {
+  const row = await db.prepare("SELECT ntfy_topic FROM users WHERE id = ?").bind(userId).first<{ ntfy_topic: string | null }>();
+  return row?.ntfy_topic ?? null;
 }

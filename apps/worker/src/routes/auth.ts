@@ -32,7 +32,7 @@ export function toPublicUser(u: UserRow): PublicUser {
     displayName: u.displayName,
     username: u.username,
     email: u.email,
-    telegramLinked: u.telegramChatId !== null,
+    notificationsEnabled: u.ntfyTopic !== null,
     createdAt: u.createdAt.toISOString(),
   };
 }

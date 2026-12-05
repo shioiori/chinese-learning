@@ -1,35 +1,30 @@
 import { ConsoleNotifier } from "./console";
-import { TelegramApi, TelegramNotifier } from "./telegram";
+import { NtfyApi, NtfyNotifier } from "./ntfy";
 import type { Notifier } from "./types";
 
 export * from "./types";
 export { ConsoleNotifier } from "./console";
-export { TelegramApi, TelegramNotifier } from "./telegram";
+export { NtfyApi, NtfyNotifier } from "./ntfy";
 
-type TelegramEnv = Env & { TELEGRAM_BOT_TOKEN?: string; TELEGRAM_WEBHOOK_SECRET?: string };
+export const DEFAULT_NTFY_SERVER = "https://ntfy.sh";
 
-/** NOTIFIER=telegram và có secret TELEGRAM_BOT_TOKEN → gửi thật; còn lại chỉ ghi log. */
+type NotifyEnv = Env & { NTFY_SERVER?: string; NTFY_TOKEN?: string; APP_URL?: string };
+
+/** Server ntfy (mặc định ntfy.sh công cộng). */
+export function ntfyServer(env: Env): string {
+  const v = String((env as NotifyEnv).NTFY_SERVER ?? "").trim().replace(/\/+$/, "");
+  return /^https?:\/\//.test(v) ? v : DEFAULT_NTFY_SERVER;
+}
+
+/** NOTIFIER=ntfy → đẩy thật tới server ntfy; giá trị khác (vd console) chỉ ghi log. */
 export function notifierFromEnv(env: Env): Notifier {
-  const e = env as TelegramEnv;
-  if (String(e.NOTIFIER).toLowerCase() === "telegram") {
-    if (e.TELEGRAM_BOT_TOKEN) return new TelegramNotifier(env.DB, new TelegramApi(e.TELEGRAM_BOT_TOKEN));
-    console.warn("[notifier] NOTIFIER=telegram nhưng chưa có secret TELEGRAM_BOT_TOKEN, chỉ ghi log");
-  }
+  const e = env as NotifyEnv;
+  if (String(e.NOTIFIER).toLowerCase() === "ntfy") return new NtfyNotifier(env.DB, new NtfyApi(ntfyServer(env), e.NTFY_TOKEN || null));
   return new ConsoleNotifier(env.DB);
 }
 
-export function webhookSecret(env: Env): string | null {
-  return (env as TelegramEnv).TELEGRAM_WEBHOOK_SECRET || null;
-}
-
-/** Tên bot (không có @) để dựng deep link. Rỗng = chưa cấu hình. */
-export function botUsername(env: Env): string | null {
-  const v = String((env as Env & { TELEGRAM_BOT_USERNAME?: string }).TELEGRAM_BOT_USERNAME ?? "").trim().replace(/^@/, "");
-  return v || null;
-}
-
-/** URL gốc của web (cho nút trong tin). Telegram chỉ nhận nút URL https công khai, nên không phải https thì bỏ nút. */
+/** URL gốc của web (cho nút / bấm vào tin). Để trống thì tin không có link. */
 export function appUrl(env: Env): string | null {
-  const v = String((env as Env & { APP_URL?: string }).APP_URL ?? "").trim().replace(/\/+$/, "");
-  return v.startsWith("https://") ? v : null;
+  const v = String((env as NotifyEnv).APP_URL ?? "").trim().replace(/\/+$/, "");
+  return /^https?:\/\//.test(v) ? v : null;
 }

@@ -1,5 +1,5 @@
 // Các job định kỳ. Giai đoạn 6: sinh bài ngày mới (thứ Hai hiệu chỉnh tốc độ trước — giai đoạn 8). Giai đoạn 7: AI sinh ngân hàng câu hỏi lúc 23:30 VN
-// (trước khi sinh bài 00:00). Giai đoạn 9: nhắc bài 20:00 VN qua Telegram.
+// (trước khi sinh bài 00:00). Giai đoạn 9: nhắc bài 20:00 VN qua ntfy.
 import { APP_TIMEZONE } from "@cl/shared";
 import { CALIBRATION_WEEKDAY, runWeeklyCalibration, weekdayOf } from "../services/calibration";
 import { llmFromEnv } from "../services/llm";
