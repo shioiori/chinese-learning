@@ -34,7 +34,8 @@ import {
   type HealthResponse,
   type LearningPath,
   type LoginRequest,
-  type EnableNotificationsRequest,
+  type PushSubscribeRequest,
+  type PushUnsubscribeRequest,
   type NotificationSettingsRequest,
   type NotificationStatus,
   type MeResponse,
@@ -131,10 +132,10 @@ export const api = {
     request("GET", `/api/practice/upcoming?level=${level}&limit=${limit}`, upcomingResponseSchema),
   markWordKnown: (wordId: number) => request("POST", `/api/practice/words/${wordId}/known`, okSchema, {}),
   notificationStatus: (): Promise<NotificationStatus> => request("GET", "/api/notifications", notificationStatusSchema),
-  enableNotifications: (b: EnableNotificationsRequest): Promise<NotificationStatus> =>
-    request("POST", "/api/notifications/enable", notificationStatusSchema, b),
-  disableNotifications: (): Promise<NotificationStatus> =>
-    request("POST", "/api/notifications/disable", notificationStatusSchema, {}),
+  subscribePush: (b: PushSubscribeRequest): Promise<NotificationStatus> =>
+    request("POST", "/api/notifications/subscribe", notificationStatusSchema, b),
+  unsubscribePush: (b: PushUnsubscribeRequest): Promise<NotificationStatus> =>
+    request("POST", "/api/notifications/unsubscribe", notificationStatusSchema, b),
   testNotification: () => request("POST", "/api/notifications/test", okSchema, {}),
   notificationSettings: (b: NotificationSettingsRequest): Promise<NotificationStatus> =>
     request("POST", "/api/notifications/settings", notificationStatusSchema, b),

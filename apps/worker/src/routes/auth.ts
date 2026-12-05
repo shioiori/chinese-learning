@@ -26,14 +26,16 @@ import {
 } from "../lib/rate-limit";
 import { clearSessionCookie, createSession, loadSession } from "../lib/session";
 import { requireAuth } from "../middleware/auth";
+import { subscriptionCount } from "../services/notifier";
 
-export function toPublicUser(u: UserRow): PublicUser {
+/** notificationsEnabled = có ít nhất một thiết bị đã bật Web Push. */
+export async function toPublicUser(u: UserRow, d1: D1Database): Promise<PublicUser> {
   return {
     id: u.id,
     displayName: u.displayName,
     username: u.username,
     email: u.email,
-    notificationsEnabled: u.ntfyTopic !== null,
+    notificationsEnabled: (await subscriptionCount(d1, u.id)) > 0,
     createdAt: u.createdAt.toISOString(),
   };
 }
@@ -51,7 +53,7 @@ authRoutes.get("/config", (c) => {
 
 authRoutes.get("/me", async (c) => {
   const s = await loadSession(c, getDb(c.env.DB));
-  const body: MeResponse = { user: s ? toPublicUser(s.user) : null };
+  const body: MeResponse = { user: s ? await toPublicUser(s.user, c.env.DB) : null };
   return c.json(body);
 });
 
@@ -87,7 +89,7 @@ authRoutes.post("/register", async (c) => {
     .get();
 
   await createSession(c, db, user.id);
-  const body: MeResponse = { user: toPublicUser(user) };
+  const body: MeResponse = { user: await toPublicUser(user, c.env.DB) };
   return c.json(body, 201);
 });
 
@@ -125,7 +127,7 @@ authRoutes.post("/login", async (c) => {
 
   await reset(kv, LOGIN_ACCOUNT_RULE, acctKey);
   await createSession(c, db, user.id);
-  const body: MeResponse = { user: toPublicUser(user) };
+  const body: MeResponse = { user: await toPublicUser(user, c.env.DB) };
   return c.json(body);
 });
 
@@ -207,6 +209,6 @@ authRoutes.post("/profile", requireAuth, async (c) => {
   }
 
   const updated = await db.update(users).set({ displayName, email }).where(eq(users.id, user.id)).returning().get();
-  const body: MeResponse = { user: toPublicUser(updated) };
+  const body: MeResponse = { user: await toPublicUser(updated, c.env.DB) };
   return c.json(body);
 });

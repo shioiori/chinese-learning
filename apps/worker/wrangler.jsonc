@@ -46,7 +46,7 @@
   "triggers": {
     "crons": [
       "0 17 * * *",   // 00:00 VN: sinh bài tập ngày mới
-      "0 13 * * *",   // 20:00 VN: nhắc bài chưa làm (ntfy)
+      "0 13 * * *",   // 20:00 VN: nhắc bài chưa làm (Web Push)
       "30 16 * * *",  // 23:30 VN: AI sinh ngân hàng câu hỏi (Gemini), trước khi sinh bài 00:00
       "0 18 * * *"    // 01:00 VN: sinh audio TTS (Gemini TTS → R2), sau khi đã có bài hôm nay
     ]
@@ -54,11 +54,10 @@
 
   "vars": {
     "ALLOW_SIGNUP": "true",
-    // Thông báo đẩy (giai đoạn 9): "ntfy" = gửi thật tới app ntfy trên điện thoại; "console" = chỉ ghi log.
-    "NOTIFIER": "ntfy",
-    // Server ntfy. Mặc định ntfy.sh công cộng (miễn phí, không cần tài khoản). Tự host thì đổi ở đây;
-    // cần đăng nhập thì đặt secret NTFY_TOKEN (`wrangler secret put NTFY_TOKEN`, local: .dev.vars).
-    "NTFY_SERVER": "https://ntfy.sh",
+    // Thông báo đẩy (giai đoạn 9): "webpush" = Web Push thật tới trình duyệt / PWA; "console" = chỉ ghi log.
+    // Web Push cần secret VAPID_PRIVATE_JWK (khoá EC P-256 dạng JWK), sinh bằng `node scripts/vapid-keygen.mjs`
+    // (xem đầu file script). Thiếu khoá thì chỉ ghi log và trang Cài đặt báo chưa bật được.
+    "NOTIFIER": "webpush",
     // URL gốc của web, để bấm vào thông báo / nút "Vào học ngay" mở đúng trang. Để trống thì tin không có link.
     "APP_URL": "https://chinese-learning.pna7702.workers.dev",
     // LLM sinh câu hỏi ban đêm (giai đoạn 7): "workers-ai" (binding AI, không cần key) hoặc "gemini" (cần secret GEMINI_API_KEY).

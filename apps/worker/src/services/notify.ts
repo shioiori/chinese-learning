@@ -1,4 +1,4 @@
-// Giai đoạn 9: các sự kiện gửi thông báo qua ntfy (PLAN.md mục 9).
+// Giai đoạn 9: các sự kiện gửi thông báo đẩy (Web Push, PLAN.md mục 9).
 // Nhắc bài lúc 20:00 VN nếu bài hôm nay chưa xong; tin tóm tắt ngay khi hoàn thành bài.
 import { APP_TIMEZONE, type NotifyIssue } from "@cl/shared";
 import type { NOTIFICATION_TYPES } from "../db/schema-notify";
@@ -58,11 +58,14 @@ export async function sendOnce(
   return r;
 }
 
-type NotifyUser = { ntfy_topic: string | null; notify_reminder: number; notify_completed: number };
+type NotifyUser = { devices: number; notify_reminder: number; notify_completed: number };
 
 async function notifyUser(db: D1Database, userId: number): Promise<NotifyUser | null> {
   return db
-    .prepare("SELECT ntfy_topic, notify_reminder, notify_completed FROM users WHERE id = ?")
+    .prepare(
+      `SELECT (SELECT count(*) FROM push_subscriptions s WHERE s.user_id = u.id) AS devices, notify_reminder, notify_completed
+       FROM users u WHERE id = ?`,
+    )
     .bind(userId)
     .first<NotifyUser>();
 }
@@ -75,9 +78,9 @@ export function completedMessage(
   if (s.newWords > 0) parts.push(`+${s.newWords} từ mới`);
   if (s.streak > 0) parts.push(`chuỗi ${s.streak} ngày 🔥`);
   return {
-    title: "Xong bài hôm nay!",
+    title: "🎉 Xong bài hôm nay!",
     body: parts.join(" · "),
-    tags: ["tada"],
+    tag: "completed",
     click: baseUrl ? `${baseUrl}/path` : undefined,
   };
 }
@@ -85,20 +88,20 @@ export function completedMessage(
 export function reminderMessage(s: { remaining: number; done: number; total: number }, baseUrl: string | null): NotifyMessage {
   const progress = s.done > 0 ? ` (đã qua ${s.done}/${s.total})` : "";
   return {
-    title: "Nhắc bài hôm nay",
+    title: "📚 Nhắc bài hôm nay",
     body: `Hôm nay bạn còn ${s.remaining} câu chưa làm${progress}.`,
-    tags: ["books"],
+    tag: "reminder",
     click: baseUrl ? `${baseUrl}/` : undefined,
     buttons: baseUrl ? [{ text: "Vào học ngay", url: `${baseUrl}/` }] : undefined,
   };
 }
 
-/** Tin thử từ trang Cài đặt, để kiểm tra app ntfy đã nhận được. */
+/** Tin thử từ trang Cài đặt, để kiểm tra thiết bị đã nhận được. */
 export function testMessage(baseUrl: string | null): NotifyMessage {
   return {
-    title: "Thông báo đã hoạt động",
+    title: "✅ Thông báo đã hoạt động",
     body: "Bạn sẽ nhận nhắc bài lúc 20:00 (nếu bài hôm nay chưa xong) và kết quả khi làm xong bài.",
-    tags: ["white_check_mark"],
+    tag: "test",
     click: baseUrl ? `${baseUrl}/settings` : undefined,
   };
 }
@@ -113,7 +116,7 @@ export async function notifyCompleted(
   now = new Date(),
 ): Promise<SendResult | { status: "duplicate" | "skipped" }> {
   const u = await notifyUser(db, userId);
-  if (!u?.ntfy_topic || !u.notify_completed) return { status: "skipped" };
+  if (!u?.devices || !u.notify_completed) return { status: "skipped" };
   const session = await db
     .prepare("SELECT date, plan_json, score FROM daily_sessions WHERE id = ? AND user_id = ? AND status = 'completed'")
     .bind(sessionId, userId)
@@ -139,7 +142,7 @@ export async function notifyCompleted(
 
 export type ReminderSummary = { candidates: number; sent: number; done: number; failed: number; skipped: number };
 
-/** Cron 20:00 VN: nhắc người đã bật thông báo (có topic ntfy) + bật nhắc bài, mà bài hôm nay còn câu chưa qua. */
+/** Cron 20:00 VN: nhắc người đã bật thông báo (có thiết bị đăng ký Web Push) + bật nhắc bài, mà bài hôm nay còn câu chưa qua. */
 export async function runEveningReminder(
   db: D1Database,
   notifier: Notifier,
@@ -149,7 +152,7 @@ export async function runEveningReminder(
   const { results } = await db
     .prepare(
       `SELECT u.id FROM users u JOIN user_progress p ON p.user_id = u.id
-       WHERE u.ntfy_topic IS NOT NULL AND u.notify_reminder = 1
+       WHERE EXISTS (SELECT 1 FROM push_subscriptions s WHERE s.user_id = u.id) AND u.notify_reminder = 1
          AND p.placement_done = 1 AND p.current_path_id IS NOT NULL`,
     )
     .all<{ id: number }>();

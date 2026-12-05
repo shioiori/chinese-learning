@@ -313,7 +313,7 @@ practiceRoutes.post("/attempts", async (c) => {
     if (!session) return;
     if (await advanceSession(c.env.DB, session, now)) {
       const id = session.id;
-      await runInBackground(c, notifyCompleted(c.env.DB, notifierFromEnv(c.env), appUrl(c.env), user.id, id, now));
+      await runInBackground(c, notifyCompleted(c.env.DB, await notifierFromEnv(c.env), appUrl(c.env), user.id, id, now));
     }
   };
 

@@ -100,7 +100,7 @@ export const publicUserSchema = z.object({
   displayName: z.string(),
   username: z.string(),
   email: z.string(),
-  /** Đã bật thông báo ntfy (giai đoạn 9). */
+  /** Đã bật thông báo (Web Push) trên ít nhất một thiết bị (giai đoạn 9). */
   notificationsEnabled: z.boolean(),
   createdAt: z.string(),
 });
@@ -498,32 +498,44 @@ export const calibrationSchema = z.object({
 });
 export type Calibration = z.infer<typeof calibrationSchema>;
 
-// ───────────────────────── Thông báo qua ntfy (giai đoạn 9) ─────────────────────────
+// ───────────────────────── Thông báo đẩy qua Web Push (giai đoạn 9) ─────────────────────────
 
 /** Lần gửi tin gần nhất (7 ngày qua) bị lỗi. */
 export const notifyIssueSchema = z.object({ at: z.string(), error: z.string().nullable() });
 export type NotifyIssue = z.infer<typeof notifyIssueSchema>;
 
 export const notificationStatusSchema = z.object({
-  /** Đã có topic ntfy (đã bật thông báo). */
+  /** Có ít nhất một thiết bị đã bật thông báo. */
   enabled: z.boolean(),
-  /** Server ntfy, vd https://ntfy.sh. */
-  server: z.string(),
-  /** Topic bí mật: ai biết topic đều đọc được tin. Chỉ trả cho chính người dùng. */
-  topic: z.string().nullable(),
-  /** Trang web của topic trên server ntfy. */
-  subscribeUrl: z.string().nullable(),
-  /** Deep link mở app ntfy Android và đăng ký topic (ntfy://<host>/<topic>). */
-  appLink: z.string().nullable(),
+  /** Khoá công khai VAPID (base64url) để trình duyệt đăng ký; null = server chưa cấu hình, chưa bật được. */
+  publicKey: z.string().nullable(),
+  devices: z.array(pushDeviceSchema),
   notifyReminder: z.boolean(),
   notifyCompleted: z.boolean(),
   issue: notifyIssueSchema.nullable(),
 });
 export type NotificationStatus = z.infer<typeof notificationStatusSchema>;
 
-/** rotate = tạo topic mới (topic cũ ngừng nhận tin, phải đăng ký lại trong app). */
-export const enableNotificationsRequestSchema = z.object({ rotate: z.boolean().optional() });
-export type EnableNotificationsRequest = z.infer<typeof enableNotificationsRequestSchema>;
+/** Đăng ký Web Push của trình duyệt (PushSubscription.toJSON()). */
+export const pushSubscribeRequestSchema = z.object({
+  endpoint: z
+    .string()
+    .url()
+    .max(2048)
+    .refine((u) => u.startsWith("https://"), "Endpoint phải là https"),
+  keys: z.object({
+    p256dh: z.string().regex(/^[A-Za-z0-9_-]{80,100}$/, "p256dh không hợp lệ"),
+    auth: z.string().regex(/^[A-Za-z0-9_-]{16,32}$/, "auth không hợp lệ"),
+  }),
+  label: z.string().trim().max(80).optional(),
+});
+export type PushSubscribeRequest = z.infer<typeof pushSubscribeRequestSchema>;
+
+/** Huỷ đăng ký: theo endpoint (thiết bị đang dùng) hoặc theo id (gỡ thiết bị khác từ danh sách). */
+export const pushUnsubscribeRequestSchema = z
+  .object({ endpoint: z.string().max(2048).optional(), id: z.number().int().positive().optional() })
+  .refine((v) => v.endpoint !== undefined || v.id !== undefined, "Cần endpoint hoặc id");
+export type PushUnsubscribeRequest = z.infer<typeof pushUnsubscribeRequestSchema>;
 
 export const notificationSettingsRequestSchema = z
   .object({ notifyReminder: z.boolean().optional(), notifyCompleted: z.boolean().optional() })
@@ -537,6 +549,18 @@ const countPair = z.object({ answered: z.number(), correct: z.number() });
 /** unit = kiểm tra cuối Unit; skip = kiểm tra vượt Unit chưa học (nhảy cóc); mock = đề thi thử rút gọn của một cấp. */
 export const ASSESSMENT_KINDS = ["unit", "skip", "mock"] as const;
 export type AssessmentKind = (typeof ASSESSMENT_KINDS)[number];
+/** Một trình duyệt / PWA đã bật Web Push. */
+export const pushDeviceSchema = z.object({
+  id: z.number(),
+  /** Endpoint của dịch vụ push, để client nhận ra "thiết bị này". */
+  endpoint: z.string(),
+  label: z.string().nullable(),
+  createdAt: z.string(),
+  lastSuccessAt: z.string().nullable(),
+  lastError: z.string().nullable(),
+});
+export type PushDevice = z.infer<typeof pushDeviceSchema>;
+
 export const ASSESSMENT_KIND_LABELS: Record<AssessmentKind, string> = {
   unit: "Kiểm tra Unit",
   skip: "Kiểm tra vượt",
@@ -738,3 +762,4 @@ export const apiErrorSchema = z.object({
   fields: z.record(z.string(), z.string()).optional(),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;
+  "not_configured",

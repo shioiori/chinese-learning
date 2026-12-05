@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3) — tên web: 学汉语
 
-> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5, 6, 7, 8, 9 và 10; đã deploy** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Mỗi ngày" + cron 00:00 sinh bài; AI (Gemini) sinh ngân hàng câu hỏi `question_bank` lúc 23:30 + dạng bài điền từ + nút báo lỗi câu; Dashboard tiến độ gộp vào trang `/path` + hiệu chỉnh tốc độ mỗi thứ Hai; thông báo đẩy qua app **ntfy** trên Android: topic bí mật, nhắc bài 20:00, tin hoàn thành, tin thử, công tắc trong Cài đặt; giai đoạn 10: kiểm tra cuối Unit, kiểm tra vượt (nhảy cóc), Unit ôn tập, đề thi thử rút gọn, tự nâng / hạ cấp nghe / ngữ pháp / đọc, lịch sử đề thi thử, PWA, audio TTS sinh sẵn lưu R2; đã deploy lên `chinese-learning.pna7702.workers.dev`, sinh câu bằng Workers AI (Gemma 4), chưa chạy thử với Gemini key thật). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (tên web đổi thành **学汉语**; logo dấu son 学 có animation đóng dấu khi hiện + lắc khi rê / chạm; Cài đặt: card rộng hết cột, sửa được tên hiển thị / email (`POST /api/auth/profile`, đổi email cần mật khẩu hiện tại), bỏ nút đăng xuất cuối trang (máy tính: ở menu trái; điện thoại: ở góc thẻ Tài khoản); giao diện: chốt theme **Mực và son** (nền giấy ngà, chữ đen mực, màu chính đỏ son), học bố cục từ web mẫu `bjt-niwa.vercel.app`, giữ ô chữ điền 田字格 ở flashcard, nút chấm điểm ít màu, ô nhập gạch chân; chế độ tối để sau; phải responsive cho điện thoại; **deploy lần đầu** lên `https://chinese-learning.pna7702.workers.dev` (tên miền `workers.dev`), D1 / KV thật, `main` gộp mọi nhánh; LLM sinh câu đổi sang **Workers AI, model Gemma 4 26B** (`LLM_PROVIDER=workers-ai`) sau khi đánh giá 6 model; Gemini vẫn dùng được khi có key; phát hiện ntfy.sh chặn tin gửi từ IP Cloudflare (hết hạn mức ngày, lỗi 429); giai đoạn 10: bài kiểm tra Unit ~20 câu ở trang riêng `/test/:id`, mở khi học hết từ mới của Unit, chấm 1 lần, không đổi FSRS; < 60% tự chèn **Unit ôn tập**, ≥ 90% đề xuất **kiểm tra vượt** Unit kế tiếp, đạt ≥ 80% thì bỏ Unit đó khỏi lộ trình; đề thi thử mỗi 4 Unit, dùng dữ liệu có sẵn (câu ví dụ, kho câu); nghe / đọc / ngữ pháp nâng cấp khi một phần ≥ 80% ở cấp cao hơn, **hạ 1 cấp** khi < 50% ở cấp ≤ cấp hiện tại hai đề liên tiếp; PWA cài được + cache giao diện và audio đã nghe; audio TTS: Workers AI không còn model tiếng Trung (MeloTTS ngừng 2026-11-20) nên chốt **Gemini TTS** (dùng `GEMINI_API_KEY`, lưu WAV ở R2, cron 01:00 VN sinh dần); test tự động cho giai đoạn 10 **để sau**; giai đoạn 9: **bỏ Telegram** (tạo tài khoản Telegram tốn tiền), chuyển sang thông báo đẩy qua **app ntfy** trên điện thoại Android: server sinh topic bí mật cho mỗi người, Worker publish lên ntfy.sh, Cài đặt có bật / tắt, tạo topic mới, gửi tin thử; nhắc bài 20:00 chỉ khi còn câu chưa qua; tin hoàn thành gửi nền khi phiên vừa xong; `notification_log` giữ chỗ trước khi gửi để không trùng; lỗi gửi báo trên Dashboard; trang `/practice`: chọn cấp xong có bước **"Từ sắp học"** (từ đến hạn ôn rồi từ mới, cùng cách chọn với lượt luyện), mỗi từ có nút **"Đánh dấu là từ đã học"** = lưu `known` + thẻ `recog`/`listen` độ ổn định 30 ngày, từ khác được đưa vào thay; chọn dạng bài nào cũng hiện danh sách của lượt trước (sắp xếp câu / điền từ: chỉ từ / điểm ngữ pháp mục tiêu của câu), bấm **"Bắt đầu"** mới vào học; tốc độ thực tế ở Dashboard chỉ đếm thẻ đã có lượt trả lời; trang Lộ trình có menu dọc bên trái, mỗi lần một card; ẩn card chuỗi ngày học; bỏ ghi chú dưới trình độ theo kỹ năng; trang "Hôm nay" đổi tên thành **"Mỗi ngày"**; bài hằng ngày chỉ xong khi mọi câu đã qua: câu sai, kể cả flashcard "Quên", phải luyện lại đúng **2 lần liên tiếp**; giai đoạn 8: Dashboard **gộp vào trang Lộ trình** `/path`; hiệu chỉnh tốc độ mỗi thứ Hai 00:00 VN, xét 7 ngày qua: tăng +2 khi đúng ≥ 90% và thẻ quá hạn < 1 ngày ôn, giảm −2 khi đúng < 75% hoặc quá hạn > 2 ngày ôn hoặc hoàn thành < 50% bài, cần ≥ 3 ngày học; quota tự tính thì **tự đổi**, quota người dùng tự đặt thì **chỉ đề xuất**; trình độ hiện tại: từ vựng tính lại, kỹ năng khác giữ cấp khảo sát kèm độ chính xác 30 ngày; giai đoạn 7: LLM = **Gemini 2.5 Flash** qua Gemini API, key `GEMINI_API_KEY` là secret; sinh 2 dạng: sắp xếp câu + điền từ; batch bù kho theo nhu cầu, tối đa 3 lần gọi/đêm; validate: tách từ, mọi từ cấp ≤ cấp mục tiêu; kho trống thì dùng 14 câu mẫu (đã chuyển vào `question_bank`, `source='manual'`); điền từ ôn thẻ `recog`, thay ~50% câu trắc nghiệm khi kho có câu cho từ đó; giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → Telegram bot → chốt **app ntfy**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
+> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5, 6, 7, 8, 9 và 10; đã deploy** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Mỗi ngày" + cron 00:00 sinh bài; AI (Gemini) sinh ngân hàng câu hỏi `question_bank` lúc 23:30 + dạng bài điền từ + nút báo lỗi câu; Dashboard tiến độ gộp vào trang `/path` + hiệu chỉnh tốc độ mỗi thứ Hai; thông báo đẩy qua **Web Push** (bật trên từng thiết bị, thay ntfy): nhắc bài 20:00, tin hoàn thành, tin thử, công tắc trong Cài đặt; giai đoạn 10: kiểm tra cuối Unit, kiểm tra vượt (nhảy cóc), Unit ôn tập, đề thi thử rút gọn, tự nâng / hạ cấp nghe / ngữ pháp / đọc, lịch sử đề thi thử, PWA, audio TTS sinh sẵn lưu R2; đã deploy lên `chinese-learning.pna7702.workers.dev`, sinh câu bằng Workers AI (Gemma 4), chưa chạy thử với Gemini key thật). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (thông báo: **bỏ ntfy, chuyển sang Web Push** (ntfy.sh miễn phí bị 429 trên production kể cả có token), bật trên từng thiết bị, danh sách thiết bị trong Cài đặt, khoá VAPID là secret `VAPID_PRIVATE_JWK`; dữ liệu từ: cách đọc chính chọn theo **pinyin đại cương 11/2025** (sửa ~120 từ đa âm bị chọn sai, vd 雨 yǔ, 长 cháng, 吧 ba, kéo theo sai nghĩa VI), nghĩa VI bỏ "họ …" và "biến thể của …", thêm cột **`hanviet`** (âm Hán Việt, nguồn hanviet-pinyin-wordlist), chưa hiện trên giao diện; đã nạp lên D1 production; tên web đổi thành **学汉语**; logo dấu son 学 có animation đóng dấu khi hiện + lắc khi rê / chạm; Cài đặt: card rộng hết cột, sửa được tên hiển thị / email (`POST /api/auth/profile`, đổi email cần mật khẩu hiện tại), bỏ nút đăng xuất cuối trang (máy tính: ở menu trái; điện thoại: ở góc thẻ Tài khoản); giao diện: chốt theme **Mực và son** (nền giấy ngà, chữ đen mực, màu chính đỏ son), học bố cục từ web mẫu `bjt-niwa.vercel.app`, giữ ô chữ điền 田字格 ở flashcard, nút chấm điểm ít màu, ô nhập gạch chân; chế độ tối để sau; phải responsive cho điện thoại; **deploy lần đầu** lên `https://chinese-learning.pna7702.workers.dev` (tên miền `workers.dev`), D1 / KV thật, `main` gộp mọi nhánh; LLM sinh câu đổi sang **Workers AI, model Gemma 4 26B** (`LLM_PROVIDER=workers-ai`) sau khi đánh giá 6 model; Gemini vẫn dùng được khi có key; phát hiện ntfy.sh chặn tin gửi từ IP Cloudflare (hết hạn mức ngày, lỗi 429); giai đoạn 10: bài kiểm tra Unit ~20 câu ở trang riêng `/test/:id`, mở khi học hết từ mới của Unit, chấm 1 lần, không đổi FSRS; < 60% tự chèn **Unit ôn tập**, ≥ 90% đề xuất **kiểm tra vượt** Unit kế tiếp, đạt ≥ 80% thì bỏ Unit đó khỏi lộ trình; đề thi thử mỗi 4 Unit, dùng dữ liệu có sẵn (câu ví dụ, kho câu); nghe / đọc / ngữ pháp nâng cấp khi một phần ≥ 80% ở cấp cao hơn, **hạ 1 cấp** khi < 50% ở cấp ≤ cấp hiện tại hai đề liên tiếp; PWA cài được + cache giao diện và audio đã nghe; audio TTS: Workers AI không còn model tiếng Trung (MeloTTS ngừng 2026-11-20) nên chốt **Gemini TTS** (dùng `GEMINI_API_KEY`, lưu WAV ở R2, cron 01:00 VN sinh dần); test tự động cho giai đoạn 10 **để sau**; giai đoạn 9: **bỏ Telegram** (tạo tài khoản Telegram tốn tiền), chuyển sang thông báo đẩy qua **app ntfy** trên điện thoại Android: server sinh topic bí mật cho mỗi người, Worker publish lên ntfy.sh, Cài đặt có bật / tắt, tạo topic mới, gửi tin thử; nhắc bài 20:00 chỉ khi còn câu chưa qua; tin hoàn thành gửi nền khi phiên vừa xong; `notification_log` giữ chỗ trước khi gửi để không trùng; lỗi gửi báo trên Dashboard; trang `/practice`: chọn cấp xong có bước **"Từ sắp học"** (từ đến hạn ôn rồi từ mới, cùng cách chọn với lượt luyện), mỗi từ có nút **"Đánh dấu là từ đã học"** = lưu `known` + thẻ `recog`/`listen` độ ổn định 30 ngày, từ khác được đưa vào thay; chọn dạng bài nào cũng hiện danh sách của lượt trước (sắp xếp câu / điền từ: chỉ từ / điểm ngữ pháp mục tiêu của câu), bấm **"Bắt đầu"** mới vào học; tốc độ thực tế ở Dashboard chỉ đếm thẻ đã có lượt trả lời; trang Lộ trình có menu dọc bên trái, mỗi lần một card; ẩn card chuỗi ngày học; bỏ ghi chú dưới trình độ theo kỹ năng; trang "Hôm nay" đổi tên thành **"Mỗi ngày"**; bài hằng ngày chỉ xong khi mọi câu đã qua: câu sai, kể cả flashcard "Quên", phải luyện lại đúng **2 lần liên tiếp**; giai đoạn 8: Dashboard **gộp vào trang Lộ trình** `/path`; hiệu chỉnh tốc độ mỗi thứ Hai 00:00 VN, xét 7 ngày qua: tăng +2 khi đúng ≥ 90% và thẻ quá hạn < 1 ngày ôn, giảm −2 khi đúng < 75% hoặc quá hạn > 2 ngày ôn hoặc hoàn thành < 50% bài, cần ≥ 3 ngày học; quota tự tính thì **tự đổi**, quota người dùng tự đặt thì **chỉ đề xuất**; trình độ hiện tại: từ vựng tính lại, kỹ năng khác giữ cấp khảo sát kèm độ chính xác 30 ngày; giai đoạn 7: LLM = **Gemini 2.5 Flash** qua Gemini API, key `GEMINI_API_KEY` là secret; sinh 2 dạng: sắp xếp câu + điền từ; batch bù kho theo nhu cầu, tối đa 3 lần gọi/đêm; validate: tách từ, mọi từ cấp ≤ cấp mục tiêu; kho trống thì dùng 14 câu mẫu (đã chuyển vào `question_bank`, `source='manual'`); điền từ ôn thẻ `recog`, thay ~50% câu trắc nghiệm khi kho có câu cho từ đó; giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → Telegram bot → chốt **app ntfy**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -12,7 +12,7 @@
 - **Lộ trình bám theo trình độ người dùng là chính.** HSK 3 là mục tiêu mặc định và có nội dung được đầu tư kỹ nhất, nhưng điểm xuất phát, tốc độ và mục tiêu đều cá nhân hoá.
 - Có bài tập mỗi ngày, được sinh **theo tiến độ học**: từ mới + ôn lại kiến thức cũ (SRS) + luyện kỹ năng còn yếu.
 - Bốn dạng bài: Flashcard SRS, trắc nghiệm, nghe (TTS), sắp xếp câu / ngữ pháp. Từ giai đoạn 7 có thêm **điền từ vào chỗ trống** (câu do AI sinh). Không bắt buộc ngày nào cũng đủ 4 dạng; hệ thống tự phân phối.
-- Thông báo đẩy lên điện thoại Android qua **app ntfy** (miễn phí, không cần tạo tài khoản), gửi tới topic bí mật của người dùng (đổi từ Telegram ngày 2026-12-05):
+- Thông báo đẩy lên điện thoại qua **Web Push** (trình duyệt / PWA, miễn phí, không cần app hay tài khoản ngoài), bật trên từng thiết bị (đổi từ ntfy ngày 2026-12-05):
   - 20:00 (giờ VN) mà bài hôm nay chưa xong thì gửi nhắc nhở.
   - Làm xong bài thì gửi tóm tắt kết quả.
 - Hiện chỉ có 1 người dùng, nhưng vẫn có đăng ký / đăng nhập đầy đủ. Có cờ để khoá đăng ký sau khi đã tạo tài khoản.
@@ -38,8 +38,8 @@
 └────────────────────────────────────────────────────────────────────┘
           │                                   │
           ▼                                   ▼
-   ntfy.sh (publish JSON)              Workers AI (Gemma 4) / Gemini API
-   → app ntfy trên Android             sinh câu hỏi (batch ban đêm)
+   Dịch vụ push (FCM…, Web Push)       Workers AI (Gemma 4) / Gemini API
+   → trình duyệt / PWA điện thoại      sinh câu hỏi (batch ban đêm)
 ```
 
 Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Cloudflare đang dồn Pages vào Workers, một Worker thì deploy một lệnh, dùng chung binding D1/KV, cron chạy cùng chỗ.
@@ -63,8 +63,9 @@ Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Clou
 
 ### 4.1 Dataset mở (seed vào D1)
 - **Từ vựng HSK 3.0**: repo `complete-hsk-vocabulary` (MIT). Cấp HSK theo **đại cương HSK 3.0 sửa đổi 11/2025** (áp dụng thi từ 07/2026). Cấp theo chuẩn 2021 lưu ở cột phụ `hsk_level_2021`. Chỉ import cấp 1–5. Script: `scripts/seed/build-words.mjs`.
-- **Nghĩa / pinyin**: CC-CEDICT (CC BY-SA, phải ghi nguồn).
-- **Nghĩa tiếng Việt**: lấy từ **CVDICT** (từ điển Trung–Việt định dạng CC-CEDICT, CC BY-SA 4.0, phải ghi nguồn), không dùng AI. Lưu cờ `vi_reviewed=false`; sửa dần khi học (seed lại không ghi đè nghĩa đã duyệt).
+- **Nghĩa / pinyin**: CC-CEDICT (CC BY-SA, phải ghi nguồn). Từ có nhiều cách đọc: cách đọc chính = pinyin trong **đại cương từ vựng HSK 3.0 bản 11/2025** (file của repo `krmanik/HSK-3.0`, CC BY-SA 4.0) ở đúng cấp của từ; pinyin lưu theo đại cương (kể cả biến điệu 一 / 不, vd *yìqǐ*, *búcuò*). 4 từ dataset không khớp được sửa tay (`OVERRIDES` trong `build-words.mjs`).
+- **Âm Hán Việt**: cột `words.hanviet` (vd "học tập"), tra theo chữ phồn thể + pinyin từ `ph0ngp/hanviet-pinyin-wordlist` (MIT), nên phân biệt được 长 *trường / trưởng*, 行 *hành / hàng*. Chưa hiện trên giao diện.
+- **Nghĩa tiếng Việt**: lấy từ **CVDICT** (từ điển Trung–Việt định dạng CC-CEDICT, CC BY-SA 4.0, phải ghi nguồn), không dùng AI. Lưu cờ `vi_reviewed=false`; sửa dần khi học (seed lại không ghi đè nghĩa đã duyệt). Khi seed: bỏ nghĩa "họ [X]", thay "biến thể của X" bằng nghĩa của X, bỏ chú thích "(biến thể của X)".
 - **Ngữ pháp**: bảng điểm ngữ pháp cấp 1–5 dựng theo đại cương ngữ pháp HSK 3.0 (2021). Mỗi điểm có cấu trúc, giải thích tiếng Việt và 2–3 ví dụ. Giai đoạn 3b: Claude soạn một lần thành JSON (`scripts/seed/content/grammar-hsk{L}.json`), người dùng duyệt, không sinh lại khi học. Số điểm: 48 / 83 / 81 / 84 / 72. Script `scripts/seed/build-content.mjs` kiểm tra câu ví dụ chỉ dùng từ thuộc cấp ≤ cấp của điểm ngữ pháp.
 - **Chữ Hán**: chuẩn 3.0 có danh sách chữ Hán theo cấp nhưng dataset không có. Tạm **suy ra từ từ vựng**: cấp của chữ = cấp thấp nhất của từ chứa nó (248 / 123 / 282 / 439 / 432 chữ mới). Seed vào để theo dõi, chưa làm bài luyện viết. Có nguồn chính thức thì thay sau.
 
@@ -207,7 +208,7 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
   - Sắp xếp câu ~10% (tối thiểu 2). Giai đoạn 7: lấy từ `question_bank`, cấp ≤ cấp Unit đang học, thứ tự: câu chưa làm trước (câu AI trước câu mẫu, cấp cao trước), rồi câu làm lâu nhất; bỏ câu bị báo lỗi.
   - Điền từ (giai đoạn 7): thẻ `recog` lẽ ra ra trắc nghiệm (ôn tập hoặc kỹ năng yếu) mà từ đó có câu điền từ trong kho thì ~50% đổi sang điền từ (câu người học làm ít lần nhất). Kế hoạch lưu `{type:'fill_blank', id: wordId, qid}`. Khi chọn kỹ năng yếu, điền từ tính chung với trắc nghiệm. Kỹ năng yếu = dạng bài (trắc nghiệm / nghe / sắp xếp) accuracy thấp nhất 7 ngày qua (cần ≥ 5 lượt và < 90%): thêm ~15% câu loại đó, lấy từ thẻ sắp đến hạn.
   - Unit ôn tập (giai đoạn 10): từ chưa ôn xong được thêm sau phần ôn tập, tối đa 20% ngân sách (xem 6.3).
-  - `GET /api/today` sinh phiên lazily nếu cron chưa chạy (unique `(user_id, date)`, ngày theo giờ VN). Cron 17:00 UTC gọi `generateDaily` cho mọi người đã xong onboarding. `POST /api/practice/attempts` nhận thêm `sessionId`; một câu **qua** khi đúng ngay lần đầu, hoặc (đã từng sai, kể cả flashcard "Quên") đúng **2 lần liên tiếp** sau lần sai cuối; tính lại từ `attempts` (`itemState`, `RETRY_STREAK`). Mọi câu qua thì `completed`; điểm = số câu đúng ngay lần đầu. Trang "Mỗi ngày" đưa câu sai trở lại hàng đợi sau ~3 câu; `GET /api/today` trả các câu chưa qua và `retries` (key → số lần đúng còn cần) để làm tiếp sau khi tải lại. Phiên đã `completed` theo luật cũ mà còn câu chưa qua thì được mở lại. Mỗi lần luyện lại vẫn ghi `attempts` và cập nhật FSRS như lượt thường. Làm xong phiên thì gửi thông báo hoàn thành qua ntfy (giai đoạn 9).
+  - `GET /api/today` sinh phiên lazily nếu cron chưa chạy (unique `(user_id, date)`, ngày theo giờ VN). Cron 17:00 UTC gọi `generateDaily` cho mọi người đã xong onboarding. `POST /api/practice/attempts` nhận thêm `sessionId`; một câu **qua** khi đúng ngay lần đầu, hoặc (đã từng sai, kể cả flashcard "Quên") đúng **2 lần liên tiếp** sau lần sai cuối; tính lại từ `attempts` (`itemState`, `RETRY_STREAK`). Mọi câu qua thì `completed`; điểm = số câu đúng ngay lần đầu. Trang "Mỗi ngày" đưa câu sai trở lại hàng đợi sau ~3 câu; `GET /api/today` trả các câu chưa qua và `retries` (key → số lần đúng còn cần) để làm tiếp sau khi tải lại. Phiên đã `completed` theo luật cũ mà còn câu chưa qua thì được mở lại. Mỗi lần luyện lại vẫn ghi `attempts` và cập nhật FSRS như lượt thường. Làm xong phiên thì gửi thông báo hoàn thành qua Web Push (giai đoạn 9).
 
 ## 8. Theo dõi tiến độ (Dashboard)
 
@@ -228,40 +229,41 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
 - Độ chính xác 7 / 30 ngày theo dạng bài (trắc nghiệm, điền từ, nghe, sắp xếp; flashcard không tính). Số thẻ đến hạn bây giờ và đến hết ngày mai.
 - **Đề thi thử (giai đoạn 10)**: tab "Kiểm tra & thi thử" hiện bài đang mở, Unit ôn tập và **lịch sử điểm đề thi thử** (ngày, cấp, tổng, từng phần, kỹ năng đổi cấp; `progress.mockTests`). Danh sách Unit trong tab Lộ trình có nhãn kết quả kiểm tra (✓ điểm / cần ôn / nhảy cóc).
 
-## 9. Thông báo đẩy qua app ntfy
+## 9. Thông báo đẩy qua Web Push
 
-Chốt 2026-12-05, thay Telegram bot (tạo tài khoản Telegram tốn tiền). [ntfy](https://ntfy.sh) là dịch vụ thông báo đẩy mã nguồn mở: người dùng cài app **ntfy** trên Android (Google Play / F-Droid), đăng ký theo dõi một **topic**; server chỉ cần một HTTP POST để đẩy tin. Miễn phí, không cần tài khoản hay secret. (Đã cân nhắc và loại: Zalo OA vì phí và giới hạn 48 giờ; SMS vì tốn tiền và brandname; Telegram vì phải tạo tài khoản; Web Push / app Android tự viết vì tốn công hơn.)
+Chốt 2026-12-05. Lịch sử: Telegram bot (bỏ vì tạo tài khoản Telegram tốn tiền) → app **ntfy** (bỏ cùng ngày: ntfy.sh trả 429 "daily message quota reached" cho tin gửi từ IP Cloudflare dùng chung, kể cả khi có token tài khoản miễn phí; gói trả phí 5 USD/tháng) → **Web Push**. Worker gửi thẳng tới dịch vụ push của trình duyệt (FCM với Chrome / Android, Mozilla, Apple), miễn phí, không cần app hay tài khoản ngoài. (Đã loại: Zalo OA vì phí và giới hạn 48 giờ; SMS vì tốn tiền và brandname; app Android tự viết vì tốn công.)
 
 ### 9.1 Bật thông báo
-1. Cài đặt → mục **"Thông báo trên điện thoại"** → **"Bật thông báo"**. Server sinh topic bí mật `hsk-` + 24 ký tự base64url (144 bit ngẫu nhiên) và lưu vào `users.ntfy_topic`.
-2. Trang hiện hướng dẫn: cài app, bấm **"Mở trong app ntfy"** (deep link `ntfy://<host>/<topic>`, chỉ chạy khi mở trang trên chính điện thoại) hoặc nhập topic bằng tay (có nút sao chép).
-3. **"Gửi tin thử"** để kiểm tra điện thoại nhận được (giới hạn 5 lần / 10 phút).
-4. **"Tạo topic mới"** (topic cũ ngừng nhận, phải đăng ký lại) và **"Tắt thông báo"** (xoá topic).
-- Bảo mật: ai biết topic đều đọc được tin, nên topic chỉ hiện cho chính người dùng, tin không chứa dữ liệu nhạy cảm (chỉ số câu, số từ, chuỗi ngày). Lộ topic thì tạo topic mới.
+- Bật **trên từng thiết bị**: mở web trên thiết bị muốn nhận tin (vd điện thoại) → Cài đặt → **"Thông báo trên điện thoại"** → **"Bật thông báo trên thiết bị này"** → cho phép thông báo. Không bật hộ được thiết bị khác.
+- Android: Chrome nhận được kể cả khi chưa cài PWA. iPhone / iPad: phải "Thêm vào màn hình chính" trước (iOS 16.4+), trang báo hướng dẫn.
+- Cài đặt hiện **danh sách thiết bị** (tên trình duyệt · hệ điều hành, ngày bật, lần nhận tin gần nhất, lỗi gửi), nút **"Gỡ"** từng thiết bị (thiết bị đang dùng: "Tắt trên máy này", huỷ cả đăng ký trên trình duyệt), **"Gửi tin thử"** tới mọi thiết bị (giới hạn 5 lần / 10 phút), công tắc từng loại tin.
+- Mỗi tài khoản tối đa 10 thiết bị (đăng ký mới đẩy thiết bị cũ nhất ra). Cùng trình duyệt đăng nhập tài khoản khác rồi bật thì thiết bị chuyển sang tài khoản đó.
+- Chỉ chạy ở bản build (service worker chỉ đăng ký khi build); dev server Vite hiện thông báo không hỗ trợ.
 
 ### 9.2 Sự kiện gửi tin
 | Sự kiện | Khi nào | Nội dung (ví dụ) |
 |---|---|---|
-| Nhắc bài | Cron 20:00 VN, nếu bài hôm nay còn câu chưa qua | "Nhắc bài hôm nay — Hôm nay bạn còn **18 câu** chưa làm." + nút **[Vào học ngay]** |
-| Hoàn thành | Ngay khi phiên chuyển sang `completed` (gửi nền trong `ctx.waitUntil`) | "Xong bài hôm nay! — Đúng 32/40 · +8 từ mới · chuỗi 12 ngày 🔥" |
+| Nhắc bài | Cron 20:00 VN, nếu bài hôm nay còn câu chưa qua và có ít nhất một thiết bị | "📚 Nhắc bài hôm nay — Hôm nay bạn còn **18 câu** chưa làm." + nút **[Vào học ngay]** |
+| Hoàn thành | Ngay khi phiên chuyển sang `completed` (gửi nền trong `ctx.waitUntil`) | "🎉 Xong bài hôm nay! — Đúng 32/40 · +8 từ mới · chuỗi 12 ngày 🔥" |
 
-- Publish dạng JSON lên gốc server ntfy: `topic`, `title`, `message`, `tags` (emoji), `click` (mở web), `actions` (nút `view`). Có `APP_URL` thì bấm vào tin mở đúng trang, không có thì tin không có link.
-- Bảng `notification_log` có khoá unique `(user_id, date, type)`: **giữ chỗ** (`status='pending'`) trước khi gửi rồi ghi `sent` / `failed`, nên cron chạy lại hay nộp bài nhiều lần không gửi trùng. Tin lỗi không gửi lại. Tắt thông báo giữa chừng thì bỏ chỗ đã giữ.
+- Gửi tới **mọi thiết bị** của người dùng; một máy nhận được là tính `sent`. Dịch vụ push trả 404 / 410 (đăng ký hết hạn / bị huỷ) thì xoá thiết bị đó.
+- Có `APP_URL` thì bấm vào tin mở đúng trang (service worker giữ đường dẫn, mở trong chính origin của app), không có thì mở trang chủ. Tin cùng loại thay thế nhau trên máy (`tag` + header `Topic`), dịch vụ push giữ tin tối đa 12 giờ nếu máy tắt.
+- Bảng `notification_log` có khoá unique `(user_id, date, type)`: **giữ chỗ** (`status='pending'`) trước khi gửi rồi ghi `sent` / `failed`, nên cron chạy lại hay nộp bài nhiều lần không gửi trùng. Tin lỗi không gửi lại. Không còn thiết bị nào thì bỏ chỗ đã giữ.
 - Lỗi 429 thì chờ `Retry-After` (mặc định 2 giây, tối đa 30 giây) rồi thử lại; lỗi mạng / 5xx thử lại; tổng tối đa 2 lần thử lại. Vẫn lỗi thì ghi `failed` và báo trên Dashboard (trang `/path`) + Cài đặt, trong 7 ngày hoặc tới khi gửi thành công.
-- Cài đặt có công tắc bật / tắt từng loại tin (nhắc bài, hoàn thành).
-- Interface `Notifier` (`send(userId, message)`) tách khỏi logic. `NtfyNotifier` là implementation chính. `ConsoleNotifier` (biến `NOTIFIER=console`, dùng trong test) chỉ ghi log.
+- Interface `Notifier` (`send(userId, message)`) tách khỏi logic. `WebPushNotifier` là implementation chính. `ConsoleNotifier` (biến `NOTIFIER=console`, dùng trong test) chỉ ghi log.
 
-### 9.3 Đã làm (giai đoạn 9, `services/notifier/{ntfy,console}.ts`, `services/notify.ts`, `routes/notifications.ts`)
-- Cấu hình: biến `NOTIFIER` (`ntfy` mặc định / `console`), `NTFY_SERVER` (mặc định `https://ntfy.sh`; tự host thì đổi), `APP_URL` (URL gốc của web cho link trong tin). Secret tuỳ chọn `NTFY_TOKEN` (Bearer) khi server tự host yêu cầu đăng nhập.
-- API: `GET /api/notifications` (trạng thái, topic, deep link, công tắc, sự cố), `POST /api/notifications/enable` (`rotate: true` = topic mới), `POST /api/notifications/disable`, `POST /api/notifications/test`, `POST /api/notifications/settings`.
-- Đã thử thật ở local: tin thử và tin nhắc bài tới ntfy.sh, tiếng Việt hiển thị đúng.
-- Lưu ý: ntfy.sh công cộng giới hạn số tin theo IP gửi; Worker chạy trên IP dùng chung của Cloudflare nên có thể bị 429 nếu IP đó bận. Gặp thường xuyên thì tạo tài khoản ntfy (token) hoặc tự host ntfy.
-- Chưa làm: chạy trên production (cần deploy).
+### 9.3 Đã làm (`services/notifier/{webpush,console}.ts`, `services/notify.ts`, `routes/notifications.ts`, `apps/web/public/sw.js`, `features/notifications/push.ts`)
+- Giao thức tự viết bằng WebCrypto, không thư viện: mã hoá nội dung RFC 8291 (`Content-Encoding: aes128gcm`, khớp từng byte ví dụ mẫu phụ lục A trong test), xác thực VAPID RFC 8292 (JWT ES256, `aud` = origin endpoint, hạn 12 giờ, `sub` = `APP_URL`).
+- Cấu hình: biến `NOTIFIER` (`webpush` mặc định / `console`), `APP_URL`. Secret **`VAPID_PRIVATE_JWK`** (khoá EC P-256 dạng JWK có x, y, d); khoá công khai suy ra từ JWK và gửi cho trình duyệt qua API. Sinh khoá: `node scripts/vapid-keygen.mjs --dev-vars` (local) hoặc `node scripts/vapid-keygen.mjs | npx wrangler secret put VAPID_PRIVATE_JWK` (production), trong `apps/worker`. **Đổi khoá thì mọi thiết bị phải bật lại.** Thiếu khoá: không bật được, cron chỉ ghi log.
+- Bảng `push_subscriptions(user_id, endpoint UNIQUE, p256dh, auth, label, created_at, last_success_at, last_error, last_error_at)`; bỏ cột `users.ntfy_topic` (migration 0014).
+- API: `GET /api/notifications` (khoá công khai, thiết bị, công tắc, sự cố), `POST /api/notifications/subscribe` (`PushSubscription.toJSON()` + `label`), `POST /api/notifications/unsubscribe` (`endpoint` hoặc `id`), `POST /api/notifications/test`, `POST /api/notifications/settings`.
+- Service worker: sự kiện `push` hiện thông báo (icon app, tối đa 2 nút), `notificationclick` mở / chuyển tab app tới trang của tin, `pushsubscriptionchange` gửi đăng ký mới lên server.
+- Chưa làm: thử thật trên điện thoại sau khi deploy.
 
 ## 10. Xác thực
 
 - Đăng ký: **tên hiển thị, tên đăng nhập, email, mật khẩu — tất cả bắt buộc**. Tên đăng nhập 3–32 ký tự (a-z, số, `_`, `.`; bắt đầu bằng chữ cái), lưu chữ thường; email cũng lưu chữ thường. Cả hai đều unique.
-- Đăng nhập bằng **tên đăng nhập hoặc email** trong cùng một ô (có `@` thì coi là email). Không thu thập số điện thoại; thông báo đẩy qua app ntfy (bật trong Cài đặt).
+- Đăng nhập bằng **tên đăng nhập hoặc email** trong cùng một ô (có `@` thì coi là email). Không thu thập số điện thoại; thông báo đẩy qua Web Push (bật trong Cài đặt).
 - Mật khẩu băm PBKDF2-SHA256 (≥100k vòng, salt riêng), dùng WebCrypto nên không cần thư viện native.
 - Session: token ngẫu nhiên, lưu **hash** trong D1, cookie `HttpOnly; Secure; SameSite=Lax`, hạn 30 ngày, tự gia hạn.
 - Rate limit đăng nhập (đếm trong KV theo IP và tài khoản).
@@ -273,11 +275,11 @@ Chốt 2026-12-05, thay Telegram bot (tạo tài khoản Telegram tốn tiền).
 ```
 users(id, username, email, display_name, password_hash, password_salt,
       daily_new_quota, daily_minutes,
-      ntfy_topic, notify_reminder, notify_completed, timezone, created_at)
+      notify_reminder, notify_completed, timezone, created_at)
 sessions(id, user_id, token_hash, expires_at)
 
 words(id, hanzi UNIQUE, traditional, pinyin, pinyin_numbered, meaning_en, meaning_vi,
-      vi_reviewed, pos, hsk_level, hsk_level_2021, frequency, alt_forms_json)   -- đã có (giai đoạn 3)
+      vi_reviewed, hanviet, pos, hsk_level, hsk_level_2021, frequency, alt_forms_json)   -- đã có (giai đoạn 3; hanviet thêm 2026-12-05)
 grammar_points(id, code UNIQUE, hsk_level, order_no, category, title, structure,
                explanation_vi)                                        -- đã có (giai đoạn 3b)
 units(id, code UNIQUE, level, order_no, title, topic)                 -- đã có (3b)
@@ -324,6 +326,8 @@ path_calibrations(id, user_id, week_start, old_quota, new_quota,
                   stats_json, path_id, created_at, resolved_at)
                   UNIQUE(user_id, week_start)                         -- đã có (giai đoạn 8)
 
+push_subscriptions(id, user_id, endpoint UNIQUE, p256dh, auth, label, created_at,
+                   last_success_at, last_error, last_error_at)          -- Web Push, mỗi thiết bị một dòng
 notification_log(id, user_id, date, type('reminder'|'completed'), channel,
                  status('pending'|'sent'|'failed'), error, created_at, sent_at)
                  UNIQUE(user_id, date, type)                          -- đã có (giai đoạn 9)
@@ -343,7 +347,7 @@ chinese-learning/
 │  └─ worker/              # Cloudflare Worker (Hono)
 │     ├─ src/
 │     │  ├─ routes/        # auth, today, practice, progress, onboarding, notifications, assessments, audio
-│     │  ├─ services/      # placement, path-builder, path-store, calibration, progress, session-planner, srs, llm, question-gen, question-bank, notify, notifier/{ntfy,console}, assessment, review-units, tts
+│     │  ├─ services/      # placement, path-builder, path-store, calibration, progress, session-planner, srs, llm, question-gen, question-bank, notify, notifier/{webpush,console}, assessment, review-units, tts
 │     │  ├─ cron/          # index.ts: generate-daily, question-gen, evening-reminder, tts-gen
 │     │  └─ db/            # drizzle schema
 │     ├─ migrations/
@@ -356,13 +360,13 @@ chinese-learning/
 └─ PLAN.md
 ```
 
-Secrets (`GEMINI_API_KEY`, `NTFY_TOKEN` nếu có...) để trong `wrangler secret` và `.dev.vars` (local, không commit).
+Secrets (`GEMINI_API_KEY`, `VAPID_PRIVATE_JWK`...) để trong `wrangler secret` và `.dev.vars` (local, không commit).
 
 ## 13. Các giai đoạn triển khai
 
 | # | Giai đoạn | Kết quả | Ước lượng |
 |---|---|---|---|
-| 0 | ~~Tạo Telegram bot~~ (bỏ 2026-12-05): chỉ cần cài app ntfy trên điện thoại | Có app ntfy | 5 phút |
+| 0 | ~~Tạo Telegram bot / cài app ntfy~~ (bỏ 2026-12-05): Web Push không cần chuẩn bị gì | — | — |
 | 1 | Khung dự án: monorepo, Vite + Hono + D1 + Drizzle, deploy "hello" lên Cloudflare | URL chạy được, CI deploy | 1 ngày |
 | 2 | Auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký | Đăng nhập được trên production | 1–2 ngày |
 | 3 | Seed từ vựng HSK 3.0 cấp 1–5 (đại cương 11/2025) + nghĩa EN (CC-CEDICT) + nghĩa VI (CVDICT) | Bảng `words` có 3497 từ | 1 ngày |
@@ -372,16 +376,16 @@ Secrets (`GEMINI_API_KEY`, `NTFY_TOKEN` nếu có...) để trong `wrangler secr
 | 6 | Session planner theo lộ trình + trang "Mỗi ngày" + cron 00:00 | Có bài tập mỗi ngày ✅ (xong local, trang `/`) | 2 ngày |
 | 7 | AI sinh question bank (batch ban đêm) + validate | Bài tập đa dạng, không lặp ✅ (xong local: Gemini, sắp xếp + điền từ, báo lỗi câu; chưa chạy với key thật) | 2 ngày |
 | 8 | Dashboard tiến độ + hiệu chỉnh lộ trình hằng tuần | Theo dõi tiến độ đầy đủ ✅ (xong local: Dashboard trong `/path`, hiệu chỉnh tốc độ thứ Hai; nhảy cóc chờ giai đoạn 10) | 2 ngày |
-| 9 | Thông báo: app ntfy (topic bí mật, tin thử), `NtfyNotifier`, cron 20:00, tin hoàn thành, công tắc bật/tắt | Nhận thông báo thật trên điện thoại ✅ (xong local, đã gửi thật tới ntfy.sh; chờ deploy) | 1,5 ngày |
+| 9 | Thông báo: Web Push (VAPID, mã hoá RFC 8291, nhiều thiết bị), cron 20:00, tin hoàn thành, công tắc bật/tắt | Nhận thông báo thật trên điện thoại ✅ (xong local; ntfy → Web Push 2026-12-05, chờ thử trên điện thoại) | 1,5 ngày |
 | 10 | Bài kiểm tra Unit, kiểm tra vượt, Unit ôn tập, đề thi thử, tự đổi cấp kỹ năng, PWA (cài lên điện thoại), audio R2 | Hoàn thiện ✅ (xong local; audio dùng Gemini TTS, chưa chạy với key thật; test tự động để sau) | 3 ngày |
 
-Tổng: khoảng **4–5 tuần** làm part-time. Giai đoạn 0 chỉ là cài app ntfy, làm lúc nào cũng được.
+Tổng: khoảng **4–5 tuần** làm part-time. Giai đoạn 0 không còn việc gì (Web Push không cần app ngoài).
 
 ## 14. Chi phí dự kiến
 
 - Cloudflare Workers / D1 / KV: **miễn phí** ở quy mô 1 người dùng.
 - LLM sinh bài: Workers AI (Gemma 4), batch ban đêm tối đa 3 lần gọi × ~32 neuron ≈ 100 neuron / đêm, trong 10.000 neuron / ngày miễn phí của gói Workers Free. (Gemini 2.5 Flash nếu dùng: thường trong hạn mức miễn phí, trả phí thì **dưới 1 USD/tháng**.)
-- ntfy.sh: **miễn phí** (không cần tài khoản; có giới hạn số tin theo IP). **Đã thử 2026-12-05: gửi từ Worker trên Cloudflare bị 429 "daily message quota reached" ngay tin thứ hai**, vì IP Cloudflare dùng chung đã hết hạn mức. Cần token tài khoản ntfy (`NTFY_TOKEN`) hoặc tự host ntfy.
+- Web Push: **miễn phí** (dịch vụ push của trình duyệt). ntfy.sh đã bỏ: gửi từ Worker bị 429 "daily message quota reached" ngay tin thứ hai, kể cả có token tài khoản miễn phí (thử 2026-12-05).
 - Audio TTS (giai đoạn 10): Gemini TTS theo hạn mức miễn phí của API (thấp, gặp 429 thì dừng, đêm sau làm tiếp; tối đa `TTS_PER_RUN` file / đêm). File WAV ~50 KB / giây, cả kho (~3500 từ + câu ví dụ + câu trong kho) cỡ vài trăm MB, nằm trong 10 GB miễn phí của R2.
 
 ## 15. Câu hỏi còn mở

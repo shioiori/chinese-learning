@@ -198,7 +198,7 @@ function AccountSection({ user }: { user: PublicUser }) {
             <dt className="text-ink-500">Email</dt>
             <dd className="break-all">{user.email}</dd>
             <dt className="text-ink-500">Thông báo</dt>
-            <dd>{user.notificationsEnabled ? "Đang bật (ntfy)" : <span className="text-ink-400">Chưa bật</span>}</dd>
+            <dd>{user.notificationsEnabled ? "Đang bật" : <span className="text-ink-400">Chưa bật</span>}</dd>
           </dl>
         </>
       )}
