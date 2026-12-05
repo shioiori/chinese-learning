@@ -44,10 +44,13 @@ export type PathJson = {
   version: 1;
   units: PathUnit[];
   skillWeights: Record<SkillKey, number>;
-  quota: { required: number | null; used: number; cap: number; warning: string | null };
+  /** source: "auto" = tự tính, "user" = người dùng tự đặt, "calibrated" = hiệu chỉnh hằng tuần (giai đoạn 8). Lộ trình cũ không có. */
+  quota: { required: number | null; used: number; cap: number; warning: string | null; source?: QuotaSource };
   totalNewWords: number;
   estFinishDate: string | null; // YYYY-MM-DD theo giờ VN
 };
+
+export type QuotaSource = "auto" | "user" | "calibrated";
 
 export type PathInput = {
   overallLevel: number; // 0..5
@@ -56,7 +59,8 @@ export type PathInput = {
   targetLevel: number; // 1..5
   targetDate: string | null; // YYYY-MM-DD
   dailyMinutes: DailyMinutes;
-  dailyNewQuota?: number | null; // người dùng tự đặt
+  dailyNewQuota?: number | null; // người dùng tự đặt, hoặc hệ thống hiệu chỉnh (quotaSource)
+  quotaSource?: QuotaSource; // nguồn của dailyNewQuota; mặc định "user"
   units: UnitInfo[];
   knownWordIds: Set<number>;
   today: string; // YYYY-MM-DD giờ VN
@@ -72,6 +76,16 @@ export function daysBetween(from: string, to: string): number {
 
 export function addDays(day: string, n: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Nguồn số từ mới / ngày của một lộ trình. Lộ trình dựng trước giai đoạn 8 không lưu nguồn thì suy ra. */
+export function quotaSourceOf(p: Pick<PathJson, "quota">): QuotaSource {
+  const q = p.quota;
+  if (q.source) return q.source;
+  const auto = q.required === null ? null : Math.min(q.cap, Math.max(MIN_QUOTA, q.required));
+  if (auto !== null) return q.used === auto ? "auto" : "user";
+  const def = Object.values(QUOTA_BY_MINUTES).find((v) => v.cap === q.cap)?.def;
+  return q.used === def ? "auto" : "user";
 }
 
 export function buildPath(input: PathInput): { path: PathJson; startLevel: number; targetLevel: number; dailyNewQuota: number } {
@@ -111,7 +125,9 @@ export function buildPath(input: PathInput): { path: PathJson; startLevel: numbe
   let required: number | null = null;
   let warning: string | null = null;
   let used: number;
+  let source: QuotaSource = "auto";
   if (input.dailyNewQuota) {
+    source = input.quotaSource ?? "user";
     used = Math.max(1, Math.round(input.dailyNewQuota));
   } else if (input.targetDate) {
     const days = daysBetween(input.today, input.targetDate);
@@ -147,7 +163,7 @@ export function buildPath(input: PathInput): { path: PathJson; startLevel: numbe
       version: 1,
       units,
       skillWeights,
-      quota: { required, used, cap, warning },
+      quota: { required, used, cap, warning, source },
       totalNewWords,
       estFinishDate,
     },

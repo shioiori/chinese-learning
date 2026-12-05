@@ -1,6 +1,7 @@
-// Các job định kỳ. Giai đoạn 6: sinh bài ngày mới. Giai đoạn 7: AI sinh ngân hàng câu hỏi lúc 23:30 VN
+// Các job định kỳ. Giai đoạn 6: sinh bài ngày mới (thứ Hai hiệu chỉnh tốc độ trước — giai đoạn 8). Giai đoạn 7: AI sinh ngân hàng câu hỏi lúc 23:30 VN
 // (trước khi sinh bài 00:00). Nhắc bài 20:00 (Telegram) làm ở giai đoạn 9.
 import { APP_TIMEZONE } from "@cl/shared";
+import { CALIBRATION_WEEKDAY, runWeeklyCalibration, weekdayOf } from "../services/calibration";
 import { llmFromEnv } from "../services/llm";
 import { runQuestionGen } from "../services/question-gen";
 import { ensureTodaySession } from "../services/session-planner";
@@ -36,7 +37,14 @@ export async function generateDaily(db: D1Database, now = new Date()): Promise<{
 export async function runScheduled(cron: string, env: Env): Promise<void> {
   switch (cron) {
     case CRON_GENERATE_DAILY: {
-      const r = await generateDaily(env.DB);
+      // Thứ Hai: hiệu chỉnh tốc độ trước, để bài hôm nay dùng số từ mới mới (giai đoạn 8).
+      const now = new Date();
+      const today = todayVN(now);
+      if (weekdayOf(today) === CALIBRATION_WEEKDAY) {
+        const c = await runWeeklyCalibration(env.DB, today, now);
+        console.log(`[cron] calibration: ${c.applied} tự đổi, ${c.proposed} đề xuất, ${c.unchanged} giữ nguyên, ${c.failed} lỗi`);
+      }
+      const r = await generateDaily(env.DB, now);
       console.log(`[cron] generate-daily: ${r.ok} phiên, ${r.failed} lỗi`);
       return;
     }

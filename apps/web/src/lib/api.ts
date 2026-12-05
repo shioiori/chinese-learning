@@ -2,6 +2,7 @@ import {
   apiErrorSchema,
   attemptResponseSchema,
   authConfigResponseSchema,
+  calibrationSchema,
   healthResponseSchema,
   learningPathSchema,
   meResponseSchema,
@@ -10,10 +11,12 @@ import {
   placementAnswerResponseSchema,
   placementNextResponseSchema,
   practiceResponseSchema,
+  progressResponseSchema,
   todayResponseSchema,
   type AttemptRequest,
   type AttemptResponse,
   type AuthConfigResponse,
+  type Calibration,
   type ChangePasswordRequest,
   type HealthResponse,
   type LearningPath,
@@ -27,6 +30,7 @@ import {
   type PlacementNextResponse,
   type PracticeQuery,
   type PracticeResponse,
+  type ProgressResponse,
   type RegisterRequest,
   type ReportQuestionRequest,
   type SurveyRequest,
@@ -108,6 +112,10 @@ export const api = {
     request("POST", `/api/practice/questions/${questionId}/report`, okSchema, b),
 
   today: (): Promise<TodayResponse> => request("GET", "/api/today", todayResponseSchema),
+
+  progress: (): Promise<ProgressResponse> => request("GET", "/api/progress", progressResponseSchema),
+  resolveCalibration: (id: number, action: "accept" | "dismiss"): Promise<Calibration> =>
+    request("POST", `/api/progress/calibration/${id}/${action}`, calibrationSchema, {}),
 
   onboardingStatus: (): Promise<OnboardingStatus> =>
     request("GET", "/api/onboarding/status", onboardingStatusSchema),

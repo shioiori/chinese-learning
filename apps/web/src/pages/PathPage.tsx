@@ -1,32 +1,19 @@
 import { SKILL_KEYS, SKILL_LABELS, type LearningPath, type OnboardingResult } from "@cl/shared";
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useOnboardingResult } from "../features/onboarding/onboarding";
+import { Dashboard, Section, formatDate, levelLabel } from "../features/progress/Dashboard";
 
 const LEVELS = ["1", "2", "3", "4", "5"] as const;
 
-function levelLabel(l: number) {
-  return l <= 0 ? "Mới bắt đầu" : `HSK ${l}`;
-}
-
-function formatDate(s: string | null) {
-  if (!s) return "—";
-  const [y, m, d] = s.split("-");
-  return `${d}/${m}/${y}`;
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3 rounded-lg border border-stone-200 bg-white p-5 shadow-sm">
-      <h2 className="font-semibold">{title}</h2>
-      {children}
-    </section>
-  );
-}
+const QUOTA_SOURCE_LABELS: Record<LearningPath["quota"]["source"], string> = {
+  auto: "tự tính",
+  user: "bạn tự đặt",
+  calibrated: "hiệu chỉnh hằng tuần",
+};
 
 function LevelSummary({ r }: { r: OnboardingResult }) {
   return (
-    <Section title="Trình độ hiện tại">
+    <Section title="Kết quả khảo sát ban đầu">
       <p className="text-2xl font-bold text-red-700">
         {r.overallLevel <= 0 ? "Bắt đầu từ HSK 1" : `HSK ${r.overallLevel}`}
       </p>
@@ -72,13 +59,13 @@ function PathSummary({ p }: { p: LearningPath }) {
   const late = p.targetDate && p.estFinishDate && p.estFinishDate > p.targetDate;
   const gapCount = p.units.filter((u) => u.kind === "gap").length;
   return (
-    <Section title={`Lộ trình đề xuất (phiên bản ${p.version})`}>
+    <Section title={`Lộ trình (phiên bản ${p.version})`}>
       <div className="grid gap-2 text-sm sm:grid-cols-2">
         <p>
           Từ <b>{levelLabel(p.startLevel)}</b> đến <b>HSK {p.targetLevel}</b>
         </p>
         <p>
-          <b>{p.dailyNewQuota}</b> từ mới / ngày · {p.dailyMinutes} phút / ngày
+          <b>{p.dailyNewQuota}</b> từ mới / ngày ({QUOTA_SOURCE_LABELS[p.quota.source]}) · {p.dailyMinutes} phút / ngày
         </p>
         <p>
           Tổng: <b>{p.units.length}</b> Unit, <b>{p.totalNewWords}</b> từ mới
@@ -125,7 +112,7 @@ function PathSummary({ p }: { p: LearningPath }) {
   );
 }
 
-/** Màn kết quả khảo sát + lộ trình (PLAN.md mục 5.3, 6). */
+/** Dashboard tiến độ (giai đoạn 8) + lộ trình + kết quả khảo sát (PLAN.md mục 5.3, 6, 8). */
 export function PathPage() {
   const result = useOnboardingResult();
   if (result.isPending) return <p className="text-stone-500">Đang tải…</p>;
@@ -134,13 +121,14 @@ export function PathPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Kết quả & lộ trình học</h1>
+        <h1 className="text-xl font-bold">Tiến độ & lộ trình học</h1>
         <Link to="/" state={{ start: true }} className="rounded-md bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700">
           Bắt đầu học →
         </Link>
       </div>
-      <LevelSummary r={r} />
+      <Dashboard />
       <PathSummary p={r.path} />
+      <LevelSummary r={r} />
       <p className="text-center text-sm text-stone-500">
         Muốn đổi mục tiêu, ngày thi, thời gian học hay số từ mới mỗi ngày?{" "}
         <Link to="/settings" className="text-red-700 underline underline-offset-2 hover:text-red-800">

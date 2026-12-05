@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3)
 
-> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5, 6 và 7 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Hôm nay" + cron 00:00 sinh bài; AI (Gemini) sinh ngân hàng câu hỏi `question_bank` lúc 23:30 + dạng bài điền từ + nút báo lỗi câu; chưa deploy, chưa chạy thử với Gemini key thật). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (giai đoạn 7: LLM = **Gemini 2.5 Flash** qua Gemini API, key `GEMINI_API_KEY` là secret; sinh 2 dạng: sắp xếp câu + điền từ; batch bù kho theo nhu cầu, tối đa 3 lần gọi/đêm; validate: tách từ, mọi từ cấp ≤ cấp mục tiêu; kho trống thì dùng 14 câu mẫu (đã chuyển vào `question_bank`, `source='manual'`); điền từ ôn thẻ `recog`, thay ~50% câu trắc nghiệm khi kho có câu cho từ đó; giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
+> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5, 6, 7 và 8 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Hôm nay" + cron 00:00 sinh bài; AI (Gemini) sinh ngân hàng câu hỏi `question_bank` lúc 23:30 + dạng bài điền từ + nút báo lỗi câu; Dashboard tiến độ gộp vào trang `/path` + hiệu chỉnh tốc độ mỗi thứ Hai; chưa deploy, chưa chạy thử với Gemini key thật). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (giai đoạn 8: Dashboard **gộp vào trang Lộ trình** `/path`; hiệu chỉnh tốc độ mỗi thứ Hai 00:00 VN, xét 7 ngày qua: tăng +2 khi đúng ≥ 90% và thẻ quá hạn < 1 ngày ôn, giảm −2 khi đúng < 75% hoặc quá hạn > 2 ngày ôn hoặc hoàn thành < 50% bài, cần ≥ 3 ngày học; quota tự tính thì **tự đổi**, quota người dùng tự đặt thì **chỉ đề xuất**; trình độ hiện tại: từ vựng tính lại, kỹ năng khác giữ cấp khảo sát kèm độ chính xác 30 ngày; giai đoạn 7: LLM = **Gemini 2.5 Flash** qua Gemini API, key `GEMINI_API_KEY` là secret; sinh 2 dạng: sắp xếp câu + điền từ; batch bù kho theo nhu cầu, tối đa 3 lần gọi/đêm; validate: tách từ, mọi từ cấp ≤ cấp mục tiêu; kho trống thì dùng 14 câu mẫu (đã chuyển vào `question_bank`, `source='manual'`); điền từ ôn thẻ `recog`, thay ~50% câu trắc nghiệm khi kho có câu cho từ đó; giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -28,6 +28,7 @@
 │   ├─ /webhook/telegram : nhận update từ bot (lệnh /start để liên kết)│
 │   └─ scheduled(): Cron Triggers                                    │
 │        • 17:00 UTC (00:00 VN) : sinh bài tập ngày mới              │
+│          (thứ Hai: hiệu chỉnh tốc độ hằng tuần trước)              │
 │        • 13:00 UTC (20:00 VN) : kiểm tra & nhắc bài chưa làm       │
 │        • 16:30 UTC (23:30 VN) : AI sinh ngân hàng câu hỏi          │
 │                                                                    │
@@ -144,6 +145,12 @@ Nếu chọn "chưa biết gì" thì bỏ qua phần B và bắt đầu từ HSK
 - Hằng tuần, hệ thống xem lại độ chính xác và số review tồn đọng rồi **tự điều chỉnh tốc độ** (tăng hoặc giảm từ mới / ngày).
 - Bài kiểm tra Unit hoặc đề thi thử đạt điểm rất cao: đề xuất **nhảy cóc** qua phần tiếp theo. Điểm thấp: chèn thêm Unit ôn tập.
 - Người dùng chỉnh được mục tiêu, ngày thi và thời gian học trong Cài đặt. Khi đó lộ trình được dựng lại.
+- **Đã làm (giai đoạn 8, `services/calibration.ts`)** — phần tự điều chỉnh tốc độ; nhảy cóc / Unit ôn tập chờ bài kiểm tra Unit và đề thi thử (giai đoạn 10):
+  - Chạy trong cron 00:00 VN mỗi **thứ Hai**, trước khi sinh bài ngày mới. Xét 7 ngày trước đó. Mỗi người mỗi tuần 1 dòng `path_calibrations` (chạy lại không trùng).
+  - Cần ≥ 3 ngày có học, nếu không thì bỏ qua. Tỉ lệ đúng tính trên mọi lượt trả lời trừ flashcard (tự chấm). Thẻ quá hạn = thẻ `recog`/`listen` đến hạn lúc chạy; "1 ngày ôn" = thời gian học × 2 × 60%.
+  - **Giảm 2** nếu đúng < 75%, hoặc quá hạn > 2 ngày ôn, hoặc hoàn thành < 50% số phiên. Không thì **tăng 2** nếu đúng ≥ 90% và quá hạn < 1 ngày ôn. Còn lại giữ nguyên. Luôn trong [3, mức tối đa theo thời gian học].
+  - Nguồn số từ mới / ngày lưu ở `path_json.quota.source` (`auto` / `user` / `calibrated`; lộ trình cũ thì suy ra). `auto`/`calibrated`: **tự đổi** bằng cách dựng phiên bản lộ trình mới (`source='calibrated'`). `user` (tự nhập trong Cài đặt): **chỉ đề xuất**, người dùng bấm Áp dụng / Bỏ qua trên Dashboard (áp dụng thì quota vẫn là `user`). Để trống ô số từ mới trong Cài đặt thì quay về tự tính.
+  - Dashboard hiện kết quả lần hiệu chỉnh gần nhất (trong 8 ngày) kèm lý do.
 
 ## 7. Bài tập hằng ngày: thuật toán sinh
 
@@ -195,6 +202,14 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
 - Độ chính xác theo dạng bài (nghe, đọc, ngữ pháp) trong 7 và 30 ngày.
 - Dự báo số review ngày mai.
 - Lịch sử điểm đề thi thử.
+
+**Đã làm (giai đoạn 8, `services/progress.ts`, `GET /api/progress`)**: Dashboard **gộp vào trang Lộ trình** (`/path`, tiêu đề "Tiến độ & lộ trình học"), trên lộ trình và kết quả khảo sát ban đầu.
+- Chuỗi ngày = số ngày liên tiếp hoàn thành bài (hôm nay chưa xong chưa tính là đứt); chuỗi dài nhất. Heatmap 20 tuần, bắt đầu thứ Hai: xong bài / có học / không học.
+- Trình độ theo kỹ năng: **từ vựng tính lại** = cấp cao nhất mà số từ đã biết (`known`/`probably_known`/`mastered`) đạt ≥ 80% từ cộng dồn cấp 1..L. Nghe / ngữ pháp / đọc **giữ cấp khảo sát**, kèm độ chính xác 30 ngày của dạng bài tương ứng (nghe / sắp xếp câu / trắc nghiệm + điền từ); tự nâng cấp chờ giai đoạn 10.
+- Theo cấp: số từ đang học / đã biết / thành thạo trên tổng từ mỗi cấp.
+- Mục tiêu: % từ đã học (trạng thái ≠ `new`) trên tổng từ HSK 1..cấp đích, Unit hiện tại, ước tính ngày đạt = số từ còn lại / tốc độ. Tốc độ thực tế = số thẻ `recog` tạo trong 14 ngày qua (trừ thẻ gieo từ khảo sát), cần ≥ 3 ngày; không đủ thì dùng số từ mới / ngày của lộ trình. So với ngày thi: sớm / đúng hạn / trễ N ngày.
+- Độ chính xác 7 / 30 ngày theo dạng bài (trắc nghiệm, điền từ, nghe, sắp xếp; flashcard không tính). Số thẻ đến hạn bây giờ và đến hết ngày mai.
+- Đề thi thử: chỉ có dòng giữ chỗ, làm ở giai đoạn 10.
 
 ## 9. Thông báo qua Telegram bot
 
@@ -280,6 +295,12 @@ attempts(id, user_id, session_id, question_id, srs_card_id, correct, answer_json
          time_ms, created_at)
 mock_tests(id, user_id, level, score_json, taken_at)
 
+path_calibrations(id, user_id, week_start, old_quota, new_quota,
+                  decision('increase'|'decrease'|'keep'|'skip'),
+                  status('applied'|'proposed'|'accepted'|'dismissed'|'none'),
+                  stats_json, path_id, created_at, resolved_at)
+                  UNIQUE(user_id, week_start)                         -- đã có (giai đoạn 8)
+
 notification_log(id, user_id, date, type('reminder'|'completed'), channel,
                  status, error, sent_at)  UNIQUE(user_id, date, type)
 ```
@@ -298,7 +319,7 @@ chinese-learning/
 │  └─ worker/              # Cloudflare Worker (Hono)
 │     ├─ src/
 │     │  ├─ routes/        # auth, today, attempts, progress, settings, telegram-link, webhook-telegram
-│     │  ├─ services/      # placement, path-builder, session-planner, srs, llm, question-gen, question-bank, notifier/{telegram,console}
+│     │  ├─ services/      # placement, path-builder, path-store, calibration, progress, session-planner, srs, llm, question-gen, question-bank, notifier/{telegram,console}
 │     │  ├─ cron/          # generate-daily, question-gen, evening-reminder
 │     │  └─ db/            # drizzle schema
 │     ├─ migrations/
@@ -326,7 +347,7 @@ Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GEMINI_API_KEY`...) �
 | 5 | **Onboarding**: khảo sát phần A + bài kiểm tra thích ứng phần B + màn kết quả + **path builder** | Có lộ trình cá nhân sau khi đăng ký ✅ (xong local, trang `/onboarding`, `/path`) | 3 ngày |
 | 6 | Session planner theo lộ trình + trang "Hôm nay" + cron 00:00 | Có bài tập mỗi ngày ✅ (xong local, trang `/`) | 2 ngày |
 | 7 | AI sinh question bank (batch ban đêm) + validate | Bài tập đa dạng, không lặp ✅ (xong local: Gemini, sắp xếp + điền từ, báo lỗi câu; chưa chạy với key thật) | 2 ngày |
-| 8 | Dashboard tiến độ + hiệu chỉnh lộ trình hằng tuần | Theo dõi tiến độ đầy đủ | 2 ngày |
+| 8 | Dashboard tiến độ + hiệu chỉnh lộ trình hằng tuần | Theo dõi tiến độ đầy đủ ✅ (xong local: Dashboard trong `/path`, hiệu chỉnh tốc độ thứ Hai; nhảy cóc chờ giai đoạn 10) | 2 ngày |
 | 9 | Thông báo: liên kết Telegram (deep link + webhook), `TelegramNotifier`, cron 20:00, tin hoàn thành, công tắc bật/tắt | Nhận tin Telegram thật | 1,5 ngày |
 | 10 | Bài kiểm tra Unit, đề thi thử, PWA (cài lên điện thoại), audio R2 | Hoàn thiện | 3 ngày |
 

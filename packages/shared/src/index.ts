@@ -416,6 +416,8 @@ export const learningPathSchema = z.object({
     used: z.number(),
     cap: z.number(),
     warning: z.string().nullable(),
+    /** auto = tự tính, user = tự đặt trong Cài đặt, calibrated = hiệu chỉnh hằng tuần (giai đoạn 8). */
+    source: z.enum(["auto", "user", "calibrated"]),
   }),
   totalNewWords: z.number(),
   estFinishDate: z.string().nullable(),
@@ -441,6 +443,67 @@ export const pathAdjustRequestSchema = z.object({
   dailyNewQuota: z.number().int().min(1).max(50).nullable().optional(),
 });
 export type PathAdjustRequest = z.infer<typeof pathAdjustRequestSchema>;
+
+// ---------- Giai đoạn 8: tiến độ (Dashboard) + hiệu chỉnh hằng tuần. PLAN.md mục 6.3, 8. ----------
+
+export const CALIBRATION_DECISIONS = ["increase", "decrease", "keep", "skip"] as const;
+/** applied = đã tự đổi; proposed = chờ người dùng (vì họ tự đặt số từ); accepted / dismissed; none = không đổi. */
+export const CALIBRATION_STATUSES = ["applied", "proposed", "accepted", "dismissed", "none"] as const;
+
+export const calibrationSchema = z.object({
+  id: z.number(),
+  weekStart: z.string(),
+  oldQuota: z.number(),
+  newQuota: z.number(),
+  decision: z.enum(CALIBRATION_DECISIONS),
+  status: z.enum(CALIBRATION_STATUSES),
+  reasons: z.array(z.string()),
+});
+export type Calibration = z.infer<typeof calibrationSchema>;
+
+const countPair = z.object({ answered: z.number(), correct: z.number() });
+
+/** Dạng bài tính độ chính xác trên Dashboard (flashcard tự chấm nên không tính). */
+export const ACCURACY_TYPES = ["mcq", "fill_blank", "listening", "reorder"] as const;
+
+export const progressResponseSchema = z.object({
+  today: z.string(),
+  streak: z.object({ current: z.number(), longest: z.number(), todayDone: z.boolean() }),
+  /** Ngày cũ → mới, bắt đầu từ thứ Hai. */
+  heatmap: z.array(z.object({ date: z.string(), status: z.enum(["completed", "partial", "none"]) })),
+  skills: z.array(
+    z.object({
+      skill: z.enum(SKILL_KEYS),
+      placement: z.number(),
+      /** Chỉ từ vựng được tính lại; kỹ năng khác giữ cấp khảo sát cho tới khi có bài kiểm tra Unit / đề thi thử. */
+      current: z.number(),
+      recalculated: z.boolean(),
+      accuracy30: countPair,
+    }),
+  ),
+  levels: z.array(
+    z.object({ level: z.number(), total: z.number(), learning: z.number(), known: z.number(), mastered: z.number() }),
+  ),
+  target: z.object({
+    level: z.number(),
+    totalWords: z.number(),
+    learnedWords: z.number(),
+    remaining: z.number(),
+    ratePerDay: z.number(),
+    rateSource: z.enum(["actual", "quota"]),
+    estDate: z.string(),
+    targetDate: z.string().nullable(),
+    /** estDate − targetDate (ngày); âm = sớm hơn ngày thi. */
+    diffDays: z.number().nullable(),
+  }),
+  currentUnit: z
+    .object({ code: z.string(), title: z.string(), level: z.number(), index: z.number(), total: z.number() })
+    .nullable(),
+  accuracy: z.array(z.object({ type: z.enum(ACCURACY_TYPES), d7: countPair, d30: countPair })),
+  reviews: z.object({ overdue: z.number(), tomorrow: z.number() }),
+  calibration: calibrationSchema.nullable(),
+});
+export type ProgressResponse = z.infer<typeof progressResponseSchema>;
 
 /** Mã lỗi API dùng chung (FE hiển thị thông điệp tiếng Việt theo mã). */
 export const API_ERROR_CODES = [

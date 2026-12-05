@@ -4,6 +4,7 @@ import { requireJsonForMutations } from "./middleware/auth";
 import { authRoutes } from "./routes/auth";
 import { onboardingRoutes } from "./routes/onboarding";
 import { practiceRoutes } from "./routes/practice";
+import { progressRoutes } from "./routes/progress";
 import { todayRoutes } from "./routes/today";
 
 export type AppEnv = { Bindings: Env };
@@ -28,6 +29,7 @@ app.route("/api/auth", authRoutes);
 app.route("/api/practice", practiceRoutes);
 app.route("/api/onboarding", onboardingRoutes);
 app.route("/api/today", todayRoutes);
+app.route("/api/progress", progressRoutes);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 
