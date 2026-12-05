@@ -19,12 +19,16 @@
     {
       "binding": "DB",
       "database_name": "chinese-learning",
-      // Tạo DB thật bằng `npx wrangler d1 create chinese-learning` rồi dán id vào đây trước khi deploy.
-      // Chạy local (--local) không cần id thật.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // DB thật (tạo 2026-12-05, vùng APAC). Chạy local (--local) dùng bản sao riêng trong .wrangler/.
+      "database_id": "8703bcdd-6de1-4127-be89-62a0729914e3",
+      // Id giả cho bản local (wrangler dev, --local): giữ nguyên dữ liệu local đã seed trước khi có DB thật.
+      "preview_database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ],
+
+  // Workers AI (giai đoạn 7, thay / bổ sung Gemini). Local dev cũng gọi thẳng Cloudflare (tính vào hạn mức neuron).
+  "ai": { "binding": "AI", "remote": true },
 
   // Giai đoạn 10: audio TTS sinh sẵn (Gemini TTS, xem TTS_PROVIDER). Tạo bucket thật trước khi deploy:
   // `npx wrangler r2 bucket create chinese-learning-audio`. Local dev / test dùng R2 giả trong .wrangler/.
@@ -33,9 +37,8 @@
   "kv_namespaces": [
     {
       // Rate limit đăng nhập, cache nhẹ.
-      // Tạo thật bằng `npx wrangler kv namespace create KV` rồi dán id vào đây trước khi deploy.
       "binding": "KV",
-      "id": "00000000000000000000000000000000"
+      "id": "3eef36f673654974b069d544c2dad378"
     }
   ],
 
@@ -57,8 +60,12 @@
     // cần đăng nhập thì đặt secret NTFY_TOKEN (`wrangler secret put NTFY_TOKEN`, local: .dev.vars).
     "NTFY_SERVER": "https://ntfy.sh",
     // URL gốc của web, để bấm vào thông báo / nút "Vào học ngay" mở đúng trang. Để trống thì tin không có link.
-    "APP_URL": "",
-    // Model Gemini sinh câu hỏi (giai đoạn 7). Key: secret GEMINI_API_KEY (`wrangler secret put`, local: .dev.vars). Không commit.
+    "APP_URL": "https://chinese-learning.pna7702.workers.dev",
+    // LLM sinh câu hỏi ban đêm (giai đoạn 7): "workers-ai" (binding AI, không cần key) hoặc "gemini" (cần secret GEMINI_API_KEY).
+    "LLM_PROVIDER": "workers-ai",
+    // Model Workers AI. Đánh giá 2026-12-05 (scripts/llm-eval.ts, PLAN.md mục 4.3): Gemma 4 26B tốt nhất trong các model gói Free.
+    "WORKERS_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    // Model Gemini khi LLM_PROVIDER = "gemini". Key: secret GEMINI_API_KEY (`wrangler secret put`, local: .dev.vars). Không commit.
     "GEMINI_MODEL": "gemini-2.5-flash",
     // Giai đoạn 10: audio TTS sinh sẵn. "gemini" = model TTS của Gemini API (dùng secret GEMINI_API_KEY);
     // "workers-ai" = binding AI (hiện không còn model tiếng Trung: MeloTTS ngừng 2026-11-20).

@@ -84,9 +84,142 @@ function parseGemini(data: GeminiResponse): unknown {
   }
 }
 
-/** Tạo client từ env. Chưa có GEMINI_API_KEY (secret) thì trả null — cron bỏ qua bước sinh câu. */
+// ───────────────────────── Workers AI (Cloudflare) ─────────────────────────
+
+/** Binding AI của Workers (env.AI). Khai báo tối thiểu để test dùng binding giả. */
+export type AiBinding = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
+
+/** Chọn sau khi đánh giá 2026-12-05 (scripts/llm-eval.ts): câu tự nhiên nhất, ~15 giây, ~32 neuron / lần gọi. */
+export const DEFAULT_WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+
+/** Mức suy nghĩ (reasoning) của model có bước suy nghĩ: off = tắt, low = ít. Model không có bước này thì bỏ qua. */
+export type Thinking = "off" | "low";
+
+/** Tham số điều khiển bước suy nghĩ theo họ model (gửi tham số lạ cho model không hỗ trợ có thể bị từ chối). */
+export function thinkingParams(model: string, thinking: Thinking): Record<string, unknown> {
+  if (/\/openai\/gpt-oss/.test(model)) return { reasoning: { effort: "low" } };
+  if (/\/(qwen\/qwen3|zai-org\/glm|google\/gemma-4)/.test(model)) {
+    return thinking === "off"
+      ? { chat_template_kwargs: { enable_thinking: false } }
+      : /qwen/.test(model)
+        ? { reasoning_effort: "low" }
+        : {};
+  }
+  return {};
+}
+
+/** Đổi schema kiểu Gemini (type viết HOA, propertyOrdering) sang JSON Schema chuẩn. */
+export function toJsonSchema(s: unknown): unknown {
+  if (Array.isArray(s)) return s.map(toJsonSchema);
+  if (!s || typeof s !== "object") return s;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(s as Record<string, unknown>)) {
+    if (k === "propertyOrdering") continue;
+    if (k === "type" && typeof v === "string") out.type = v.toLowerCase();
+    else out[k] = toJsonSchema(v);
+  }
+  if (out.type === "object" && out.properties && out.additionalProperties === undefined) out.additionalProperties = false;
+  return out;
+}
+
+/** Lấy văn bản trả lời từ các dạng output của Workers AI (kiểu cũ `response`, kiểu OpenAI `choices`). */
+function aiText(out: unknown): unknown {
+  const o = out as {
+    response?: unknown;
+    choices?: { message?: { content?: unknown } }[];
+    output_text?: unknown;
+  } | null;
+  if (o?.response !== undefined && o.response !== null) return o.response;
+  const c = o?.choices?.[0]?.message?.content;
+  if (c !== undefined && c !== null) return c;
+  return o?.output_text ?? null;
+}
+
+/** Bỏ phần suy nghĩ <think>…</think> và rào ```json nếu model chèn vào. */
+export function parseJsonText(v: unknown): unknown {
+  if (v && typeof v === "object") return v;
+  if (typeof v !== "string" || !v.trim()) throw new LlmError("Workers AI không trả nội dung");
+  let t = v.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fence) t = fence[1]!.trim();
+  try {
+    return JSON.parse(t);
+  } catch {
+    const i = t.indexOf("{");
+    const j = t.lastIndexOf("}");
+    if (i >= 0 && j > i) {
+      try {
+        return JSON.parse(t.slice(i, j + 1));
+      } catch {
+        /* rơi xuống lỗi dưới */
+      }
+    }
+    throw new LlmError(`Workers AI trả JSON hỏng: ${t.slice(0, 120)}`);
+  }
+}
+
+/**
+ * Workers AI qua binding env.AI (không cần API key, tính vào hạn mức neuron của tài khoản Cloudflare).
+ * response_format: thử kiểu OpenAI ({name, schema, strict}) trước, model cũ không nhận thì dùng kiểu cũ (schema trực tiếp).
+ */
+export class WorkersAiClient implements LlmClient {
+  private legacyFormat = false;
+  constructor(
+    private readonly ai: AiBinding,
+    readonly model: string = DEFAULT_WORKERS_AI_MODEL,
+    private readonly thinking: Thinking = "off",
+    private readonly maxTokens = 6000,
+  ) {}
+
+  async generateJson(req: LlmRequest): Promise<unknown> {
+    const schema = toJsonSchema(req.schema);
+    const base = {
+      messages: [
+        { role: "system", content: req.system },
+        { role: "user", content: req.prompt },
+      ],
+      temperature: req.temperature ?? 0.9,
+      max_tokens: this.maxTokens,
+      ...thinkingParams(this.model, this.thinking),
+    };
+    const fmt = (legacy: boolean) =>
+      legacy
+        ? { type: "json_schema", json_schema: schema }
+        : { type: "json_schema", json_schema: { name: "exercises", schema, strict: true } };
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const out = await this.ai.run(this.model, { ...base, response_format: fmt(this.legacyFormat) });
+        return parseJsonText(aiText(out));
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        // Lỗi định dạng đầu vào ở lần đầu: đổi kiểu response_format rồi thử lại một lần.
+        if (attempt === 0 && !this.legacyFormat && /response_format|json_schema|schema|input/i.test(msg) && !(err instanceof LlmError)) {
+          this.legacyFormat = true;
+          continue;
+        }
+        if (err instanceof LlmError || attempt >= 2) throw err instanceof LlmError ? err : new LlmError(`Workers AI: ${msg.slice(0, 300)}`);
+      }
+    }
+  }
+}
+
+/**
+ * Tạo client từ env theo LLM_PROVIDER:
+ * - "gemini": cần secret GEMINI_API_KEY (không có thì trả null — cron bỏ qua bước sinh câu).
+ * - "workers-ai": dùng binding AI, model WORKERS_AI_MODEL.
+ */
 export function llmFromEnv(env: Env): LlmClient | null {
-  const e = env as Env & { GEMINI_API_KEY?: string; GEMINI_MODEL?: string };
+  const e = env as Env & {
+    GEMINI_API_KEY?: string;
+    GEMINI_MODEL?: string;
+    LLM_PROVIDER?: string;
+    WORKERS_AI_MODEL?: string;
+    AI?: AiBinding;
+  };
+  if (String(e.LLM_PROVIDER ?? "gemini").toLowerCase() === "workers-ai") {
+    if (!e.AI) return null;
+    return new WorkersAiClient(e.AI, e.WORKERS_AI_MODEL || DEFAULT_WORKERS_AI_MODEL);
+  }
   if (!e.GEMINI_API_KEY) return null;
   return new GeminiClient(e.GEMINI_API_KEY, e.GEMINI_MODEL || DEFAULT_GEMINI_MODEL);
 }

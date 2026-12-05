@@ -235,6 +235,7 @@ export const REORDER_RESPONSE_SCHEMA: ResponseSchema = {
   properties: {
     items: {
       type: "ARRAY",
+      minItems: 1,
       items: {
         type: "OBJECT",
         properties: { target: STR, tokens: STR_ARR, vi: STR, alts: STR_ARR },
@@ -251,6 +252,7 @@ export const FILL_RESPONSE_SCHEMA: ResponseSchema = {
   properties: {
     items: {
       type: "ARRAY",
+      minItems: 1,
       items: {
         type: "OBJECT",
         properties: { target: STR, tokens: STR_ARR, vi: STR, distractors: STR_ARR },
@@ -289,7 +291,7 @@ export function fillPrompt(level: number, targets: FillTarget[], known: string[]
     `HSK level: ${level} (use only HSK 3.0 words of level ${level} or lower).`,
     `Task: fill-in-the-blank exercises. For EACH target word below write 1 sentence (${lengthHint(level)} word tokens) in which the target word appears exactly once, as its own token, and the context makes it the only correct choice.`,
     `"target": the target word in Chinese characters exactly as given.`,
-    `"distractors": 3 other HSK 3.0 words (level ${level} or lower), ideally the same part of speech as the target, that are clearly WRONG in this sentence (by grammar or meaning). They must not appear in the sentence.`,
+    `"distractors": 3 other HSK 3.0 words (level ${level} or lower), ideally the same part of speech as the target, that are clearly WRONG in this sentence (by grammar or meaning). They must not appear in the sentence. Check each one: if putting it in the blank still gives a correct, sensible sentence (e.g. another measure word or another object that also fits), replace it. Do not use the other target words as distractors.`,
     "Targets:",
     ...targets.map((t) => `- ${t.hanzi} (${t.pinyin}): ${t.meaning}`),
     knownLine(known),
