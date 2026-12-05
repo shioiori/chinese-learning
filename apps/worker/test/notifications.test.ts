@@ -6,7 +6,7 @@ import { bytesToBase64Url } from "../src/lib/encoding";
 import { MAX_DEVICES } from "../src/routes/notifications";
 import { loadVapid, type Notifier, type NotifyMessage, type SendResult } from "../src/services/notifier";
 import { base64UrlToBytes, encryptPayload, toPayload, vapidJwt, WebPushApi, WebPushNotifier } from "../src/services/notifier/webpush";
-import { completedMessage, reminderMessage, runEveningReminder, sendOnce, todayVN } from "../src/services/notify";
+import { completedMessage, missedDays, missedLine, reminderMessage, runEveningReminder, sendOnce, todayVN } from "../src/services/notify";
 import { getQuestion, parseReorder, reorderTokens } from "../src/services/question-bank";
 
 let seq = 0;
@@ -437,6 +437,39 @@ describe("sự kiện gửi tin", () => {
     expect(log.results).toEqual([{ status: "sent", channel: "webpush" }]);
   });
 
+  it("liên tục 7 ngày (gồm hôm nay) chưa xong bài → thêm tin cảnh báo mỗi tối; 6 ngày thì chưa", async () => {
+    const seven = await register();
+    const six = await register();
+    const today = todayVN(new Date());
+    const day = (n: number) => {
+      const d = new Date(`${today}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() - n);
+      return d.toISOString().slice(0, 10);
+    };
+    for (const [u, days] of [[seven, 6], [six, 5]] as const) {
+      await onboard(u.userId);
+      await addDevice(u.userId);
+      for (let n = days; n >= 1; n--) {
+        await env.DB.prepare("INSERT INTO daily_sessions (user_id, date, status, plan_json) VALUES (?, ?, 'pending', '{\"items\":[]}')")
+          .bind(u.userId, day(n))
+          .run();
+      }
+    }
+    const n = new FakeNotifier();
+    const r = await runEveningReminder(env.DB, n, null);
+    expect(r.inactive).toBeGreaterThanOrEqual(1);
+    const alerts = n.sent.filter((s) => s.message.tag === "inactive");
+    expect(alerts.map((s) => s.userId)).toEqual([seven.userId]);
+    expect(alerts[0]!.message.title).toBe("⚠️ 7 ngày liền chưa xong bài");
+    expect(alerts[0]!.message.body).toMatch(/^.+ đã liên tục 7 ngày không hoàn thành bài tập\. Bài hôm nay còn \d+ câu/);
+    // Nhắc bài thường vẫn gửi cho cả hai.
+    expect(n.sent.filter((s) => s.message.tag === "reminder" && [seven.userId, six.userId].includes(s.userId))).toHaveLength(2);
+
+    const n2 = new FakeNotifier();
+    await runEveningReminder(env.DB, n2, null);
+    expect(n2.sent.some((s) => s.userId === seven.userId)).toBe(false); // mỗi ngày một lần
+  });
+
   it("sendOnce: lỗi được ghi lại; chưa bật thì không giữ chỗ", async () => {
     const { userId } = await register();
     const date = todayVN(new Date());
@@ -480,5 +513,48 @@ describe("sự kiện gửi tin", () => {
       click: undefined,
       buttons: undefined,
     });
+    // Chỉ thêm dòng khi từ 2 ngày liền chưa xong bài (gồm hôm nay).
+    expect(reminderMessage({ remaining: 40, done: 0, total: 40, missed: 1, idle: 1 }, null).body).toBe("Hôm nay bạn còn 40 câu chưa làm.");
+    expect(reminderMessage({ remaining: 40, done: 0, total: 40, missed: 3, idle: 1 }, null).body).toBe(
+      "Hôm nay bạn còn 40 câu chưa làm.\nBạn đã 3 ngày liền chưa xong bài, trong đó 1 ngày chưa học câu nào.",
+    );
+    expect(missedLine(2, 2)).toBe("Bạn đã 2 ngày liền chưa học câu nào.");
+    expect(missedLine(4, 0)).toBe("Bạn đã 4 ngày liền chưa xong bài.");
+    expect(missedLine(1, 1)).toBeNull();
+  });
+
+  it("đếm ngày chưa xong bài / chưa học câu nào, dừng ở ngày đã xong hoặc ngày bắt đầu học", async () => {
+    const { userId } = await register();
+    const today = "2026-11-20";
+    const day = (n: number) => {
+      const d = new Date(`${today}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() - n);
+      return d.toISOString().slice(0, 10);
+    };
+    expect(await missedDays(env.DB, userId, today)).toEqual({ missed: 0, idle: 0 }); // chưa có bài nào
+    // 6 ngày có bài: hôm-5 bắt đầu; hôm-4 xong; hôm-3..hôm nay chưa xong.
+    for (let n = 5; n >= 0; n--) {
+      await env.DB.prepare("INSERT INTO daily_sessions (user_id, date, status, plan_json) VALUES (?, ?, ?, '{\"items\":[]}')")
+        .bind(userId, day(n), n === 4 ? "completed" : "pending")
+        .run();
+    }
+    // hôm-2 làm dở vài câu (giờ VN 23:30 vẫn tính là ngày đó), hôm-1 làm bài kiểm tra; hôm-3 và hôm nay không làm gì.
+    const at = (date: string, hhmm: string) => Math.floor(new Date(`${date}T${hhmm}:00+07:00`).getTime() / 1000);
+    await env.DB.prepare(
+      "INSERT INTO attempts (user_id, exercise_type, item_type, item_id, correct, created_at) VALUES (?, 'mcq', 'word', 1, 1, ?)",
+    )
+      .bind(userId, at(day(2), "23:30"))
+      .run();
+    const a = await env.DB.prepare("INSERT INTO assessments (user_id, kind, level, status, plan_json, total) VALUES (?, 'unit', 1, 'in_progress', '{}', 20) RETURNING id")
+      .bind(userId)
+      .first<{ id: number }>();
+    await env.DB.prepare("INSERT INTO assessment_answers (assessment_id, idx, correct, created_at) VALUES (?, 0, 1, ?)")
+      .bind(a!.id, at(day(1), "09:00"))
+      .run();
+    expect(await missedDays(env.DB, userId, today)).toEqual({ missed: 4, idle: 2 });
+
+    // Chưa từng xong bài: đếm tới ngày bắt đầu học, không lùi quá.
+    await env.DB.prepare("UPDATE daily_sessions SET status = 'pending' WHERE user_id = ?").bind(userId).run();
+    expect(await missedDays(env.DB, userId, today)).toEqual({ missed: 6, idle: 4 });
   });
 });

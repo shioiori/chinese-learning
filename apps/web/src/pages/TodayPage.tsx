@@ -31,6 +31,36 @@ const RETRY_STREAK = 2;
 
 type Entry = { item: PracticeItem; need: number; seq: number };
 
+/** Gộp "N từ mới và M câu" (bỏ phần bằng 0). */
+function debtText(newWords: number, items: number): string {
+  const parts = [newWords > 0 ? `${newWords} từ mới` : null, items > 0 ? `${items} câu` : null].filter(Boolean);
+  return parts.join(" và ");
+}
+
+/** Làm bù khi bỏ bài từ 2 ngày liền (PLAN.md mục 7). */
+function MakeupNotice({ makeup }: { makeup: NonNullable<TodayResponse["makeup"]> }) {
+  const carried = debtText(makeup.carriedNew, makeup.carriedItems);
+  const debt = debtText(makeup.debtNew, makeup.debtItems);
+  return (
+    <div className="space-y-1 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      {carried && (
+        <p>
+          {makeup.missedBefore >= 2 ? (
+            <>
+              Bạn đã bỏ bài <b>{makeup.missedBefore} ngày liền</b>, nên bài hôm nay có thêm <b>{carried}</b> làm bù.
+            </>
+          ) : (
+            <>
+              Bài hôm nay có thêm <b>{carried}</b> làm bù cho những ngày bỏ bài trước.
+            </>
+          )}
+        </p>
+      )}
+      {debt && <p>Còn nợ {debt}, sẽ bù tiếp vào các ngày sau (mỗi ngày thêm tối đa một bài).</p>}
+    </div>
+  );
+}
+
 function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }) {
   const { session } = data;
   const pct = session.total ? Math.round((session.done / session.total) * 100) : 0;
@@ -45,6 +75,7 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
       </div>
       <AvailableTests compact />
       <ReviewUnitsList />
+      {data.makeup && <MakeupNotice makeup={data.makeup} />}
       <div className="space-y-4 card p-5 sm:p-6">
         {finished ? (
           <div className="space-y-2 text-center">

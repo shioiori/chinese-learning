@@ -1,0 +1,1 @@
+ALTER TABLE `daily_sessions` ADD `makeup_json` text;

@@ -101,7 +101,7 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       tag: data.tag || undefined,
       renotify: !!data.tag,
-      data: { url: data.url || "/", actions },
+      data: { title: data.title || "", body: data.body || "", url: data.url || "/", actions, at: Date.now() },
       actions: actions.map((a) => ({ action: a.action, title: a.title })),
     }),
   );
@@ -117,13 +117,23 @@ function sameOriginUrl(raw) {
   }
 }
 
+/** Trang /notice hiện lại nội dung tin (không cần đăng nhập). Nội dung nằm sau #, không gửi lên server. */
+function noticeUrl(d) {
+  const path = new URL(sameOriginUrl(d.url)).pathname;
+  const payload = encodeURIComponent(JSON.stringify({ t: d.title, b: d.body, u: path, at: d.at }));
+  return new URL(`/notice#${payload}`, self.location.origin).href;
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const d = event.notification.data || {};
   const act = (d.actions || []).find((a) => a.action === event.action);
-  const target = sameOriginUrl(act ? act.url : d.url);
+  // Bấm nút (vd "Vào học ngay") thì vào thẳng trang đó; bấm vào thân tin thì mở trang nội dung thông báo.
+  const target = act ? sameOriginUrl(act.url) : noticeUrl(d);
   event.waitUntil(
     (async () => {
+      // Trang thông báo mở cửa sổ / tab riêng để không thay trang người học đang làm dở.
+      if (!act) return self.clients.openWindow(target);
       const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const w of wins) {
         if (new URL(w.url).origin !== self.location.origin) continue;

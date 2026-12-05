@@ -4,7 +4,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { generateDaily } from "../src/cron";
 import { getQuestion, parseReorder, reorderTokens } from "../src/services/question-bank";
-import { itemState, planItems, planKey, type PlanInput } from "../src/services/session-planner";
+import { todayVN } from "../src/routes/today";
+import {
+  ensureTodaySession,
+  itemState,
+  makeupAllocation,
+  planItems,
+  planKey,
+  type MakeupState,
+  type PlanInput,
+} from "../src/services/session-planner";
 
 let seq = 0;
 
@@ -83,6 +92,33 @@ describe("planItems", () => {
     );
     expect(items.find((i) => i.id === 5)?.type).toBe("listening");
     expect(items.filter((i) => i.type === "listening" && i.id >= 100).length).toBe(6); // 15% của 40
+  });
+});
+
+describe("làm bù: hàm thuần", () => {
+  it("phần bù thêm ngoài budget: từ mới kế tiếp + câu ôn, không trùng câu", () => {
+    const due = ids(1, 40).map((wordId) => ({ wordId, skill: (wordId % 2 ? "recog" : "listen") as "recog" | "listen" }));
+    const items = planItems(baseInput({ due, makeup: { newWords: 3, items: 6 } }));
+    const keys = items.map(planKey);
+    expect(new Set(keys).size).toBe(keys.length);
+    const carry = items.filter((i) => i.carry);
+    // Từ mới thường lấy 1000..1004 (tồn đọng → giảm nửa quota), từ bù là 3 từ kế tiếp.
+    expect(carry.filter((i) => i.isNew && i.type === "flashcard").map((i) => i.id)).toEqual([1005, 1006, 1007]);
+    expect(carry.filter((i) => i.isNew && i.type === "listening")).toHaveLength(3);
+    expect(carry.filter((i) => !i.isNew)).toHaveLength(6);
+    expect(items.length - carry.length).toBeLessThanOrEqual(40);
+    // flashcard từ mới (thường rồi bù) vẫn đứng đầu
+    expect(items.slice(0, 8).every((i) => i.type === "flashcard" && i.isNew)).toBe(true);
+  });
+
+  it("không có nợ thì không có câu bù", () => {
+    expect(planItems(baseInput({ makeup: { newWords: 0, items: 0 } })).some((i) => i.carry)).toBe(false);
+  });
+
+  it("chia nợ theo trần một bài / ngày", () => {
+    expect(makeupAllocation(40, 5, 10)).toEqual({ newWords: 5, items: 10 });
+    expect(makeupAllocation(40, 20, 60)).toEqual({ newWords: 8, items: 24 });
+    expect(makeupAllocation(40, 0, 100)).toEqual({ newWords: 0, items: 40 });
   });
 });
 
@@ -293,6 +329,67 @@ describe("GET /api/today", () => {
       b.cookie,
     );
     expect(res.status).toBe(404);
+  });
+});
+
+describe("làm bù khi bỏ bài", () => {
+  const todayDate = todayVN(new Date());
+  const day = (n: number) => {
+    const d = new Date(`${todayDate}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - n);
+    return d.toISOString().slice(0, 10);
+  };
+  const state = async (userId: number, date: string) => {
+    const r = await env.DB
+      .prepare("SELECT makeup_json FROM daily_sessions WHERE user_id = ? AND date = ?")
+      .bind(userId, date)
+      .first<{ makeup_json: string }>();
+    return JSON.parse(r!.makeup_json) as MakeupState;
+  };
+
+  it("bỏ 1 ngày thì không bù", async () => {
+    const { cookie, userId } = await register();
+    await onboard(userId, 10, 3);
+    await ensureTodaySession(env.DB, userId, day(1));
+    const t = await today(cookie);
+    expect(t.makeup).toBeNull();
+    expect(t.session.newWords).toBe(3);
+    expect(await state(userId, todayDate)).toMatchObject({ missedBefore: 1, carriedNew: 0, carriedItems: 0, debtNew: 0 });
+  });
+
+  it("bỏ 2 ngày liền: phần chưa làm của cả hai ngày cộng vào bài hôm nay", async () => {
+    const { cookie, userId } = await register();
+    await onboard(userId, 10, 3);
+    await ensureTodaySession(env.DB, userId, day(2));
+    await ensureTodaySession(env.DB, userId, day(1));
+    const t = await today(cookie);
+    // Mỗi ngày bỏ 3 từ mới → bù 6 từ, là 6 từ kế tiếp sau 3 từ thường của hôm nay.
+    expect(t.makeup).toMatchObject({ missedBefore: 2, carriedNew: 6, debtNew: 0 });
+    expect(t.session.newWords).toBe(9);
+    const fresh = t.items.flatMap((i) => (i.type === "flashcard" ? [i.word.id] : []));
+    expect(fresh).toEqual(WORDS.slice(0, 9).map(([id]) => id));
+    expect(t.session.total).toBeGreaterThan(20); // vượt budget 10 phút × 2
+  });
+
+  it("bỏ 3 ngày liền: mỗi ngày chỉ tính nợ một lần, phần bù chưa làm của hôm qua được trả lại", async () => {
+    const { cookie, userId } = await register();
+    await onboard(userId, 10, 3);
+    for (const n of [3, 2, 1]) await ensureTodaySession(env.DB, userId, day(n));
+    expect(await state(userId, day(1))).toMatchObject({ missedBefore: 2, carriedNew: 6 });
+    const t = await today(cookie);
+    expect(t.makeup!.missedBefore).toBe(3);
+    // Nợ từ mới = 3 ngày × 3 từ; trần mỗi ngày 20 câu nên có thể còn dồn sang mai.
+    expect(t.makeup!.carriedNew + t.makeup!.debtNew).toBe(9);
+    expect(t.makeup!.carriedNew).toBeGreaterThan(0);
+  });
+
+  it("phiên sinh trước khi có tính năng (không có makeup_json) không tạo nợ", async () => {
+    const { cookie, userId } = await register();
+    await onboard(userId, 10, 3);
+    await ensureTodaySession(env.DB, userId, day(2));
+    await ensureTodaySession(env.DB, userId, day(1));
+    await env.DB.prepare("UPDATE daily_sessions SET makeup_json = NULL WHERE user_id = ?").bind(userId).run();
+    expect((await today(cookie)).makeup).toBeNull();
   });
 });
 

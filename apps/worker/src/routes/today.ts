@@ -5,7 +5,7 @@ import type { AppEnv } from "../app";
 import { apiError } from "../lib/http";
 import { requireAuth, type AuthVars } from "../middleware/auth";
 import { buildItems } from "../services/exercise-builder";
-import { ensureTodaySession, planKey, sessionProgress, type PlanJson } from "../services/session-planner";
+import { ensureTodaySession, planKey, sessionProgress, type MakeupState, type PlanJson } from "../services/session-planner";
 
 export function todayVN(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIMEZONE }).format(now);
@@ -32,6 +32,17 @@ todayRoutes.get("/", async (c) => {
   }
   const remaining = plan.items.filter((i) => !progress.passedKeys.has(planKey(i)));
   const items = await buildItems(db, remaining);
+  const mk = session.makeup_json ? (JSON.parse(session.makeup_json) as MakeupState) : null;
+  const makeup =
+    mk && mk.carriedNew + mk.carriedItems + mk.debtNew + mk.debtItems > 0
+      ? {
+          missedBefore: mk.missedBefore,
+          carriedNew: mk.carriedNew,
+          carriedItems: mk.carriedItems,
+          debtNew: mk.debtNew,
+          debtItems: mk.debtItems,
+        }
+      : null;
 
   const body: TodayResponse = {
     session: {
@@ -54,6 +65,7 @@ todayRoutes.get("/", async (c) => {
         return [[i.type === "fill_blank" && i.qid !== undefined ? `fill_blank-${i.qid}` : planKey(i), need]];
       }),
     ),
+    makeup,
   };
   return c.json(body);
 });

@@ -29,7 +29,8 @@ export const pushSubscriptions = sqliteTable(
   (t) => [uniqueIndex("push_subscriptions_endpoint_uq").on(t.endpoint), index("push_subscriptions_user_idx").on(t.userId)],
 );
 
-export const NOTIFICATION_TYPES = ["reminder", "completed"] as const;
+/** inactive = cảnh báo đã liên tục ≥ 7 ngày không hoàn thành bài (gửi kèm tin nhắc 20:00). */
+export const NOTIFICATION_TYPES = ["reminder", "completed", "inactive"] as const;
 /** pending = đã giữ chỗ, đang gửi. */
 export const NOTIFICATION_STATUSES = ["pending", "sent", "failed"] as const;
 

@@ -71,8 +71,8 @@ export async function runScheduled(cron: string, env: Env): Promise<void> {
       const notifier = await notifierFromEnv(env);
       const r = await runEveningReminder(env.DB, notifier, appUrl(env));
       console.log(
-        `[cron] evening-reminder (${notifier.channel}): ${r.candidates} người, gửi ${r.sent}, đã xong bài ${r.done}, ` +
-          `lỗi ${r.failed}, bỏ qua ${r.skipped}`,
+        `[cron] evening-reminder (${notifier.channel}): ${r.candidates} người, gửi ${r.sent}, cảnh báo 7 ngày ${r.inactive}, ` +
+          `đã xong bài ${r.done}, lỗi ${r.failed}, bỏ qua ${r.skipped}`,
       );
       return;
     }

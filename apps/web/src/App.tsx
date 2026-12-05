@@ -15,6 +15,7 @@ import { PathPage } from "./pages/PathPage";
 import { PracticePage } from "./pages/PracticePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { NoticePage } from "./pages/NoticePage";
 import { TodayPage } from "./pages/TodayPage";
 import { WordsPage } from "./pages/WordsPage";
 
@@ -169,6 +170,8 @@ export function App() {
               <Route path="/words" element={<RequireAuth><RequireOnboarded><WordsPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/test/:id" element={<RequireAuth><RequireOnboarded><AssessmentPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+              {/* Nội dung thông báo đẩy: không cần đăng nhập (xem NoticePage). */}
+              <Route path="/notice" element={<NoticePage />} />
               <Route path="*" element={<p>Không tìm thấy trang.</p>} />
             </Routes>
           </div>

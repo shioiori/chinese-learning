@@ -5,8 +5,11 @@ import type { PathJson } from "./path-builder";
 import { pickFillBlankForWords, pickReorderIds } from "./question-bank";
 import { reviewFocusWords } from "./review-units";
 
-/** fill_blank: id = id từ (khoá tiến độ theo từ), qid = id câu trong question_bank. reorder: id = id câu. */
-export type PlanItem = { type: ExerciseType; id: number; isNew: boolean; qid?: number };
+/**
+ * fill_blank: id = id từ (khoá tiến độ theo từ), qid = id câu trong question_bank. reorder: id = id câu.
+ * carry = câu làm bù cho những ngày bỏ bài (PLAN.md mục 7, "Làm bù").
+ */
+export type PlanItem = { type: ExerciseType; id: number; isNew: boolean; qid?: number; carry?: true };
 export type PlanJson = { version: 1; items: PlanItem[] };
 
 /** Số câu mỗi phút học (20 phút ≈ 40 câu). */
@@ -40,9 +43,23 @@ export type PlanInput = {
   fillBlank?: Map<number, number>;
   /** Từ của Unit ôn tập chưa ôn xong (giai đoạn 10): mỗi từ = 1 câu nhận diện + 1 câu nghe. */
   focusWordIds?: number[];
+  /** Nợ làm bù cần xếp vào bài này (đã chia theo giới hạn mỗi ngày, xem makeupAllocation). */
+  makeup?: { newWords: number; items: number };
   /** Nguồn ngẫu nhiên, truyền vào để test. */
   rand: () => number;
 };
+
+/**
+ * Chia phần bù của một ngày: tối đa `cap` câu thêm (= 1 bài thường). Mỗi từ mới bù = 2 câu (flashcard + nghe).
+ * Nợ vượt `cap` thì chia theo tỉ lệ giữa từ mới và câu ôn; phần còn lại dồn sang ngày sau.
+ */
+export function makeupAllocation(cap: number, debtNew: number, debtItems: number): { newWords: number; items: number } {
+  const wantNew = debtNew * 2;
+  const total = wantNew + debtItems;
+  if (total <= cap) return { newWords: debtNew, items: debtItems };
+  const newWords = Math.min(debtNew, Math.floor((cap * wantNew) / total / 2));
+  return { newWords, items: Math.min(debtItems, cap - newWords * 2) };
+}
 
 function shuffled<T>(arr: T[], rand: () => number): T[] {
   const a = [...arr];
@@ -134,8 +151,55 @@ export function planItems(input: PlanInput): PlanItem[] {
     }
   }
 
+  // 5. Làm bù: thêm ngoài budget. Từ mới bù = các từ kế tiếp trong lộ trình; câu bù = thẻ đến hạn chưa xếp,
+  //    rồi câu sắp xếp, rồi thẻ sắp đến hạn (ôn sớm). Không ôn một thẻ hai lần trong cùng bài.
+  const carryCards: PlanItem[] = [];
+  const carryRest: PlanItem[] = [];
+  if (input.makeup && (input.makeup.newWords > 0 || input.makeup.items > 0)) {
+    const take = (type: ExerciseType, id: number, isNew: boolean, bucket: PlanItem[], qid?: number): boolean => {
+      const key = `${type}-${id}`;
+      if (used.has(key)) return false;
+      used.add(key);
+      bucket.push(qid === undefined ? { type, id, isNew, carry: true } : { type, id, isNew, qid, carry: true });
+      return true;
+    };
+    const recogUsed = (w: number) => used.has(`mcq-${w}`) || used.has(`flashcard-${w}`) || used.has(`fill_blank-${w}`);
+    let newLeft = input.makeup.newWords;
+    for (const id of input.newWordIds) {
+      if (newLeft <= 0) break;
+      if (used.has(`flashcard-${id}`)) continue;
+      take("flashcard", id, true, carryCards);
+      take("listening", id, true, carryRest);
+      newLeft--;
+    }
+    let itemsLeft = input.makeup.items;
+    const takeCard = (c: { wordId: number; skill: "recog" | "listen" }) => {
+      if (c.skill === "listen") return take("listening", c.wordId, false, carryRest);
+      if (recogUsed(c.wordId)) return false;
+      const qid = input.fillBlank?.get(c.wordId);
+      if (qid !== undefined && rand() < FILL_BLANK_SHARE) return take("fill_blank", c.wordId, false, carryRest, qid);
+      return take(rand() < 0.6 ? "mcq" : "flashcard", c.wordId, false, carryRest);
+    };
+    for (const c of input.due) {
+      if (itemsLeft <= 0) break;
+      if (takeCard(c)) itemsLeft--;
+    }
+    for (const id of input.sentenceIds) {
+      if (itemsLeft <= 0) break;
+      if (take("reorder", id, false, carryRest)) itemsLeft--;
+    }
+    for (const c of input.upcoming) {
+      if (itemsLeft <= 0) break;
+      if (takeCard(c)) itemsLeft--;
+    }
+  }
+
   // Thứ tự: từ mới (flashcard) trước để làm quen, phần còn lại xáo trộn.
-  return [...flashcards, ...shuffled([...reviews, ...focus, ...listens, ...reorders, ...weak], rand)];
+  return [
+    ...flashcards,
+    ...carryCards,
+    ...shuffled([...reviews, ...focus, ...listens, ...reorders, ...weak, ...carryRest], rand),
+  ];
 }
 
 // ───────────────────────── Nạp dữ liệu + lưu ─────────────────────────
@@ -150,9 +214,10 @@ export type SessionRow = {
   score: number | null;
   started_at: number | null;
   completed_at: number | null;
+  makeup_json?: string | null;
 };
 
-const SESSION_COLS = "id, date, status, plan_json, score, started_at, completed_at";
+const SESSION_COLS = "id, date, status, plan_json, score, started_at, completed_at, makeup_json";
 
 export function planKey(i: PlanItem): string {
   return `${i.type}-${i.id}`;
@@ -227,13 +292,22 @@ export async function generatePlan(
   userId: number,
   now: Date,
   rand: () => number = Math.random,
-): Promise<{ plan: PlanJson; currentUnitId: number | null } | null> {
+  /** Ngày của phiên (giờ VN). Có thì tính nợ làm bù từ các phiên trước ngày này. */
+  date?: string,
+): Promise<{ plan: PlanJson; currentUnitId: number | null; makeup: MakeupState | null } | null> {
   const row = await loadPath(db, userId);
   if (!row) return null; // chưa xong onboarding
   const path = JSON.parse(row.path_json) as PathJson;
   const budget = row.daily_minutes * ITEMS_PER_MINUTE;
   const nowSec = Math.floor(now.getTime() / 1000);
   const reviewCap = Math.floor(budget * REVIEW_SHARE);
+
+  const debt = date
+    ? await makeupDebt(db, userId, date, { newWords: row.daily_new_quota, items: budget })
+    : null;
+  const alloc = debt ? makeupAllocation(budget, debt.debtNew, debt.debtItems) : { newWords: 0, items: 0 };
+  // Có phần bù thì lấy dư thẻ / câu để còn chỗ chọn.
+  const extra = alloc.items > 0 ? budget : 0;
 
   const [dueRes, upcomingRes, weakType, overall] = await Promise.all([
     // lấy dư 1 thẻ so với trần để biết có tồn đọng hay không
@@ -243,22 +317,27 @@ export async function generatePlan(
          WHERE user_id = ? AND item_type = 'word' AND skill IN ('recog', 'listen') AND due_at <= ?
          ORDER BY due_at LIMIT ?`,
       )
-      .bind(userId, nowSec, reviewCap + 1)
+      .bind(userId, nowSec, reviewCap + 1 + extra)
       .all<SkillRow>(),
     db
       .prepare(
         `SELECT item_id, skill FROM srs_cards
          WHERE user_id = ? AND item_type = 'word' AND skill IN ('recog', 'listen') AND due_at > ?
-         ORDER BY due_at LIMIT 40`,
+         ORDER BY due_at LIMIT ?`,
       )
-      .bind(userId, nowSec)
+      .bind(userId, nowSec, 40 + extra)
       .all<SkillRow>(),
     loadWeakType(db, userId, nowSec),
     db.prepare("SELECT overall_level FROM placement_results WHERE user_id = ?").bind(userId).first<{ overall_level: number }>(),
   ]);
 
   // Mỗi từ mới tốn 2 câu (flashcard + nghe); lấy dư để planner tự cắt.
-  const newWords = await loadNewWords(db, userId, path, Math.min(row.daily_new_quota, Math.floor(budget / 2)));
+  const newWords = await loadNewWords(
+    db,
+    userId,
+    path,
+    Math.min(row.daily_new_quota, Math.floor(budget / 2)) + alloc.newWords,
+  );
   // Cấp câu sắp xếp: cấp của Unit đang học (theo từ mới đầu tiên), chưa có thì trình độ tổng.
   const unitId = newWords[0]?.unitId ?? row.current_unit_id;
   const unitLevel = path.units.find((u) => u.unitId === unitId)?.level;
@@ -268,7 +347,7 @@ export async function generatePlan(
   const recogWords = [...due, ...upcoming].filter((d) => d.skill === "recog").map((d) => d.wordId);
   const focusWordIds = await reviewFocusWords(db, userId);
   const [sentenceIds, fillBlank] = await Promise.all([
-    pickReorderIds(db, userId, level, REORDER_CANDIDATES),
+    pickReorderIds(db, userId, level, REORDER_CANDIDATES + extra),
     pickFillBlankForWords(db, userId, [...recogWords, ...focusWordIds]),
   ]);
 
@@ -282,10 +361,138 @@ export async function generatePlan(
     sentenceIds,
     fillBlank,
     focusWordIds,
+    makeup: alloc,
     rand,
   });
+
+  let makeup: MakeupState | null = null;
+  if (debt) {
+    const carriedNew = items.filter((i) => i.carry && i.isNew && i.type === "flashcard").length;
+    const carriedItems = items.filter((i) => i.carry && !i.isNew).length;
+    // Không đủ từ / câu để bù (vd hết lộ trình, chưa có thẻ nào) thì xoá phần nợ đó thay vì để treo mãi.
+    makeup = {
+      missedBefore: debt.missedBefore,
+      debtNew: carriedNew < alloc.newWords ? 0 : debt.debtNew - carriedNew,
+      debtItems: carriedItems < alloc.items ? 0 : debt.debtItems - carriedItems,
+      carriedNew,
+      carriedItems,
+    };
+  }
   // Unit hiện tại = Unit của từ mới đầu tiên; hết từ mới thì giữ nguyên.
-  return { plan: { version: 1, items }, currentUnitId: unitId };
+  return { plan: { version: 1, items }, currentUnitId: unitId, makeup };
+}
+
+// ───────────────────────── Làm bù khi bỏ bài (PLAN.md mục 7) ─────────────────────────
+
+/** Bỏ bài (bài chưa xong) từ ngần này ngày liền trở lên thì phần chưa làm của các ngày đó thành nợ. */
+export const MAKEUP_MIN_MISSED = 2;
+/** Nợ tối đa = ngần này ngày bài (số từ mới / ngày và số câu / ngày). */
+export const MAKEUP_MAX_DAYS = 7;
+/** Số phiên gần nhất đọc lại khi tính chuỗi bỏ bài; xa hơn thì dùng missedBefore đã lưu. */
+const MAKEUP_LOOKBACK = MAKEUP_MAX_DAYS + 1;
+
+/** Lưu trong daily_sessions.makeup_json. debt* là nợ CÒN LẠI sau khi đã xếp phần bù vào phiên này. */
+export type MakeupState = {
+  /** Số ngày liền ngay trước ngày của phiên mà bài chưa xong. */
+  missedBefore: number;
+  debtNew: number;
+  debtItems: number;
+  /** Phần bù đã xếp vào phiên này. */
+  carriedNew: number;
+  carriedItems: number;
+};
+
+function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Phần chưa qua của một phiên: số từ mới (đếm theo từ) và số câu khác. carry = phần bù hay phần thường. */
+export function unpaidPart(plan: PlanJson, passed: Set<string>, carry: boolean): { newWords: number; items: number } {
+  const left = plan.items.filter((i) => !!i.carry === carry && !passed.has(planKey(i)));
+  return {
+    newWords: new Set(left.filter((i) => i.isNew).map((i) => i.id)).size,
+    items: left.filter((i) => !i.isNew).length,
+  };
+}
+
+type HistoryRow = { id: number; date: string; status: string; plan_json: string; makeup_json: string | null };
+
+/**
+ * Nợ làm bù trước khi xếp bài ngày `date`:
+ * - nợ còn lại của phiên gần nhất, cộng phần bù của phiên đó chưa làm (nếu nó chưa xong);
+ * - khi chuỗi bỏ bài ngay trước `date` dài ≥ MAKEUP_MIN_MISSED: phần thường chưa làm của các phiên trong chuỗi
+ *   (mỗi phiên chỉ tính một lần, ở lần sinh bài đầu tiên mà chuỗi đủ dài);
+ * - trần MAKEUP_MAX_DAYS ngày bài. Chỉ tính phiên đã có makeup_json (sinh sau khi có tính năng này).
+ */
+export async function makeupDebt(
+  db: D1Database,
+  userId: number,
+  date: string,
+  dayWorth: { newWords: number; items: number },
+): Promise<{ missedBefore: number; debtNew: number; debtItems: number }> {
+  const { results: rows } = await db
+    .prepare(
+      `SELECT id, date, status, plan_json, makeup_json FROM daily_sessions
+       WHERE user_id = ? AND date < ? ORDER BY date DESC LIMIT ?`,
+    )
+    .bind(userId, date, MAKEUP_LOOKBACK)
+    .all<HistoryRow>();
+  if (rows.length === 0) return { missedBefore: 0, debtNew: 0, debtItems: 0 };
+  const state = (r: HistoryRow) => (r.makeup_json ? (JSON.parse(r.makeup_json) as MakeupState) : null);
+
+  // Chuỗi bỏ bài ngay trước `date`. Ngày không có phiên (cron không chạy, cũng không mở app) tính là bỏ bài.
+  let missedBefore = 0;
+  let streakRows = 0; // rows[0 .. streakRows-1] là các phiên bỏ dở trong chuỗi
+  let day = addDays(date, -1);
+  for (;;) {
+    const r = rows[streakRows];
+    if (!r) {
+      // Hết số phiên đã đọc: còn phiên cũ hơn thì nối missedBefore đã lưu của phiên cuối.
+      if (rows.length === MAKEUP_LOOKBACK) missedBefore += state(rows[rows.length - 1]!)?.missedBefore ?? 0;
+      break;
+    }
+    if (r.date === day) {
+      if (r.status === "completed") break;
+      streakRows++;
+    }
+    missedBefore++;
+    day = addDays(day, -1);
+  }
+
+  const latest = rows[0]!;
+  const latestState = state(latest);
+  let debtNew = latestState?.debtNew ?? 0;
+  let debtItems = latestState?.debtItems ?? 0;
+  const add = async (r: HistoryRow, carry: boolean) => {
+    const plan = JSON.parse(r.plan_json) as PlanJson;
+    const p = await sessionProgress(db, r.id, plan);
+    const u = unpaidPart(plan, p.passedKeys, carry);
+    debtNew += u.newWords;
+    debtItems += u.items;
+  };
+  // Phiên gần nhất chưa xong: phần bù chưa làm trả lại vào nợ (bất kể chuỗi dài bao nhiêu). Mỗi phiên chỉ là
+  // "phiên gần nhất" ở đúng một lần sinh bài, nên không trả trùng.
+  if (latest.status !== "completed" && latestState) await add(latest, true);
+  if (missedBefore >= MAKEUP_MIN_MISSED) {
+    const daysBetween = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
+    for (let j = 0; j < streakRows; j++) {
+      const r = rows[j]!;
+      if (!state(r)) continue;
+      // r đã được tính nếu một phiên sau nó (trong cùng chuỗi) lúc sinh đã có chuỗi đủ dài và chuỗi đó phủ tới r.
+      const counted = rows.slice(0, j).some((k) => {
+        const s = state(k);
+        return !!s && s.missedBefore >= Math.max(MAKEUP_MIN_MISSED, daysBetween(k.date, r.date));
+      });
+      if (!counted) await add(r, false);
+    }
+  }
+  return {
+    missedBefore,
+    debtNew: Math.min(debtNew, MAKEUP_MAX_DAYS * dayWorth.newWords),
+    debtItems: Math.min(debtItems, MAKEUP_MAX_DAYS * dayWorth.items),
+  };
 }
 
 /** Lấy phiên của ngày `date` (giờ VN); chưa có thì sinh. null = chưa xong onboarding. */
@@ -300,13 +507,17 @@ export async function ensureTodaySession(
   const existing = await get();
   if (existing) return existing;
 
-  const gen = await generatePlan(db, userId, now);
+  const gen = await generatePlan(db, userId, now, Math.random, date);
   if (!gen) return null;
-  // ON CONFLICT: nếu cron và người dùng cùng sinh thì chỉ một bản được giữ.
+  // ON CONFLICT: nếu cron và người dùng cùng sinh thì chỉ một bản được giữ. Nợ làm bù nằm trong chính dòng này
+  // nên bản bị bỏ cũng không làm lệch nợ.
   await db.batch([
     db
-      .prepare(`INSERT INTO daily_sessions (user_id, date, status, plan_json) VALUES (?, ?, 'pending', ?) ON CONFLICT (user_id, date) DO NOTHING`)
-      .bind(userId, date, JSON.stringify(gen.plan)),
+      .prepare(
+        `INSERT INTO daily_sessions (user_id, date, status, plan_json, makeup_json) VALUES (?, ?, 'pending', ?, ?)
+         ON CONFLICT (user_id, date) DO NOTHING`,
+      )
+      .bind(userId, date, JSON.stringify(gen.plan), gen.makeup ? JSON.stringify(gen.makeup) : null),
     db
       .prepare("UPDATE user_progress SET current_unit_id = ?, updated_at = unixepoch() WHERE user_id = ?")
       .bind(gen.currentUnitId, userId),

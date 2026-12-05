@@ -356,6 +356,19 @@ export const todayResponseSchema = z.object({
   items: z.array(practiceItemSchema),
   /** Câu đang luyện lại: key → số lần đúng liên tiếp còn cần. Câu không có ở đây là câu chưa làm. */
   retries: z.record(z.string(), z.number()),
+  /**
+   * Làm bù khi bỏ bài từ 2 ngày liền (PLAN.md mục 7). null = bài hôm nay không có phần bù và không còn nợ.
+   * carried* = phần bù đã cộng vào bài hôm nay; debt* = nợ còn lại, bù tiếp vào các ngày sau.
+   */
+  makeup: z
+    .object({
+      missedBefore: z.number(),
+      carriedNew: z.number(),
+      carriedItems: z.number(),
+      debtNew: z.number(),
+      debtItems: z.number(),
+    })
+    .nullable(),
 });
 export type TodayResponse = z.infer<typeof todayResponseSchema>;
 
