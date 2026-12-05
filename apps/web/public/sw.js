@@ -1,6 +1,6 @@
 // Service worker PWA (giai đoạn 10). Viết tay, không cần plugin.
 // - Giao diện: điều hướng thì lấy mạng trước, mất mạng thì trả index.html đã lưu (app vẫn mở được).
-// - File build có hash (/assets/*), icon: lấy cache trước.
+// - File build có hash (/assets/*), icon: lấy cache trước; không bao giờ lưu phản hồi HTML vào đây.
 // - Audio TTS (/api/audio): lấy cache trước, giữ tối đa AUDIO_MAX file đã nghe.
 // - API khác: luôn đi mạng, không cache (chấm bài nằm trên server).
 // - Web Push (giai đoạn 9): hiện thông báo server gửi, bấm vào thì mở / chuyển tới trang tương ứng.
@@ -28,6 +28,11 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.claim()),
   );
 });
+
+/** Phản hồi là trang HTML (vd index.html trả thay cho file không có). */
+function isHtml(res) {
+  return (res.headers.get("content-type") || "").includes("text/html");
+}
 
 async function trimAudio() {
   const c = await caches.open(AUDIO);
@@ -76,9 +81,13 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       caches.open(ASSETS).then(async (c) => {
         const hit = await c.match(req);
-        if (hit) return hit;
+        // Bản đã lưu là HTML (lưu nhầm từ trước khi có kiểm tra bên dưới) thì bỏ, tải lại.
+        if (hit && !isHtml(hit)) return hit;
+        if (hit) await c.delete(req);
         const res = await fetch(req);
-        if (res.ok) c.put(req, res.clone());
+        // Ngay sau deploy, file mới có thể chưa tới mọi máy chủ: Worker trả index.html (200) thay cho file thiếu.
+        // Không lưu bản đó, nếu không app sẽ trắng trang mãi tới khi xoá dữ liệu trang.
+        if (res.ok && !isHtml(res)) c.put(req, res.clone());
         return res;
       }),
     );
