@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import type { HealthResponse } from "@cl/shared";
 import { requireJsonForMutations } from "./middleware/auth";
+import { assessmentRoutes } from "./routes/assessments";
+import { audioRoutes } from "./routes/audio";
 import { authRoutes } from "./routes/auth";
 import { onboardingRoutes } from "./routes/onboarding";
 import { practiceRoutes } from "./routes/practice";
@@ -32,6 +34,8 @@ app.route("/api/onboarding", onboardingRoutes);
 app.route("/api/today", todayRoutes);
 app.route("/api/progress", progressRoutes);
 app.route("/api/notifications", notificationRoutes);
+app.route("/api/assessments", assessmentRoutes);
+app.route("/api/audio", audioRoutes);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

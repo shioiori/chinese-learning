@@ -63,6 +63,8 @@ export type PathInput = {
   quotaSource?: QuotaSource; // nguồn của dailyNewQuota; mặc định "user"
   units: UnitInfo[];
   knownWordIds: Set<number>;
+  /** Unit đã qua kiểm tra vượt (nhảy cóc, giai đoạn 10): không đưa vào lộ trình nữa. */
+  skipUnitIds?: Set<number>;
   today: string; // YYYY-MM-DD giờ VN
 };
 
@@ -90,7 +92,9 @@ export function quotaSourceOf(p: Pick<PathJson, "quota">): QuotaSource {
 
 export function buildPath(input: PathInput): { path: PathJson; startLevel: number; targetLevel: number; dailyNewQuota: number } {
   const target = effectiveTarget(input.targetLevel, input.overallLevel);
-  const sorted = [...input.units].sort((a, b) => a.level - b.level || a.orderNo - b.orderNo);
+  const sorted = [...input.units]
+    .filter((u) => !input.skipUnitIds?.has(u.id))
+    .sort((a, b) => a.level - b.level || a.orderNo - b.orderNo);
 
   const units: PathUnit[] = [];
   const toPath = (u: UnitInfo, kind: PathUnit["kind"], unknown: number): PathUnit => ({

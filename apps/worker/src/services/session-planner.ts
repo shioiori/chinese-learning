@@ -3,6 +3,7 @@
 import type { ExerciseType } from "@cl/shared";
 import type { PathJson } from "./path-builder";
 import { pickFillBlankForWords, pickReorderIds } from "./question-bank";
+import { reviewFocusWords } from "./review-units";
 
 /** fill_blank: id = id từ (khoá tiến độ theo từ), qid = id câu trong question_bank. reorder: id = id câu. */
 export type PlanItem = { type: ExerciseType; id: number; isNew: boolean; qid?: number };
@@ -13,6 +14,8 @@ export const ITEMS_PER_MINUTE = 2;
 export const REVIEW_SHARE = 0.6;
 export const REORDER_SHARE = 0.1;
 export const WEAK_SHARE = 0.15;
+/** Unit ôn tập (giai đoạn 10): tối đa ngần này phần budget cho câu ôn các từ của Unit ôn tập. */
+export const REVIEW_UNIT_SHARE = 0.2;
 /** Thẻ nhận diện sắp ra trắc nghiệm mà từ có câu điền từ trong kho: tỉ lệ đổi sang điền từ. */
 export const FILL_BLANK_SHARE = 0.5;
 /** Số câu sắp xếp ứng viên lấy từ kho cho mỗi phiên. */
@@ -35,6 +38,8 @@ export type PlanInput = {
   sentenceIds: number[];
   /** Từ có câu điền từ trong kho: wordId → id câu. */
   fillBlank?: Map<number, number>;
+  /** Từ của Unit ôn tập chưa ôn xong (giai đoạn 10): mỗi từ = 1 câu nhận diện + 1 câu nghe. */
+  focusWordIds?: number[];
   /** Nguồn ngẫu nhiên, truyền vào để test. */
   rand: () => number;
 };
@@ -78,6 +83,16 @@ export function planItems(input: PlanInput): PlanItem[] {
   }
   out.push(...reviews);
 
+  // 1b. Unit ôn tập: mỗi từ chưa ôn xong = trắc nghiệm / điền từ + nghe, tối đa 20% budget.
+  const focus: PlanItem[] = [];
+  const focusCap = Math.floor(budget * REVIEW_UNIT_SHARE);
+  for (const id of input.focusWordIds ?? []) {
+    if (focus.length + 2 > focusCap) break;
+    addRecogChoice(id, focus);
+    add("listening", id, false, focus);
+  }
+  out.push(...focus);
+
   // 2. Từ mới: mỗi từ = flashcard (làm quen) + nghe. Ôn tồn quá nhiều (vượt trần) thì giảm một nửa quota.
   const backlog = input.due.length > reviewCap;
   const quota = backlog ? Math.ceil(input.newQuota / 2) : input.newQuota;
@@ -120,7 +135,7 @@ export function planItems(input: PlanInput): PlanItem[] {
   }
 
   // Thứ tự: từ mới (flashcard) trước để làm quen, phần còn lại xáo trộn.
-  return [...flashcards, ...shuffled([...reviews, ...listens, ...reorders, ...weak], rand)];
+  return [...flashcards, ...shuffled([...reviews, ...focus, ...listens, ...reorders, ...weak], rand)];
 }
 
 // ───────────────────────── Nạp dữ liệu + lưu ─────────────────────────
@@ -251,9 +266,10 @@ export async function generatePlan(
   const due = dueRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill }));
   const upcoming = upcomingRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill }));
   const recogWords = [...due, ...upcoming].filter((d) => d.skill === "recog").map((d) => d.wordId);
+  const focusWordIds = await reviewFocusWords(db, userId);
   const [sentenceIds, fillBlank] = await Promise.all([
     pickReorderIds(db, userId, level, REORDER_CANDIDATES),
-    pickFillBlankForWords(db, userId, recogWords),
+    pickFillBlankForWords(db, userId, [...recogWords, ...focusWordIds]),
   ]);
 
   const items = planItems({
@@ -265,6 +281,7 @@ export async function generatePlan(
     weakType,
     sentenceIds,
     fillBlank,
+    focusWordIds,
     rand,
   });
   // Unit hiện tại = Unit của từ mới đầu tiên; hết từ mới thì giữ nguyên.

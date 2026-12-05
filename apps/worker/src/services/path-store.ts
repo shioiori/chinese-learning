@@ -1,6 +1,6 @@
 // Đọc / ghi lộ trình học (learning_paths, user_progress). Dùng chung cho onboarding (giai đoạn 5)
 // và hiệu chỉnh hằng tuần (giai đoạn 8). PLAN.md mục 6.
-import { APP_TIMEZONE, type LearningPath, type SurveyAnswers } from "@cl/shared";
+import { APP_TIMEZONE, SKIP_PASS_RATIO, type LearningPath, type SurveyAnswers } from "@cl/shared";
 import { buildPath, quotaSourceOf, type DailyMinutes, type PathJson, type QuotaSource, type SkillKey, type UnitInfo } from "./path-builder";
 import type { SkillLevels } from "./placement";
 
@@ -93,6 +93,45 @@ export function toLearningPath(r: PathRow): LearningPath {
   };
 }
 
+// ---------- Giai đoạn 10: Unit đã nhảy cóc, cấp kỹ năng hiện tại ----------
+
+/** Unit đã qua kiểm tra vượt (điểm ≥ SKIP_PASS_RATIO): bỏ khỏi mọi phiên bản lộ trình sau. */
+export async function skippedUnitIds(db: D1Database, userId: number): Promise<Set<number>> {
+  const { results } = await db
+    .prepare(
+      `SELECT DISTINCT unit_id FROM assessments
+       WHERE user_id = ? AND kind = 'skip' AND status = 'completed' AND unit_id IS NOT NULL AND score >= total * ?`,
+    )
+    .bind(userId, SKIP_PASS_RATIO)
+    .all<{ unit_id: number }>();
+  return new Set(results.map((r) => r.unit_id));
+}
+
+/**
+ * Cấp kỹ năng hiện tại: cấp khảo sát, ghi đè bởi lần đổi cấp mới nhất theo đề thi thử (skill_level_changes).
+ * `base` = cấp khảo sát nếu đã có sẵn; không truyền thì đọc placement_results.
+ */
+export async function currentSkillLevels(db: D1Database, userId: number, base?: SkillLevels): Promise<SkillLevels> {
+  let levels = base;
+  if (!levels) {
+    const r = await db
+      .prepare("SELECT skill_levels_json FROM placement_results WHERE user_id = ?")
+      .bind(userId)
+      .first<{ skill_levels_json: string }>();
+    levels = r ? (JSON.parse(r.skill_levels_json) as SkillLevels) : { vocab: 0, listening: 0, grammar: 0, reading: 0 };
+  }
+  const { results } = await db
+    .prepare(
+      `SELECT skill, new_level FROM skill_level_changes c
+       WHERE user_id = ? AND id = (SELECT MAX(id) FROM skill_level_changes x WHERE x.user_id = c.user_id AND x.skill = c.skill)`,
+    )
+    .bind(userId)
+    .all<{ skill: SkillKey; new_level: number }>();
+  const out = { ...levels };
+  for (const r of results) out[r.skill] = r.new_level;
+  return out;
+}
+
 // ---------- Ghi lộ trình ----------
 
 export type PathParams = {
@@ -114,8 +153,13 @@ export async function pathStatements(
   params: PathParams,
   known: Set<number>,
 ): Promise<D1PreparedStatement[]> {
-  const [units, last] = await Promise.all([loadUnits(db), latestPath(db, userId)]);
-  const built = buildPath({ ...params, units, knownWordIds: known, today: todayVN() });
+  const [units, last, skipUnitIds, skillLevels] = await Promise.all([
+    loadUnits(db),
+    latestPath(db, userId),
+    skippedUnitIds(db, userId),
+    currentSkillLevels(db, userId, params.skillLevels),
+  ]);
+  const built = buildPath({ ...params, skillLevels, units, knownWordIds: known, skipUnitIds, today: todayVN() });
   const version = (last?.version ?? 0) + 1;
   const firstUnit = built.path.units[0]?.unitId ?? null;
   return [
@@ -152,13 +196,24 @@ export async function pathStatements(
 }
 
 /**
+ * Dựng lại lộ trình hiện tại, giữ nguyên mục tiêu, ngày thi, thời gian học và cách tính số từ mới / ngày
+ * (tự tính thì tính lại; tự đặt / đã hiệu chỉnh thì giữ số cũ). Dùng sau khi nhảy cóc một Unit (giai đoạn 10).
+ */
+export async function rebuildCurrentPathStatements(db: D1Database, userId: number): Promise<D1PreparedStatement[] | null> {
+  const last = await latestPath(db, userId);
+  if (!last) return null;
+  const source = quotaSourceOf(JSON.parse(last.path_json) as PathJson);
+  return rebuildWithQuotaStatements(db, userId, source === "auto" ? null : last.daily_new_quota, source);
+}
+
+/**
  * Tham số dựng lại lộ trình hiện tại (giữ mục tiêu, ngày thi, thời gian học) với số từ mới / ngày mới.
- * Dùng cho hiệu chỉnh hằng tuần (giai đoạn 8). null nếu chưa xong onboarding.
+ * Dùng cho hiệu chỉnh hằng tuần (giai đoạn 8). quota = null: tự tính. null nếu chưa xong onboarding.
  */
 export async function rebuildWithQuotaStatements(
   db: D1Database,
   userId: number,
-  quota: number,
+  quota: number | null,
   source: QuotaSource,
 ): Promise<D1PreparedStatement[] | null> {
   const [res, survey, last] = await Promise.all([

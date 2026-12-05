@@ -319,7 +319,6 @@ function AccuracyAndReviews({ p }: { p: ProgressResponse }) {
           <div className="text-xs text-stone-500">thẻ cần ôn đến hết ngày mai</div>
         </div>
       </div>
-      <p className="text-xs text-stone-500">Đề thi thử: chưa có (giai đoạn 10), lịch sử điểm sẽ hiện ở đây.</p>
     </Section>
   );
 }

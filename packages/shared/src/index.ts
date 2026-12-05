@@ -522,6 +522,143 @@ export type NotificationSettingsRequest = z.infer<typeof notificationSettingsReq
 
 const countPair = z.object({ answered: z.number(), correct: z.number() });
 
+// ───────────────────────── Kiểm tra Unit + đề thi thử (giai đoạn 10) ─────────────────────────
+
+/** unit = kiểm tra cuối Unit; skip = kiểm tra vượt Unit chưa học (nhảy cóc); mock = đề thi thử rút gọn của một cấp. */
+export const ASSESSMENT_KINDS = ["unit", "skip", "mock"] as const;
+export type AssessmentKind = (typeof ASSESSMENT_KINDS)[number];
+export const ASSESSMENT_KIND_LABELS: Record<AssessmentKind, string> = {
+  unit: "Kiểm tra Unit",
+  skip: "Kiểm tra vượt",
+  mock: "Đề thi thử",
+};
+
+/** Kiểm tra Unit: dưới ngưỡng này thì chèn Unit ôn tập. */
+export const UNIT_PASS_RATIO = 0.6;
+/** Kiểm tra Unit đạt ngưỡng này thì đề xuất kiểm tra vượt Unit kế tiếp. */
+export const SKIP_OFFER_RATIO = 0.9;
+/** Kiểm tra vượt đạt ngưỡng này thì Unit đó tính là đã biết và bỏ khỏi lộ trình. */
+export const SKIP_PASS_RATIO = 0.8;
+/** Đề thi thử: một phần đạt ngưỡng này ở cấp cao hơn cấp hiện tại thì nâng kỹ năng lên cấp đó. */
+export const MOCK_UP_RATIO = 0.8;
+/** Đề thi thử: một phần dưới ngưỡng này ở cấp ≤ cấp hiện tại, hai lần liên tiếp, thì hạ 1 cấp. */
+export const MOCK_DOWN_RATIO = 0.5;
+/** Cứ ngần này Unit có bài kiểm tra thì mở một đề thi thử. */
+export const MOCK_EVERY_UNITS = 4;
+
+/** Câu hỏi của bài kiểm tra: cùng dạng với câu khảo sát (id = số thứ tự câu, skill = phần thi). */
+export const assessmentQuestionSchema = placementQuestionSchema;
+export type AssessmentQuestion = PlacementQuestion;
+
+export const assessmentAnswerRequestSchema = z.union([
+  z.object({ index: z.number().int().min(0), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional() }),
+  z.object({
+    index: z.number().int().min(0),
+    tokens: z.array(z.string().max(50)).max(40),
+    timeMs: z.number().int().min(0).max(3_600_000).optional(),
+  }),
+  /** "Không biết": tính là sai. */
+  z.object({ index: z.number().int().min(0), skipped: z.literal(true), timeMs: z.number().int().min(0).max(3_600_000).optional() }),
+]);
+export type AssessmentAnswerRequest = z.infer<typeof assessmentAnswerRequestSchema>;
+
+export const assessmentAnswerSchema = z.object({
+  correct: z.boolean(),
+  correctOptionId: z.number().optional(),
+  correctTokens: z.array(z.string()).optional(),
+  /** Giải thích ngắn: từ + pinyin + nghĩa, hoặc câu + nghĩa tiếng Việt. */
+  explain: z.string().optional(),
+  chosenId: z.number().optional(),
+  tokens: z.array(z.string()).optional(),
+  skipped: z.boolean().optional(),
+});
+export type AssessmentAnswer = z.infer<typeof assessmentAnswerSchema>;
+
+export const assessmentAnswerResponseSchema = assessmentAnswerSchema.extend({ answered: z.number(), total: z.number() });
+export type AssessmentAnswerResponse = z.infer<typeof assessmentAnswerResponseSchema>;
+
+const sectionScoreSchema = z.object({ correct: z.number(), total: z.number() });
+export const skillChangeSchema = z.object({ skill: z.enum(SKILL_KEYS), from: z.number(), to: z.number() });
+export type SkillChange = z.infer<typeof skillChangeSchema>;
+
+const unitRefSchema = z.object({ id: z.number(), code: z.string(), title: z.string(), level: z.number() });
+
+export const assessmentResultSchema = z.object({
+  score: z.number(),
+  total: z.number(),
+  sections: z.partialRecord(z.enum(SKILL_KEYS), sectionScoreSchema),
+  /** Kiểm tra Unit dưới ngưỡng: đã chèn Unit ôn tập (số từ cần ôn). */
+  reviewUnit: z.object({ id: z.number(), words: z.number() }).nullable(),
+  /** Kiểm tra Unit điểm cao: đề xuất kiểm tra vượt Unit này. */
+  skipOffer: unitRefSchema.nullable(),
+  /** Kiểm tra vượt đạt: Unit đã được bỏ khỏi lộ trình (số từ đánh dấu đã biết). */
+  skipped: z.object({ words: z.number() }).nullable(),
+  /** Đề thi thử: kỹ năng được nâng / hạ cấp. */
+  skillChanges: z.array(skillChangeSchema),
+});
+export type AssessmentResult = z.infer<typeof assessmentResultSchema>;
+
+export const assessmentDetailSchema = z.object({
+  id: z.number(),
+  kind: z.enum(ASSESSMENT_KINDS),
+  level: z.number(),
+  unit: unitRefSchema.nullable(),
+  status: z.enum(["in_progress", "completed", "abandoned"]),
+  questions: z.array(assessmentQuestionSchema),
+  /** Câu đã trả lời: số thứ tự → kết quả. */
+  answers: z.record(z.string(), assessmentAnswerSchema),
+  result: assessmentResultSchema.nullable(),
+});
+export type AssessmentDetail = z.infer<typeof assessmentDetailSchema>;
+
+export const startAssessmentRequestSchema = z.object({
+  kind: z.enum(ASSESSMENT_KINDS),
+  unitId: z.number().int().positive().optional(),
+});
+export type StartAssessmentRequest = z.infer<typeof startAssessmentRequestSchema>;
+
+export const mockTestSummarySchema = z.object({
+  id: z.number(),
+  level: z.number(),
+  date: z.string(), // YYYY-MM-DD giờ VN
+  score: z.number(),
+  total: z.number(),
+  sections: z.partialRecord(z.enum(SKILL_KEYS), sectionScoreSchema),
+  skillChanges: z.array(skillChangeSchema),
+});
+export type MockTestSummary = z.infer<typeof mockTestSummarySchema>;
+
+export const assessmentsOverviewSchema = z.object({
+  /** Bài đang mở cho người học (theo thứ tự nên làm). assessmentId: đang làm dở. */
+  available: z.array(
+    z.object({
+      kind: z.enum(ASSESSMENT_KINDS),
+      level: z.number(),
+      unit: unitRefSchema.nullable(),
+      /** Kiểm tra Unit lần 2+ sau khi đã ôn tập. */
+      retake: z.boolean(),
+      assessmentId: z.number().nullable(),
+    }),
+  ),
+  /** Unit ôn tập đang mở: số từ đã ôn xong / tổng. */
+  reviewUnits: z.array(
+    z.object({ id: z.number(), unit: unitRefSchema, words: z.number(), cleared: z.number(), afterUnitId: z.number() }),
+  ),
+  /** Kết quả theo Unit (lần làm gần nhất). */
+  units: z.array(
+    z.object({
+      unitId: z.number(),
+      status: z.enum(["passed", "review", "skipped"]),
+      lastPct: z.number(),
+      date: z.string(),
+    }),
+  ),
+  /** Số Unit đã kiểm tra kể từ đề thi thử gần nhất (mở đề mới khi đủ MOCK_EVERY_UNITS). */
+  unitsSinceMock: z.number(),
+  mockHistory: z.array(mockTestSummarySchema),
+});
+export type AssessmentsOverview = z.infer<typeof assessmentsOverviewSchema>;
+
 /** Dạng bài tính độ chính xác trên Dashboard (flashcard tự chấm nên không tính). */
 export const ACCURACY_TYPES = ["mcq", "fill_blank", "listening", "reorder"] as const;
 
@@ -534,7 +671,7 @@ export const progressResponseSchema = z.object({
     z.object({
       skill: z.enum(SKILL_KEYS),
       placement: z.number(),
-      /** Chỉ từ vựng được tính lại; kỹ năng khác giữ cấp khảo sát cho tới khi có bài kiểm tra Unit / đề thi thử. */
+      /** Từ vựng tính lại theo số từ đã biết; nghe / ngữ pháp / đọc nâng / hạ theo đề thi thử (giai đoạn 10). */
       current: z.number(),
       recalculated: z.boolean(),
       accuracy30: countPair,
@@ -563,6 +700,8 @@ export const progressResponseSchema = z.object({
   calibration: calibrationSchema.nullable(),
   /** Sự cố gửi thông báo gần đây (giai đoạn 9), để báo trên Dashboard. */
   notifyIssue: notifyIssueSchema.nullable(),
+  /** Lịch sử đề thi thử (giai đoạn 10), mới nhất trước. */
+  mockTests: z.array(mockTestSummarySchema),
 });
 export type ProgressResponse = z.infer<typeof progressResponseSchema>;
 

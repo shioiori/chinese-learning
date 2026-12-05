@@ -7,6 +7,7 @@ import { Flashcard } from "../features/exercises/Flashcard";
 import { FillBlank, Listening, Mcq } from "../features/exercises/Choice";
 import { Reorder } from "../features/exercises/Reorder";
 import { PrimaryButton, SessionIdContext } from "../features/exercises/common";
+import { AvailableTests, ReviewUnitsList } from "../features/assessment/assessment";
 
 function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: boolean) => void }) {
   switch (item.type) {
@@ -42,6 +43,8 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
         <h1 className="text-2xl font-semibold">Mỗi ngày</h1>
         <p className="text-sm text-stone-500">{session.date}</p>
       </div>
+      <AvailableTests compact />
+      <ReviewUnitsList />
       <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
         {finished ? (
           <div className="space-y-2 text-center">

@@ -1,5 +1,9 @@
 import {
   apiErrorSchema,
+  assessmentAnswerResponseSchema,
+  assessmentDetailSchema,
+  assessmentResultSchema,
+  assessmentsOverviewSchema,
   attemptResponseSchema,
   authConfigResponseSchema,
   calibrationSchema,
@@ -15,6 +19,12 @@ import {
   notificationStatusSchema,
   todayResponseSchema,
   upcomingResponseSchema,
+  type AssessmentAnswerRequest,
+  type AssessmentAnswerResponse,
+  type AssessmentDetail,
+  type AssessmentResult,
+  type AssessmentsOverview,
+  type StartAssessmentRequest,
   type AttemptRequest,
   type AttemptResponse,
   type AuthConfigResponse,
@@ -148,4 +158,16 @@ export const api = {
     request("GET", "/api/onboarding/result", onboardingResultSchema),
   adjustPath: (b: PathAdjustRequest): Promise<LearningPath> =>
     request("POST", "/api/onboarding/path", learningPathSchema, b),
+
+  // Giai đoạn 10: kiểm tra Unit, kiểm tra vượt, đề thi thử.
+  assessments: (): Promise<AssessmentsOverview> => request("GET", "/api/assessments", assessmentsOverviewSchema),
+  startAssessment: (b: StartAssessmentRequest) =>
+    request("POST", "/api/assessments/start", { parse: (d) => d as { id: number } }, b),
+  assessment: (id: number): Promise<AssessmentDetail> => request("GET", `/api/assessments/${id}`, assessmentDetailSchema),
+  answerAssessment: (id: number, b: AssessmentAnswerRequest): Promise<AssessmentAnswerResponse> =>
+    request("POST", `/api/assessments/${id}/answer`, assessmentAnswerResponseSchema, b),
+  finishAssessment: (id: number): Promise<AssessmentResult> =>
+    request("POST", `/api/assessments/${id}/finish`, assessmentResultSchema, {}),
+  abandonAssessment: (id: number) => request("POST", `/api/assessments/${id}/abandon`, okSchema, {}),
+  dismissSkipOffer: () => request("POST", "/api/assessments/skip-offer/dismiss", okSchema, {}),
 };

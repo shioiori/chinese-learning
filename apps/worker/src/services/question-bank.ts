@@ -22,7 +22,7 @@ export type QuestionRow = {
   source: "ai" | "manual";
 };
 
-const Q_COLS = "id, type, payload_json, target_item_type, target_item_id, level, quality_flag, source";
+export const Q_COLS = "id, type, payload_json, target_item_type, target_item_id, level, quality_flag, source";
 const CHUNK = 50; // D1 giới hạn số tham số bind mỗi câu lệnh
 
 export async function getQuestion(db: D1Database, id: number): Promise<QuestionRow | null> {

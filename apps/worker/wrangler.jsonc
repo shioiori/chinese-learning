@@ -26,6 +26,10 @@
     }
   ],
 
+  // Giai đoạn 10: audio TTS sinh sẵn (Gemini TTS, xem TTS_PROVIDER). Tạo bucket thật trước khi deploy:
+  // `npx wrangler r2 bucket create chinese-learning-audio`. Local dev / test dùng R2 giả trong .wrangler/.
+  "r2_buckets": [{ "binding": "AUDIO", "bucket_name": "chinese-learning-audio" }],
+
   "kv_namespaces": [
     {
       // Rate limit đăng nhập, cache nhẹ.
@@ -40,7 +44,8 @@
     "crons": [
       "0 17 * * *",   // 00:00 VN: sinh bài tập ngày mới
       "0 13 * * *",   // 20:00 VN: nhắc bài chưa làm (ntfy)
-      "30 16 * * *"   // 23:30 VN: AI sinh ngân hàng câu hỏi (Gemini), trước khi sinh bài 00:00
+      "30 16 * * *",  // 23:30 VN: AI sinh ngân hàng câu hỏi (Gemini), trước khi sinh bài 00:00
+      "0 18 * * *"    // 01:00 VN: sinh audio TTS (Gemini TTS → R2), sau khi đã có bài hôm nay
     ]
   },
 
@@ -54,6 +59,13 @@
     // URL gốc của web, để bấm vào thông báo / nút "Vào học ngay" mở đúng trang. Để trống thì tin không có link.
     "APP_URL": "",
     // Model Gemini sinh câu hỏi (giai đoạn 7). Key: secret GEMINI_API_KEY (`wrangler secret put`, local: .dev.vars). Không commit.
-    "GEMINI_MODEL": "gemini-2.5-flash"
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    // Giai đoạn 10: audio TTS sinh sẵn. "gemini" = model TTS của Gemini API (dùng secret GEMINI_API_KEY);
+    // "workers-ai" = binding AI (hiện không còn model tiếng Trung: MeloTTS ngừng 2026-11-20).
+    // TTS_MODEL để trống = mặc định của nguồn. TTS_PER_RUN = số file sinh tối đa mỗi đêm, "0" = tắt.
+    "TTS_PROVIDER": "gemini",
+    "TTS_MODEL": "",
+    "TTS_VOICE": "Kore",
+    "TTS_PER_RUN": "100"
   }
 }

@@ -1,6 +1,8 @@
 import { Link, NavLink, Route, Routes, useNavigate } from "react-router";
 import { RequireAuth, RequireGuest, useLogout, useMe } from "./features/auth/auth";
 import { RequireOnboarded } from "./features/onboarding/onboarding";
+import { OfflineBanner } from "./components/OfflineBanner";
+import { AssessmentPage } from "./pages/AssessmentPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { PathPage } from "./pages/PathPage";
@@ -54,6 +56,7 @@ export function App() {
           <UserMenu />
         </nav>
       </header>
+      <OfflineBanner />
       <main className="mx-auto max-w-3xl px-4 py-8">
         <Routes>
           <Route path="/login" element={<RequireGuest><LoginPage /></RequireGuest>} />
@@ -62,6 +65,7 @@ export function App() {
           <Route path="/path" element={<RequireAuth><RequireOnboarded><PathPage /></RequireOnboarded></RequireAuth>} />
           <Route path="/" element={<RequireAuth><RequireOnboarded><TodayPage /></RequireOnboarded></RequireAuth>} />
           <Route path="/practice" element={<RequireAuth><RequireOnboarded><PracticePage /></RequireOnboarded></RequireAuth>} />
+          <Route path="/test/:id" element={<RequireAuth><RequireOnboarded><AssessmentPage /></RequireOnboarded></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
           <Route path="*" element={<p>Không tìm thấy trang.</p>} />
         </Routes>

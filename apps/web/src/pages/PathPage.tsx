@@ -1,6 +1,8 @@
 import { SKILL_KEYS, SKILL_LABELS, type LearningPath, type OnboardingResult } from "@cl/shared";
 import { Link, useSearchParams } from "react-router";
 import { useOnboardingResult } from "../features/onboarding/onboarding";
+import { AvailableTests, MockHistory, ReviewUnitsList, unitBadge, useAssessments } from "../features/assessment/assessment";
+import { useProgress } from "../features/progress/Dashboard";
 import {
   CalibrationBanner,
   NotifyIssueBanner,
@@ -63,7 +65,26 @@ function LevelSummary({ r }: { r: OnboardingResult }) {
   );
 }
 
+/** Tab "Kiểm tra & thi thử" (giai đoạn 10): bài đang mở, Unit ôn tập, lịch sử đề thi thử. */
+function TestsCard() {
+  const progress = useProgress();
+  return (
+    <div className="space-y-4">
+      <Section title="Bài kiểm tra đang mở">
+        <AvailableTests />
+        <ReviewUnitsList />
+      </Section>
+      <Section title="Lịch sử đề thi thử">
+        {progress.data ? <MockHistory items={progress.data.mockTests} /> : <p className="text-sm text-stone-500">Đang tải…</p>}
+      </Section>
+    </div>
+  );
+}
+
 function PathSummary({ p }: { p: LearningPath }) {
+  const tests = useAssessments();
+  const statusOf = new Map((tests.data?.units ?? []).map((u) => [u.unitId, u]));
+  const reviewsAfter = new Map((tests.data?.reviewUnits ?? []).map((r) => [r.afterUnitId, r]));
   const late = p.targetDate && p.estFinishDate && p.estFinishDate > p.targetDate;
   const gapCount = p.units.filter((u) => u.kind === "gap").length;
   return (
@@ -101,7 +122,10 @@ function PathSummary({ p }: { p: LearningPath }) {
         <p className="text-sm text-stone-500">Bạn đã nắm hết nội dung đến cấp mục tiêu. Hãy nâng mục tiêu trong Cài đặt.</p>
       ) : (
         <ol className="max-h-96 space-y-1 overflow-y-auto pr-1 text-sm">
-          {p.units.map((u, i) => (
+          {p.units.map((u, i) => {
+            const badge = unitBadge(statusOf.get(u.unitId));
+            const review = reviewsAfter.get(u.unitId);
+            return [
             <li key={u.unitId} className="flex items-center gap-2 rounded-md px-2 py-1.5 odd:bg-stone-50">
               <span className="w-6 shrink-0 text-right text-stone-400">{i + 1}.</span>
               <span className="w-14 shrink-0 font-mono text-xs text-stone-500">{u.code}</span>
@@ -109,18 +133,28 @@ function PathSummary({ p }: { p: LearningPath }) {
               {u.kind === "gap" && (
                 <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">Lấp lỗ hổng</span>
               )}
+              {badge && <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${badge.cls}`}>{badge.text}</span>}
               <span className="shrink-0 text-xs text-stone-500">
                 {u.newWords} từ · {u.grammar} NP
               </span>
-            </li>
-          ))}
+            </li>,
+            review && (
+              <li key={`review-${review.id}`} className="ml-8 flex items-center gap-2 rounded-md border border-orange-200 bg-orange-50 px-2 py-1.5">
+                <span className="flex-1">🔁 Unit ôn tập {u.code}</span>
+                <span className="shrink-0 text-xs text-orange-800">
+                  ôn xong {review.cleared}/{review.words} từ
+                </span>
+              </li>
+            ),
+            ];
+          })}
         </ol>
       )}
     </Section>
   );
 }
 
-type TabId = ProgressCardId | "path" | "placement";
+type TabId = ProgressCardId | "path" | "placement" | "tests";
 
 /** Menu dọc: mỗi lần hiện một card. Card đang chọn lưu ở ?tab= để tải lại trang vẫn giữ. */
 const TABS: { id: TabId; label: string }[] = [
@@ -128,6 +162,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "skills", label: "Trình độ theo kỹ năng" },
   { id: "levels", label: "Từ vựng theo cấp" },
   { id: "accuracy", label: "Độ chính xác & ôn tập" },
+  { id: "tests", label: "Kiểm tra & thi thử" },
   { id: "path", label: "Lộ trình" },
   { id: "placement", label: "Kết quả khảo sát" },
 ];
@@ -172,7 +207,15 @@ export function PathPage() {
           </ul>
         </nav>
         <div className="min-w-0 flex-1">
-          {tab === "path" ? <PathSummary p={r.path} /> : tab === "placement" ? <LevelSummary r={r} /> : <ProgressCard id={tab} />}
+          {tab === "path" ? (
+            <PathSummary p={r.path} />
+          ) : tab === "placement" ? (
+            <LevelSummary r={r} />
+          ) : tab === "tests" ? (
+            <TestsCard />
+          ) : (
+            <ProgressCard id={tab} />
+          )}
         </div>
       </div>
       <p className="text-center text-sm text-stone-500">

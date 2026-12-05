@@ -24,9 +24,12 @@ function ProgressBar({ answered, total }: { answered: number; total: number }) {
   );
 }
 
-type AnswerBody = { chosenId: number } | { tokens: string[] } | { skipped: true };
+export type AnswerBody = { chosenId: number } | { tokens: string[] } | { skipped: true };
 
-function McqQuestion({
+/** Kết quả chấm một câu (khảo sát hoặc bài kiểm tra giai đoạn 10). */
+export type QuestionResult = { correct: boolean; correctOptionId?: number; correctTokens?: string[] };
+
+export function McqQuestion({
   q,
   result,
   chosen,
@@ -34,7 +37,7 @@ function McqQuestion({
   onAnswer,
 }: {
   q: Extract<PlacementQuestion, { type: "mcq" }>;
-  result: PlacementAnswerResponse | null;
+  result: QuestionResult | null;
   chosen: number | null;
   disabled: boolean;
   onAnswer: (b: AnswerBody) => void;
@@ -100,14 +103,14 @@ function McqQuestion({
   );
 }
 
-function ReorderQuestion({
+export function ReorderQuestion({
   q,
   result,
   disabled,
   onAnswer,
 }: {
   q: Extract<PlacementQuestion, { type: "reorder" }>;
-  result: PlacementAnswerResponse | null;
+  result: QuestionResult | null;
   disabled: boolean;
   onAnswer: (b: AnswerBody) => void;
 }) {

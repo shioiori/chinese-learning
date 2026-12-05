@@ -1,0 +1,16 @@
+{
+  "name": "Học tiếng Trung HSK",
+  "short_name": "HSK",
+  "description": "Học tiếng Trung HSK 1–5 (chuẩn HSK 3.0): bài mỗi ngày, ôn tập SRS, kiểm tra Unit, đề thi thử.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#dc2626",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

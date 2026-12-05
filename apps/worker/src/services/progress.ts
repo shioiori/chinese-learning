@@ -3,7 +3,9 @@ import { ACCURACY_TYPES, SKILL_KEYS, type ProgressResponse } from "@cl/shared";
 import { recentCalibration, vnDayStart, weekdayOf } from "./calibration";
 import { notifyIssue } from "./notify";
 import { addDays, daysBetween, type PathJson } from "./path-builder";
-import { latestPath, todayVN } from "./path-store";
+import { currentSkillLevels, latestPath, todayVN } from "./path-store";
+import { mockHistory } from "./assessment";
+import type { SkillLevels } from "./placement";
 
 export const HEATMAP_WEEKS = 20;
 /** Từ vựng đạt cấp L khi đã biết ≥ 80% số từ cộng dồn của cấp 1..L. */
@@ -146,7 +148,17 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
 
   // Trình độ theo kỹ năng
   const pl = placement!.results[0] as { skill_levels_json: string } | undefined;
-  const placementLevels = pl ? (JSON.parse(pl.skill_levels_json) as Record<string, number>) : {};
+  const placementLevels = pl ? (JSON.parse(pl.skill_levels_json) as SkillLevels) : { vocab: 0, listening: 0, grammar: 0, reading: 0 };
+  // Nghe / ngữ pháp / đọc: cấp khảo sát, nâng / hạ theo đề thi thử (giai đoạn 10).
+  const [nowLevels, mocks, changed] = await Promise.all([
+    currentSkillLevels(db, userId, placementLevels),
+    mockHistory(db, userId),
+    db
+      .prepare("SELECT DISTINCT skill FROM skill_level_changes WHERE user_id = ?")
+      .bind(userId)
+      .all<{ skill: string }>()
+      .then((r) => new Set(r.results.map((x) => x.skill))),
+  ]);
   const knownByLevel: Record<number, number> = {};
   for (const l of levels) knownByLevel[l.level] = l.known + l.mastered;
   const vocabNow = vocabLevel(knownByLevel, total);
@@ -163,8 +175,8 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
     return {
       skill,
       placement: placementLevel,
-      current: skill === "vocab" ? vocabNow : placementLevel,
-      recalculated: skill === "vocab",
+      current: skill === "vocab" ? vocabNow : nowLevels[skill],
+      recalculated: skill === "vocab" || changed.has(skill),
       accuracy30: a,
     };
   });
@@ -216,5 +228,6 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
     reviews: { overdue: rv.overdue, tomorrow: rv.tomorrow },
     calibration: await recentCalibration(db, userId, today),
     notifyIssue: await notifyIssue(db, userId, now),
+    mockTests: mocks,
   };
 }
