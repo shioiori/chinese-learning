@@ -135,7 +135,7 @@ export function PathPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Kết quả & lộ trình học</h1>
-        <Link to="/practice" className="rounded-md bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700">
+        <Link to="/" state={{ start: true }} className="rounded-md bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700">
           Bắt đầu học →
         </Link>
       </div>

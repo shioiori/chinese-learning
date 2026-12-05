@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import type { PracticeItem, TodayResponse } from "@cl/shared";
 import { api } from "../lib/api";
 import { Flashcard } from "../features/exercises/Flashcard";
@@ -125,6 +125,18 @@ function Runner({ data, onExit }: { data: TodayResponse; onExit: () => void }) {
 export function TodayPage() {
   const q = useQuery({ queryKey: ["today"], queryFn: api.today });
   const [running, setRunning] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const autoStart = (location.state as { start?: boolean } | null)?.start === true;
+
+  // Vào từ nút "Bắt đầu học" ở trang lộ trình: chạy thẳng bài hôm nay như bấm "Bắt đầu".
+  useEffect(() => {
+    if (!autoStart || !q.data) return;
+    const { session } = q.data;
+    if (session.status !== "completed" && session.total > 0) setRunning(true);
+    // Xoá state để tải lại trang không tự chạy lần nữa.
+    void navigate(location.pathname, { replace: true, state: null });
+  }, [autoStart, q.data, navigate, location.pathname]);
 
   if (q.isPending) return <p className="text-center text-stone-500">Đang tải bài hôm nay…</p>;
   if (q.isError) return <p className="text-center text-red-600">{q.error.message}</p>;
