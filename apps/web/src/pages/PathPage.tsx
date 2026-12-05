@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { useOnboardingResult } from "../features/onboarding/onboarding";
 import {
   CalibrationBanner,
+  TelegramIssueBanner,
   ProgressCard,
   Section,
   formatDate,
@@ -148,6 +149,7 @@ export function PathPage() {
         </Link>
       </div>
       <CalibrationBanner />
+      <TelegramIssueBanner />
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <nav aria-label="Mục tiến độ & lộ trình" className="md:sticky md:top-4 md:w-48 md:shrink-0">
           <ul className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">

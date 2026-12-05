@@ -5,7 +5,9 @@ import { authRoutes } from "./routes/auth";
 import { onboardingRoutes } from "./routes/onboarding";
 import { practiceRoutes } from "./routes/practice";
 import { progressRoutes } from "./routes/progress";
+import { telegramRoutes } from "./routes/telegram";
 import { todayRoutes } from "./routes/today";
+import { webhookTelegramRoutes } from "./routes/webhook-telegram";
 
 export type AppEnv = { Bindings: Env };
 
@@ -30,6 +32,8 @@ app.route("/api/practice", practiceRoutes);
 app.route("/api/onboarding", onboardingRoutes);
 app.route("/api/today", todayRoutes);
 app.route("/api/progress", progressRoutes);
+app.route("/api/telegram", telegramRoutes);
+app.route("/webhook/telegram", webhookTelegramRoutes);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

@@ -48,6 +48,10 @@
     "ALLOW_SIGNUP": "true",
     // "console" = chỉ ghi log, không gửi thật. "telegram" = gửi qua bot (cần secret TELEGRAM_BOT_TOKEN, giai đoạn 9).
     "NOTIFIER": "console",
+    // Tên bot (không có @) để dựng deep link kết nối t.me/<bot>?start=<mã>. Để trống = chưa tạo bot, nút kết nối bị khoá.
+    "TELEGRAM_BOT_USERNAME": "",
+    // URL gốc của web (https) cho nút "Vào học ngay" trong tin. Để trống hoặc không phải https thì tin không có nút.
+    "APP_URL": "",
     // Model Gemini sinh câu hỏi (giai đoạn 7). Key: secret GEMINI_API_KEY (`wrangler secret put`, local: .dev.vars). Không commit.
     "GEMINI_MODEL": "gemini-2.5-flash"
   }

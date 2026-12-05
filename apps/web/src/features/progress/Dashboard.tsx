@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SKILL_LABELS, type Calibration, type ProgressResponse } from "@cl/shared";
 import type { ReactNode } from "react";
 import { api } from "../../lib/api";
+import { TelegramIssueNotice } from "../notifications/Telegram";
 import { ONBOARDING_RESULT_KEY } from "../onboarding/onboarding";
 
 // Giai đoạn 8: Dashboard tiến độ (PLAN.md mục 8), gộp vào trang Lộ trình.
@@ -336,6 +337,12 @@ const CARDS: Record<ProgressCardId, (props: { p: ProgressResponse }) => ReactNod
 export function CalibrationBanner() {
   const q = useProgress();
   return q.data?.calibration ? <CalibrationNotice c={q.data.calibration} /> : null;
+}
+
+/** Sự cố gửi tin Telegram gần đây: bị chặn bot hoặc gửi lỗi (giai đoạn 9). */
+export function TelegramIssueBanner() {
+  const q = useProgress();
+  return q.data?.telegramIssue ? <TelegramIssueNotice issue={q.data.telegramIssue} withLink /> : null;
 }
 
 /** Một card của Dashboard tiến độ (giai đoạn 8). Card "Chuỗi ngày học" đang ẩn. */

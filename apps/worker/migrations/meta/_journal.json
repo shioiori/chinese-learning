@@ -64,6 +64,13 @@
       "when": 1796449223285,
       "tag": "0008_calibration",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796461592626,
+      "tag": "0009_telegram",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,8 @@ import {
   placementNextResponseSchema,
   practiceResponseSchema,
   progressResponseSchema,
+  telegramLinkResponseSchema,
+  telegramStatusSchema,
   todayResponseSchema,
   upcomingResponseSchema,
   type AttemptRequest,
@@ -22,6 +24,9 @@ import {
   type HealthResponse,
   type LearningPath,
   type LoginRequest,
+  type NotificationSettingsRequest,
+  type TelegramLinkResponse,
+  type TelegramStatus,
   type MeResponse,
   type OnboardingResult,
   type OnboardingStatus,
@@ -113,6 +118,11 @@ export const api = {
   upcomingWords: (level: number, limit = 12): Promise<UpcomingResponse> =>
     request("GET", `/api/practice/upcoming?level=${level}&limit=${limit}`, upcomingResponseSchema),
   markWordKnown: (wordId: number) => request("POST", `/api/practice/words/${wordId}/known`, okSchema, {}),
+  telegramStatus: (): Promise<TelegramStatus> => request("GET", "/api/telegram", telegramStatusSchema),
+  telegramLink: (): Promise<TelegramLinkResponse> => request("POST", "/api/telegram/link", telegramLinkResponseSchema, {}),
+  telegramUnlink: (): Promise<TelegramStatus> => request("POST", "/api/telegram/unlink", telegramStatusSchema, {}),
+  telegramSettings: (b: NotificationSettingsRequest): Promise<TelegramStatus> =>
+    request("POST", "/api/telegram/settings", telegramStatusSchema, b),
   reportQuestion: (questionId: number, b: ReportQuestionRequest = {}) =>
     request("POST", `/api/practice/questions/${questionId}/report`, okSchema, b),
 

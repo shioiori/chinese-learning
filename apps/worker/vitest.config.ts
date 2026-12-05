@@ -8,7 +8,14 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         wrangler: { configPath: "./wrangler.jsonc" },
-        miniflare: { bindings: { TEST_MIGRATIONS: migrations } },
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            // Giai đoạn 9: giá trị giả cho test webhook / deep link (không phải secret thật).
+            TELEGRAM_WEBHOOK_SECRET: "test-webhook-secret",
+            TELEGRAM_BOT_USERNAME: "hsk_test_bot",
+          },
+        },
       }),
     ],
     test: {

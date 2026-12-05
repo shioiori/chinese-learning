@@ -487,6 +487,37 @@ export const calibrationSchema = z.object({
 });
 export type Calibration = z.infer<typeof calibrationSchema>;
 
+// ───────────────────────── Thông báo Telegram (giai đoạn 9) ─────────────────────────
+
+/** blocked = người dùng chặn bot (đã tự ngắt kết nối); failed = gửi lỗi sau khi đã thử lại. Chỉ xét 7 ngày qua. */
+export const telegramIssueSchema = z.object({
+  kind: z.enum(["blocked", "failed"]),
+  at: z.string(),
+  error: z.string().nullable(),
+});
+export type TelegramIssue = z.infer<typeof telegramIssueSchema>;
+
+export const telegramStatusSchema = z.object({
+  /** Đã đặt TELEGRAM_BOT_USERNAME: mới tạo được link kết nối. */
+  botConfigured: z.boolean(),
+  botUsername: z.string().nullable(),
+  linked: z.boolean(),
+  notifyReminder: z.boolean(),
+  notifyCompleted: z.boolean(),
+  issue: telegramIssueSchema.nullable(),
+});
+export type TelegramStatus = z.infer<typeof telegramStatusSchema>;
+
+/** Mã liên kết dùng một lần, hết hạn sau 10 phút. */
+export const TELEGRAM_LINK_TTL_MIN = 10;
+export const telegramLinkResponseSchema = z.object({ url: z.string(), expiresAt: z.string() });
+export type TelegramLinkResponse = z.infer<typeof telegramLinkResponseSchema>;
+
+export const notificationSettingsRequestSchema = z
+  .object({ notifyReminder: z.boolean().optional(), notifyCompleted: z.boolean().optional() })
+  .refine((v) => v.notifyReminder !== undefined || v.notifyCompleted !== undefined, "Không có gì để đổi");
+export type NotificationSettingsRequest = z.infer<typeof notificationSettingsRequestSchema>;
+
 const countPair = z.object({ answered: z.number(), correct: z.number() });
 
 /** Dạng bài tính độ chính xác trên Dashboard (flashcard tự chấm nên không tính). */
@@ -528,6 +559,8 @@ export const progressResponseSchema = z.object({
   accuracy: z.array(z.object({ type: z.enum(ACCURACY_TYPES), d7: countPair, d30: countPair })),
   reviews: z.object({ overdue: z.number(), tomorrow: z.number() }),
   calibration: calibrationSchema.nullable(),
+  /** Sự cố gửi tin Telegram gần đây (giai đoạn 9), để báo trên Dashboard. */
+  telegramIssue: telegramIssueSchema.nullable(),
 });
 export type ProgressResponse = z.infer<typeof progressResponseSchema>;
 

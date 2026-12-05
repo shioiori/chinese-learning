@@ -34,6 +34,9 @@ import {
 } from "../services/question-bank";
 import { KNOWN_STABILITY, knownDue, seededCard } from "../services/placement";
 import { advanceSession, type SessionRow } from "../services/session-planner";
+import { appUrl, notifierFromEnv } from "../services/notifier";
+import { notifyCompleted } from "../services/notify";
+import { runInBackground } from "../lib/background";
 import { itemStatusFromCard, newCard, parseCard, review, serializeCard } from "../services/srs";
 
 type Skill = "recog" | "listen";
@@ -305,9 +308,13 @@ practiceRoutes.post("/attempts", async (c) => {
     if (!session) return c.json(apiError("not_found", "Không có phiên học này"), 404);
   }
   const sessionId = session?.id ?? null;
-  /** Gọi sau khi đã ghi attempt: cập nhật trạng thái phiên (+ báo hoàn thành ở giai đoạn 9). */
+  /** Gọi sau khi đã ghi attempt: cập nhật trạng thái phiên; vừa hoàn thành thì gửi tin tóm tắt (chạy nền). */
   const afterAttempt = async () => {
-    if (session) await advanceSession(c.env.DB, session, now);
+    if (!session) return;
+    if (await advanceSession(c.env.DB, session, now)) {
+      const id = session.id;
+      await runInBackground(c, notifyCompleted(c.env.DB, notifierFromEnv(c.env), appUrl(c.env), user.id, id, now));
+    }
   };
 
   if (body.type === "reorder") {
