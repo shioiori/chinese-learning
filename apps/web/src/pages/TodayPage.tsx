@@ -58,7 +58,7 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
               </p>
             )}
             <p className="text-sm text-ink-500">Bài ngày mới sẽ có từ 00:00. Bạn vẫn có thể luyện thêm ở trang Luyện tập.</p>
-            <Link to="/practice" className="btn btn-secondary">
+            <Link to="/practice?tab=practice" className="btn btn-secondary">
               Luyện thêm
             </Link>
           </div>
@@ -98,6 +98,12 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
           </>
         )}
       </div>
+      <p className="text-center text-sm text-ink-500">
+        Cảm thấy học quá chậm vì nhiều từ vựng đã biết rồi?{" "}
+        <Link to="/practice?tab=words" className="text-son-700 underline underline-offset-2 hover:text-son-800">
+          Đánh dấu những từ đã học →
+        </Link>
+      </p>
     </div>
   );
 }

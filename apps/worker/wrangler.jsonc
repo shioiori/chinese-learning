@@ -53,7 +53,8 @@
   },
 
   "vars": {
-    "ALLOW_SIGNUP": "true",
+    // Khoá đăng ký (2026-12-05): đã có tài khoản. Muốn mở lại thì đổi thành "true" rồi deploy.
+    "ALLOW_SIGNUP": "false",
     // Thông báo đẩy (giai đoạn 9): "webpush" = Web Push thật tới trình duyệt / PWA; "console" = chỉ ghi log.
     // Web Push cần secret VAPID_PRIVATE_JWK (khoá EC P-256 dạng JWK), sinh bằng `node scripts/vapid-keygen.mjs`
     // (xem đầu file script). Thiếu khoá thì chỉ ghi log và trang Cài đặt báo chưa bật được.

@@ -154,6 +154,7 @@
     @apply min-h-9 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-ink-600 transition-colors hover:text-ink-900;
   }
   .seg-item[aria-pressed="true"],
+  .seg-item[aria-selected="true"],
   .seg-item[aria-current="page"] {
     @apply bg-son-600 text-white hover:text-white;
   }

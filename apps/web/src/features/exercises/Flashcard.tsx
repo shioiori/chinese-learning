@@ -1,6 +1,9 @@
 import { useState, type ReactNode } from "react";
-import type { PracticeItem, Rating } from "@cl/shared";
-import { ErrorText, SpeakButton, useAttempt, type ExerciseProps } from "./common";
+import type { PracticeItem, Rating, Word } from "@cl/shared";
+import { ErrorText, useAttempt, type ExerciseProps } from "./common";
+import { IconSpeaker } from "../../components/icons";
+import { speak, ttsSupported } from "../../lib/tts";
+import { StrokeHanzi } from "./StrokeHanzi";
 
 type Item = Extract<PracticeItem, { type: "flashcard" }>;
 
@@ -42,12 +45,76 @@ export function HanziBox({ text, small }: { text: string; small?: boolean }) {
   );
 }
 
-/** Nút nghe trong thẻ: bấm không làm lật thẻ. */
-function CardSpeak({ text }: { text: string }) {
+/** Nút nghe trong thẻ: chỉ có icon, không viền, nằm cạnh pinyin; bấm không làm lật thẻ. */
+export function CardSpeak({ text }: { text: string }) {
+  if (!ttsSupported()) return null;
   return (
-    <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-      <SpeakButton text={text} />
-    </span>
+    <button
+      type="button"
+      title="Nghe phát âm"
+      aria-label="Nghe phát âm"
+      onClick={(e) => {
+        e.stopPropagation();
+        speak(text);
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+      className="-m-1 inline-flex rounded-full p-1 text-xl text-ink-500 transition-colors hover:text-son-600 focus-visible:outline-2 focus-visible:outline-son-400"
+    >
+      <IconSpeaker />
+    </button>
+  );
+}
+
+/**
+ * Thẻ lật của flashcard khi học (Luyện tập, Mỗi ngày). Mặt trước: chữ Hán tự viết từng nét khi hiện thẻ;
+ * mặt sau: cùng chữ (hanzi-writer, tĩnh) để hai mặt cùng kiểu chữ,
+ * pinyin, nghĩa (kèm nghĩa tiếng Anh). Bấm thẻ / Enter / Space để lật qua lại.
+ */
+export function FlipCard({
+  word,
+  flipped,
+  onFlip,
+  autoFocus,
+}: {
+  word: Word;
+  flipped: boolean;
+  onFlip: () => void;
+  autoFocus?: boolean;
+}) {
+  return (
+    <div className="perspective-distant">
+      <div
+        role="button"
+        tabIndex={0}
+        autoFocus={autoFocus}
+        aria-label={flipped ? "Lật về mặt trước" : "Lật thẻ"}
+        onClick={onFlip}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onFlip();
+          }
+        }}
+        className={`grid cursor-pointer select-none rounded-2xl transition-transform duration-500 ease-out transform-3d focus:outline-none focus-visible:ring-2 focus-visible:ring-son-400 motion-reduce:transition-none ${
+          flipped ? "rotate-y-180" : ""
+        }`}
+      >
+        <Face hidden={flipped}>
+          <StrokeHanzi text={word.hanzi} />
+        </Face>
+        <Face hidden={!flipped} back>
+          <StrokeHanzi text={word.hanzi} small animate={false} />
+          <div className="flex items-center gap-2">
+            <span className="text-lg font-medium text-son-700">{word.pinyin}</span>
+            <CardSpeak text={word.hanzi} />
+          </div>
+          <div className="text-ink-700">{word.meaning}</div>
+          {word.meaningVi && word.meaningEn && (
+            <div className="text-xs text-ink-400">EN: {word.meaningEn.split(";").slice(0, 3).join("; ")}</div>
+          )}
+        </Face>
+      </div>
+    </div>
   );
 }
 
@@ -65,40 +132,7 @@ export function Flashcard({ item, onNext }: ExerciseProps<Item>) {
 
   return (
     <div className="space-y-6">
-      <div className="perspective-distant">
-        <div
-          role="button"
-          tabIndex={0}
-          autoFocus
-          aria-label={flipped ? "Lật về mặt trước" : "Lật thẻ"}
-          onClick={flip}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              flip();
-            }
-          }}
-          className={`grid cursor-pointer select-none rounded-2xl transition-transform duration-500 ease-out transform-3d focus:outline-none focus-visible:ring-2 focus-visible:ring-son-400 motion-reduce:transition-none ${
-            flipped ? "rotate-y-180" : ""
-          }`}
-        >
-          <Face hidden={flipped}>
-            <HanziBox text={word.hanzi} />
-            <CardSpeak text={word.hanzi} />
-            <p className="text-sm text-ink-500">Nhớ lại pinyin và nghĩa, rồi bấm vào thẻ để lật.</p>
-          </Face>
-          <Face hidden={!flipped} back>
-            <HanziBox text={word.hanzi} small />
-            <div className="text-lg font-medium text-son-700">{word.pinyin}</div>
-            <div className="text-ink-700">{word.meaning}</div>
-            {word.meaningVi && word.meaningEn && (
-              <div className="text-xs text-ink-400">EN: {word.meaningEn.split(";").slice(0, 3).join("; ")}</div>
-            )}
-            <CardSpeak text={word.hanzi} />
-          </Face>
-        </div>
-        <p className="mt-2 text-center text-xs text-ink-400">Bấm vào thẻ (hoặc Space) để lật qua lại</p>
-      </div>
+      <FlipCard word={word} flipped={flipped} onFlip={flip} autoFocus />
 
       {revealed && (
         <>

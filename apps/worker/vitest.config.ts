@@ -14,6 +14,8 @@ export default defineConfig(async () => {
         miniflare: {
           bindings: {
             TEST_MIGRATIONS: migrations,
+            // wrangler.jsonc khoá đăng ký; test cần tạo tài khoản nên mở lại (có test riêng cho trạng thái khoá).
+            ALLOW_SIGNUP: "true",
             // Giai đoạn 9: test không gửi Web Push thật (test riêng của WebPushApi dùng fetch giả).
             NOTIFIER: "console",
             VAPID_PRIVATE_JWK: JSON.stringify({ kty, crv, x, y, d }),

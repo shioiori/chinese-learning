@@ -18,7 +18,8 @@ import {
   progressResponseSchema,
   notificationStatusSchema,
   todayResponseSchema,
-  upcomingResponseSchema,
+  pathWordsResponseSchema,
+  learnedWordsResponseSchema,
   type AssessmentAnswerRequest,
   type AssessmentAnswerResponse,
   type AssessmentDetail,
@@ -52,7 +53,8 @@ import {
   type ReportQuestionRequest,
   type SurveyRequest,
   type TodayResponse,
-  type UpcomingResponse,
+  type PathWordsResponse,
+  type LearnedWordsResponse,
 } from "@cl/shared";
 
 /** Bất kỳ schema nào có parse() (Zod) — tránh phụ thuộc trực tiếp vào zod ở web. */
@@ -128,8 +130,9 @@ export const api = {
   },
   attempt: (b: AttemptRequest): Promise<AttemptResponse> =>
     request("POST", "/api/practice/attempts", attemptResponseSchema, b),
-  upcomingWords: (level: number, limit = 12): Promise<UpcomingResponse> =>
-    request("GET", `/api/practice/upcoming?level=${level}&limit=${limit}`, upcomingResponseSchema),
+  pathWords: (limit = 30): Promise<PathWordsResponse> =>
+    request("GET", `/api/practice/path-words?limit=${limit}`, pathWordsResponseSchema),
+  learnedWords: (): Promise<LearnedWordsResponse> => request("GET", "/api/words/learned", learnedWordsResponseSchema),
   markWordKnown: (wordId: number) => request("POST", `/api/practice/words/${wordId}/known`, okSchema, {}),
   notificationStatus: (): Promise<NotificationStatus> => request("GET", "/api/notifications", notificationStatusSchema),
   subscribePush: (b: PushSubscribeRequest): Promise<NotificationStatus> =>

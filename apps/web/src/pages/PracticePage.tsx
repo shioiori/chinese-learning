@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router";
 import {
   HSK_LEVELS,
   type ExerciseType,
@@ -51,7 +52,7 @@ function WordRow({ word, isNew, action }: { word: Word; isNew: boolean; action?:
         type="button"
         onClick={() => speak(word.hanzi)}
         title="Nghe phát âm"
-        className="w-10 shrink-0 text-2xl font-medium hover:text-son-600 sm:w-auto"
+        className="min-w-10 shrink-0 whitespace-nowrap text-2xl font-medium hover:text-son-600"
         lang="zh-CN"
       >
         {word.hanzi}
@@ -119,56 +120,101 @@ function LessonPreview({
   );
 }
 
-/** Bước trước khi chọn dạng bài: các từ sắp học của cấp, đánh dấu từ đã học để thay bằng từ khác. */
-function UpcomingWords({ level }: { level: HskLevel }) {
+/** Số từ mỗi lần tải thêm ở tab "Các từ cần học". */
+const PATH_WORDS_PAGE = 30;
+const PATH_WORDS_MAX = 200;
+
+/**
+ * Tab "Các từ cần học": từ mới còn phải học theo thứ tự lộ trình (bài hằng ngày lấy từ mới theo đúng thứ tự này).
+ * Từ nào đã biết thì đánh dấu để bài các ngày sau bỏ qua, từ kế tiếp được đưa lên thay.
+ */
+function PathWords() {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["practice-upcoming", level], queryFn: () => api.upcomingWords(level) });
+  const [limit, setLimit] = useState(PATH_WORDS_PAGE);
+  const q = useQuery({
+    queryKey: ["path-words", limit],
+    queryFn: () => api.pathWords(limit),
+    placeholderData: keepPreviousData,
+  });
   const mark = useMutation({
     mutationFn: (wordId: number) => api.markWordKnown(wordId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["practice-upcoming", level] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["path-words"] });
+      void qc.invalidateQueries({ queryKey: ["progress"] });
+    },
   });
+
+  // Gom từ liền nhau cùng Unit thành một nhóm (danh sách đã theo thứ tự lộ trình).
+  const groups: { unit: { id: number; title: string; level: number }; words: Word[] }[] = [];
+  for (const { word, unit } of q.data?.words ?? []) {
+    const last = groups.at(-1);
+    if (last && last.unit.id === unit.id) last.words.push(word);
+    else groups.push({ unit, words: [word] });
+  }
+
   return (
-    <section className="space-y-2">
-      <div>
-        <h2 className="font-semibold">Từ sắp học (HSK {level})</h2>
-        <p className="text-sm text-ink-500">
-          Từ nào đã biết thì đánh dấu để bỏ qua; từ khác sẽ được đưa vào thay. Từ đã đánh dấu chỉ thỉnh thoảng được ôn lại.
-        </p>
-      </div>
+    <section className="space-y-4">
+      <p className="text-sm text-ink-600">
+        Đây là các từ mới bài hằng ngày sẽ lần lượt đưa vào, theo đúng thứ tự lộ trình. Từ nào bạn đã biết thì bấm{" "}
+        <b>Đánh dấu là từ đã học</b>: từ đó được bỏ qua từ bài ngày mai (bài hôm nay giữ nguyên) và chỉ thỉnh thoảng được
+        ôn lại; từ kế tiếp được đưa lên thay.
+      </p>
       {q.isPending ? (
         <p className="text-sm text-ink-500">Đang tải…</p>
       ) : q.isError ? (
         <p className="text-sm text-son-600">{q.error.message}</p>
       ) : q.data.words.length === 0 ? (
-        <p className="text-sm text-ink-500">Không còn từ nào cần học ở cấp này.</p>
+        <p className="text-sm text-ink-500">Không còn từ mới nào cần học trong lộ trình.</p>
       ) : (
-        <ul className="divide-y divide-ink-200 card">
-          {q.data.words.map(({ word, isNew }) => (
-            <WordRow
-              key={word.id}
-              word={word}
-              isNew={isNew}
-              action={
-                <button
-                  type="button"
-                  disabled={mark.isPending}
-                  onClick={() => mark.mutate(word.id)}
-                  title="Đánh dấu là từ đã học"
-                  className="btn btn-sm shrink-0 border border-ink-300 bg-surface text-xs hover:border-green-600 hover:text-green-700"
-                >
-                  {mark.isPending && mark.variables === word.id ? (
-                    "Đang lưu…"
-                  ) : (
-                    <>
-                      <span className="sm:hidden">Đã biết</span>
-                      <span className="hidden sm:inline">Đánh dấu là từ đã học</span>
-                    </>
-                  )}
-                </button>
-              }
-            />
+        <>
+          <p className="text-sm text-ink-500">Còn {q.data.total} từ mới trong lộ trình.</p>
+          {groups.map((g, i) => (
+            <div key={`${g.unit.id}-${i}`} className="space-y-2">
+              <h3 className="text-sm font-semibold text-ink-700">
+                HSK {g.unit.level} · {g.unit.title}
+              </h3>
+              <ul className="divide-y divide-ink-200 card">
+                {g.words.map((word) => (
+                  <WordRow
+                    key={word.id}
+                    word={word}
+                    isNew={false}
+                    action={
+                      <button
+                        type="button"
+                        disabled={mark.isPending}
+                        onClick={() => mark.mutate(word.id)}
+                        title="Đánh dấu là từ đã học"
+                        className="btn btn-sm shrink-0 border border-ink-300 bg-surface text-xs hover:border-green-600 hover:text-green-700"
+                      >
+                        {mark.isPending && mark.variables === word.id ? (
+                          "Đang lưu…"
+                        ) : (
+                          <>
+                            <span className="sm:hidden">Đã biết</span>
+                            <span className="hidden sm:inline">Đánh dấu là từ đã học</span>
+                          </>
+                        )}
+                      </button>
+                    }
+                  />
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+          {q.data.words.length < q.data.total && limit < PATH_WORDS_MAX && (
+            <div className="text-center">
+              <button
+                type="button"
+                disabled={q.isFetching}
+                onClick={() => setLimit((l) => Math.min(l + PATH_WORDS_PAGE, PATH_WORDS_MAX))}
+                className="btn btn-secondary"
+              >
+                {q.isFetching ? "Đang tải…" : "Xem thêm"}
+              </button>
+            </div>
+          )}
+        </>
       )}
       {mark.isError && <p className="text-sm text-son-600">{mark.error.message}</p>}
     </section>
@@ -272,37 +318,43 @@ function Session({
   );
 }
 
-export function PracticePage() {
-  const [level, setLevel] = useState<HskLevel>(1);
-  const [type, setType] = useState<ExerciseType | null>(null);
-  const [run, setRun] = useState(0);
+type TabId = "words" | "practice";
 
-  if (type) return <Session key={run} type={type} level={level} onExit={() => setType(null)} />;
+/** Hai tab của trang Luyện tập; tab đang chọn lưu ở ?tab= (trang "Mỗi ngày" link thẳng tới ?tab=words). */
+const TABS: { id: TabId; label: string }[] = [
+  { id: "words", label: "Các từ cần học" },
+  { id: "practice", label: "Ôn luyện" },
+];
 
+/** Tab "Ôn luyện": chọn cấp + dạng bài, luyện thêm ngoài bài hằng ngày. */
+function PracticeTypes({
+  level,
+  onLevel,
+  onPick,
+}: {
+  level: HskLevel;
+  onLevel: (l: HskLevel) => void;
+  onPick: (t: ExerciseType) => void;
+}) {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Luyện tập</h1>
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-sm text-ink-600">Cấp HSK</span>
         <div className="seg" role="group" aria-label="Cấp HSK">
           {HSK_LEVELS.map((l) => (
-            <button key={l} type="button" aria-pressed={l === level} onClick={() => setLevel(l)} className="seg-item w-10">
+            <button key={l} type="button" aria-pressed={l === level} onClick={() => onLevel(l)} className="seg-item w-10">
               {l}
             </button>
           ))}
         </div>
       </div>
-      <UpcomingWords level={level} />
       <h2 className="font-semibold">Chọn dạng bài</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         {TYPES.map((t) => (
           <button
             key={t.type}
             type="button"
-            onClick={() => {
-              setRun((r) => r + 1);
-              setType(t.type);
-            }}
+            onClick={() => onPick(t.type)}
             className="card group flex items-center gap-4 p-4 text-left transition-colors hover:border-son-400"
           >
             <span lang="zh-CN" aria-hidden="true" className="text-4xl text-son-600 transition-transform group-hover:-translate-y-0.5">
@@ -315,6 +367,48 @@ export function PracticePage() {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function PracticePage() {
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find((t) => t.id === params.get("tab"))?.id ?? "words";
+  const [level, setLevel] = useState<HskLevel>(1);
+  const [type, setType] = useState<ExerciseType | null>(null);
+  const [run, setRun] = useState(0);
+
+  if (type) return <Session key={run} type={type} level={level} onExit={() => setType(null)} />;
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-semibold">Luyện tập</h1>
+      <div className="seg flex w-full sm:inline-flex sm:w-auto" role="tablist" aria-label="Mục luyện tập">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setParams({ tab: t.id }, { replace: true })}
+            className="seg-item flex-1 px-4 sm:flex-none"
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === "words" ? (
+        <PathWords />
+      ) : (
+        <PracticeTypes
+          level={level}
+          onLevel={setLevel}
+          onPick={(t) => {
+            setRun((r) => r + 1);
+            setType(t);
+          }}
+        />
+      )}
     </div>
   );
 }

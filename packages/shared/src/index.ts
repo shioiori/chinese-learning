@@ -205,6 +205,39 @@ export const upcomingResponseSchema = z.object({
   words: z.array(z.object({ word: wordSchema, isNew: z.boolean() })),
 });
 export type UpcomingResponse = z.infer<typeof upcomingResponseSchema>;
+
+/** GET /api/practice/path-words: từ mới còn phải học theo thứ tự lộ trình (bài hằng ngày lấy từ mới theo đúng thứ tự này). */
+export const pathWordsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(200).default(30),
+});
+export const pathWordsResponseSchema = z.object({
+  /** Tổng số từ mới còn phải học trong lộ trình. */
+  total: z.number(),
+  words: z.array(
+    z.object({
+      word: wordSchema,
+      unit: z.object({ id: z.number(), title: z.string(), level: z.number() }),
+    }),
+  ),
+});
+export type PathWordsResponse = z.infer<typeof pathWordsResponseSchema>;
+
+/** Trạng thái của một từ đã học (khác `new`), dùng ở Sổ từ. */
+export const LEARNED_STATUSES = ["learning", "probably_known", "known", "mastered"] as const;
+export type LearnedStatus = (typeof LEARNED_STATUSES)[number];
+
+/** GET /api/words/learned: mọi từ đã có trạng thái (khác `new`) + Unit chứa chúng, để xem lại ở Sổ từ. */
+export const learnedWordsResponseSchema = z.object({
+  words: z.array(
+    z.object({
+      word: wordSchema,
+      status: z.enum(LEARNED_STATUSES),
+      unitId: z.number().nullable(),
+    }),
+  ),
+  units: z.array(z.object({ id: z.number(), code: z.string(), level: z.number(), title: z.string() })),
+});
+export type LearnedWordsResponse = z.infer<typeof learnedWordsResponseSchema>;
 export type PracticeResponse = z.infer<typeof practiceResponseSchema>;
 
 export const attemptRequestSchema = z.discriminatedUnion("type", [
@@ -504,6 +537,18 @@ export type Calibration = z.infer<typeof calibrationSchema>;
 export const notifyIssueSchema = z.object({ at: z.string(), error: z.string().nullable() });
 export type NotifyIssue = z.infer<typeof notifyIssueSchema>;
 
+/** Một trình duyệt / PWA đã bật Web Push. */
+export const pushDeviceSchema = z.object({
+  id: z.number(),
+  /** Endpoint của dịch vụ push, để client nhận ra "thiết bị này". */
+  endpoint: z.string(),
+  label: z.string().nullable(),
+  createdAt: z.string(),
+  lastSuccessAt: z.string().nullable(),
+  lastError: z.string().nullable(),
+});
+export type PushDevice = z.infer<typeof pushDeviceSchema>;
+
 export const notificationStatusSchema = z.object({
   /** Có ít nhất một thiết bị đã bật thông báo. */
   enabled: z.boolean(),
@@ -549,18 +594,6 @@ const countPair = z.object({ answered: z.number(), correct: z.number() });
 /** unit = kiểm tra cuối Unit; skip = kiểm tra vượt Unit chưa học (nhảy cóc); mock = đề thi thử rút gọn của một cấp. */
 export const ASSESSMENT_KINDS = ["unit", "skip", "mock"] as const;
 export type AssessmentKind = (typeof ASSESSMENT_KINDS)[number];
-/** Một trình duyệt / PWA đã bật Web Push. */
-export const pushDeviceSchema = z.object({
-  id: z.number(),
-  /** Endpoint của dịch vụ push, để client nhận ra "thiết bị này". */
-  endpoint: z.string(),
-  label: z.string().nullable(),
-  createdAt: z.string(),
-  lastSuccessAt: z.string().nullable(),
-  lastError: z.string().nullable(),
-});
-export type PushDevice = z.infer<typeof pushDeviceSchema>;
-
 export const ASSESSMENT_KIND_LABELS: Record<AssessmentKind, string> = {
   unit: "Kiểm tra Unit",
   skip: "Kiểm tra vượt",
@@ -753,6 +786,7 @@ export const API_ERROR_CODES = [
   "conflict",
   "internal_error",
   "notify_failed",
+  "not_configured",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
@@ -762,4 +796,3 @@ export const apiErrorSchema = z.object({
   fields: z.record(z.string(), z.string()).optional(),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;
-  "not_configured",

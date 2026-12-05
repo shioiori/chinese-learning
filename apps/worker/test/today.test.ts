@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { todayResponseSchema, type PracticeItem } from "@cl/shared";
+import { pathWordsResponseSchema, todayResponseSchema, type PracticeItem } from "@cl/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { generateDaily } from "../src/cron";
@@ -308,5 +308,29 @@ describe("cron generate-daily", () => {
       .bind(userId)
       .first<{ n: number }>();
     expect(n!.n).toBe(1);
+  });
+});
+
+describe("GET /api/practice/path-words", () => {
+  it("liệt kê từ mới theo thứ tự lộ trình; đánh dấu đã học thì từ rời danh sách", async () => {
+    const { cookie, userId } = await register();
+    const words = async (limit: number) => {
+      const res = await call("GET", `/api/practice/path-words?limit=${limit}`, undefined, cookie);
+      expect(res.status).toBe(200);
+      return pathWordsResponseSchema.parse(await res.json());
+    };
+    // Chưa có lộ trình: rỗng.
+    expect(await words(5)).toEqual({ total: 0, words: [] });
+
+    await onboard(userId);
+    const first = await words(3);
+    expect(first.total).toBe(WORDS.length);
+    expect(first.words.map((w) => w.word.id)).toEqual([WORDS[0]![0], WORDS[1]![0], WORDS[2]![0]]);
+    expect(first.words[0]!.unit).toEqual({ id: UNIT_ID, title: "Unit thử", level: 1 });
+
+    expect((await call("POST", `/api/practice/words/${WORDS[1]![0]}/known`, {}, cookie)).status).toBe(200);
+    const after = await words(3);
+    expect(after.total).toBe(WORDS.length - 1);
+    expect(after.words.map((w) => w.word.id)).toEqual([WORDS[0]![0], WORDS[2]![0], WORDS[3]![0]]);
   });
 });

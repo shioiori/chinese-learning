@@ -5,8 +5,8 @@ import { RequireAuth, RequireGuest, useLogoutAndLeave, useMe } from "./features/
 import { isOnboarded, RequireOnboarded, useOnboardingStatus } from "./features/onboarding/onboarding";
 import { useProgress } from "./features/progress/Dashboard";
 import { OfflineBanner } from "./components/OfflineBanner";
-import { APP_NAME, Seal } from "./components/form";
-import { IconCheck, IconFlame, IconLogout, IconPath, IconPractice, IconSettings, IconTarget, IconToday } from "./components/icons";
+import { APP_NAME, LOGO_TEXT, Seal } from "./components/form";
+import { IconBook, IconCheck, IconFlame, IconLogout, IconPath, IconPractice, IconSettings, IconTarget, IconToday } from "./components/icons";
 import { api } from "./lib/api";
 import { AssessmentPage } from "./pages/AssessmentPage";
 import { LoginPage } from "./pages/LoginPage";
@@ -16,6 +16,7 @@ import { PracticePage } from "./pages/PracticePage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TodayPage } from "./pages/TodayPage";
+import { WordsPage } from "./pages/WordsPage";
 
 type NavItem = { to: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; end?: boolean };
 
@@ -23,6 +24,7 @@ const NAV: NavItem[] = [
   { to: "/", label: "Mỗi ngày", icon: IconToday, end: true },
   { to: "/path", label: "Lộ trình", icon: IconPath },
   { to: "/practice", label: "Luyện tập", icon: IconPractice },
+  { to: "/words", label: "Sổ từ", icon: IconBook },
   { to: "/settings", label: "Cài đặt", icon: IconSettings },
 ];
 
@@ -66,10 +68,10 @@ function TopBar({ name }: { name: string }) {
   return (
     <header className="sticky top-0 z-30 border-b border-ink-200 bg-paper/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:px-6">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label={`${APP_NAME} – về trang Mỗi ngày`}>
+        <Link to="/" className="flex min-w-0 items-center gap-2" aria-label={`${APP_NAME} – về trang Mỗi ngày`}>
           <Seal />
           <span className="truncate text-xl font-semibold tracking-wide" lang="zh-CN">
-            {APP_NAME}
+            {LOGO_TEXT}
           </span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
@@ -164,6 +166,7 @@ export function App() {
               <Route path="/path" element={<RequireAuth><RequireOnboarded><PathPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/" element={<RequireAuth><RequireOnboarded><TodayPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/practice" element={<RequireAuth><RequireOnboarded><PracticePage /></RequireOnboarded></RequireAuth>} />
+              <Route path="/words" element={<RequireAuth><RequireOnboarded><WordsPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/test/:id" element={<RequireAuth><RequireOnboarded><AssessmentPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
               <Route path="*" element={<p>Không tìm thấy trang.</p>} />

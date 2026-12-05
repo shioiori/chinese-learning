@@ -158,7 +158,7 @@ export function planKey(i: PlanItem): string {
   return `${i.type}-${i.id}`;
 }
 
-async function loadPath(db: D1Database, userId: number) {
+export async function loadPath(db: D1Database, userId: number) {
   return db
     .prepare(
       `SELECT p.path_json, p.daily_new_quota, p.daily_minutes, up.current_unit_id
@@ -170,7 +170,7 @@ async function loadPath(db: D1Database, userId: number) {
 }
 
 /** Từ mới theo thứ tự các Unit trong lộ trình: chưa có thẻ recog và chưa ở trạng thái đã biết. */
-async function loadNewWords(db: D1Database, userId: number, path: PathJson, limit: number) {
+export async function loadNewWords(db: D1Database, userId: number, path: PathJson, limit: number) {
   const unitIds = path.units.map((u) => u.unitId);
   if (unitIds.length === 0 || limit <= 0) return [] as { wordId: number; unitId: number }[];
   const { results } = await db

@@ -50,6 +50,8 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
 
 /** Tên web (chữ Hán giản thể). */
 export const APP_NAME = "学汉语";
+/** Chữ đứng cạnh logo: logo đã là chữ 学 nên chỉ ghi phần còn lại, đọc liền thành 学汉语. */
+export const LOGO_TEXT = "汉语";
 
 /**
  * Dấu son: chữ 学 trắng trong ô vuông đỏ, dùng làm logo.
@@ -110,11 +112,11 @@ export function Seal({ size = "md" }: { size?: "md" | "lg" }) {
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mx-auto max-w-md space-y-6 pt-2 sm:pt-8">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3" aria-label={APP_NAME}>
         <Seal size="lg" />
         <div>
           <p className="text-3xl font-semibold text-ink-900" lang="zh-CN">
-            {APP_NAME}
+            {LOGO_TEXT}
           </p>
           <p className="text-sm text-ink-500">HSK 1–5 theo chuẩn HSK 3.0, mỗi ngày một chút</p>
         </div>
