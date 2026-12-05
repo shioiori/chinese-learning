@@ -167,7 +167,7 @@
   }
 }
 
-/* Logo dấu son (components/form.tsx: Seal): đóng dấu một lần khi hiện. Lắc khi rê chuột / chạm làm bằng JS (Web Animations). */
+/* Logo dấu son (components/form.tsx: Seal): đóng dấu khi hiện. Rê chuột / chạm thì đóng dấu lại bằng JS (Web Animations, cùng keyframes). */
 @keyframes seal-stamp {
   0% {
     transform: scale(1.6) rotate(-12deg);

@@ -53,41 +53,51 @@ export const APP_NAME = "学汉语";
 
 /**
  * Dấu son: chữ 学 trắng trong ô vuông đỏ, dùng làm logo.
- * Lúc hiện ra thì "đóng dấu" một lần (rơi xuống, ấn, mực loang một vòng); rê chuột / chạm thì lắc nhẹ.
+ * "Đóng dấu" (rơi xuống, ấn, mực loang một vòng) khi hiện ra và mỗi lần rê chuột vào / chạm vào.
  * Người dùng bật "giảm chuyển động" trong hệ điều hành thì không chạy animation (xem index.css).
  */
 export function Seal({ size = "md" }: { size?: "md" | "lg" }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  // Lắc bằng Web Animations API: chạy chồng lên animation đóng dấu (CSS) mà không đổi class,
-  // nên lắc xong không bị đóng dấu lại và không phụ thuộc sự kiện animationend.
-  const rock = () => {
-    const el = ref.current;
-    if (!el?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (el.getAnimations().some((a) => a.id === "seal-rock" && a.playState === "running")) return;
-    el.animate(
+  const sealRef = useRef<HTMLSpanElement>(null);
+  const ringRef = useRef<HTMLSpanElement>(null);
+  // Lần đầu: class CSS `seal-stamping` / `seal-ring`. Các lần sau: chạy lại cùng keyframes bằng
+  // Web Animations API (không cần đổi class, không phụ thuộc sự kiện animationend).
+  const stamp = () => {
+    const seal = sealRef.current;
+    const ring = ringRef.current;
+    if (!seal?.animate || !ring || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Đang đóng dấu thì không chạy chồng (rê chuột qua lại liên tục).
+    if (seal.getAnimations().some((a) => a.playState === "running")) return;
+    seal.animate(
       [
-        { transform: "rotate(0)" },
-        { transform: "rotate(-8deg)" },
-        { transform: "rotate(6deg)" },
-        { transform: "rotate(-3deg)" },
-        { transform: "rotate(0)" },
+        { transform: "scale(1.6) rotate(-12deg)", opacity: 0, offset: 0 },
+        { transform: "scale(0.92) rotate(2deg)", opacity: 1, offset: 0.55 },
+        { transform: "scale(1.04) rotate(-1deg)", offset: 0.75 },
+        { transform: "scale(1) rotate(0)", offset: 1 },
       ],
-      { duration: 600, easing: "ease-in-out", id: "seal-rock" },
+      { duration: 700, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+    );
+    ring.animate(
+      [
+        { transform: "scale(1)", opacity: 0, offset: 0 },
+        { transform: "scale(1)", opacity: 0.5, offset: 0.5 },
+        { transform: "scale(1.7)", opacity: 0, offset: 1 },
+      ],
+      { duration: 900, easing: "ease-out" },
     );
   };
   return (
     <span
       aria-hidden="true"
       className={`relative inline-flex shrink-0 ${size === "lg" ? "h-16 w-16" : "h-9 w-9"}`}
-      onPointerEnter={(e) => e.pointerType === "mouse" && rock()}
-      onPointerDown={rock}
+      onPointerEnter={(e) => e.pointerType === "mouse" && stamp()}
+      onPointerDown={(e) => e.pointerType !== "mouse" && stamp()}
     >
-      <span className={`seal-ring ${size === "lg" ? "rounded-2xl" : "rounded-lg"}`} />
+      <span ref={ringRef} className={`seal-ring ${size === "lg" ? "rounded-2xl" : "rounded-lg"}`} />
       <span
         className={`flex h-full w-full items-center justify-center bg-son-600 font-medium text-surface ${
           size === "lg" ? "rounded-2xl text-4xl" : "rounded-lg text-xl"
         } seal-stamping`}
-        ref={ref}
+        ref={sealRef}
         lang="zh-CN"
       >
         学
