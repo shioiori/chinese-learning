@@ -14,52 +14,17 @@ import { attempts, srsCards, userItems } from "../db/schema-learning";
 import { getDb } from "../lib/db";
 import { apiError, parseBody, validate } from "../lib/http";
 import { requireAuth, type AuthVars } from "../middleware/auth";
+import { WORD_COLS, shortMeaning, shuffle, shuffledTokens, toWord, type WordDbRow } from "../services/exercise-builder";
 import { findSentence, isCorrectOrder, reorderTokens, sentencesForLevel } from "../services/sample-sentences";
+import { advanceSession, type SessionRow } from "../services/session-planner";
 import { itemStatusFromCard, newCard, parseCard, review, serializeCard } from "../services/srs";
-
-type WordDbRow = {
-  id: number;
-  hanzi: string;
-  pinyin: string;
-  meaning_en: string;
-  meaning_vi: string | null;
-  hsk_level: number;
-};
-
-const WORD_COLS = "w.id, w.hanzi, w.pinyin, w.meaning_en, w.meaning_vi, w.hsk_level";
-
-/** Nghĩa ngắn để hiển thị: nghĩa đầu tiên, ưu tiên tiếng Việt. */
-export function shortMeaning(vi: string | null, en: string): string {
-  const src = vi?.trim() ? vi : en;
-  const first = src.split(";")[0]!.trim();
-  return first.length > 60 ? `${first.slice(0, 57)}…` : first;
-}
-
-function toWord(r: WordDbRow): Word {
-  return {
-    id: r.id,
-    hanzi: r.hanzi,
-    pinyin: r.pinyin,
-    meaning: shortMeaning(r.meaning_vi, r.meaning_en),
-    meaningEn: r.meaning_en,
-    meaningVi: r.meaning_vi,
-    hskLevel: r.hsk_level,
-  };
-}
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
-}
 
 type Skill = "recog" | "listen";
 const skillFor = (type: "flashcard" | "mcq" | "listening"): Skill => (type === "listening" ? "listen" : "recog");
 
 const nowSec = (d: Date) => Math.floor(d.getTime() / 1000);
+
+export { shortMeaning };
 
 export const practiceRoutes = new Hono<AppEnv & { Variables: AuthVars }>();
 practiceRoutes.use("*", requireAuth);
@@ -79,11 +44,7 @@ practiceRoutes.get("/", async (c) => {
       .slice(0, limit)
       .map((s) => {
         const correct = reorderTokens(s);
-        let tokens = shuffle(correct);
-        // Tránh xáo ra đúng thứ tự ban đầu.
-        for (let i = 0; i < 5 && correct.length > 1 && tokens.join("") === correct.join(""); i++) {
-          tokens = shuffle(correct);
-        }
+        const tokens = shuffledTokens(correct);
         return { type: "reorder", key: `reorder-${s.id}`, isNew: false, sentenceId: s.id, translation: s.vi, tokens };
       });
     return c.json({ items } satisfies PracticeResponse);
@@ -180,6 +141,22 @@ practiceRoutes.post("/attempts", async (c) => {
   const db = getDb(c.env.DB);
   const now = new Date();
 
+  // Câu trả lời thuộc một phiên hằng ngày: phiên phải của chính người dùng.
+  let session: SessionRow | null = null;
+  if (body.sessionId !== undefined) {
+    session = await c.env.DB.prepare(
+      "SELECT id, date, status, plan_json, score, started_at, completed_at FROM daily_sessions WHERE id = ? AND user_id = ?",
+    )
+      .bind(body.sessionId, user.id)
+      .first<SessionRow>();
+    if (!session) return c.json(apiError("not_found", "Không có phiên học này"), 404);
+  }
+  const sessionId = session?.id ?? null;
+  /** Gọi sau khi đã ghi attempt: cập nhật trạng thái phiên (+ báo hoàn thành ở giai đoạn 9). */
+  const afterAttempt = async () => {
+    if (session) await advanceSession(c.env.DB, session, now);
+  };
+
   if (body.type === "reorder") {
     const s = findSentence(body.sentenceId);
     if (!s) return c.json(apiError("not_found", "Không có câu này"), 404);
@@ -188,6 +165,7 @@ practiceRoutes.post("/attempts", async (c) => {
     const correctTokens = correct ? body.tokens : reorderTokens(s);
     await db.insert(attempts).values({
       userId: user.id,
+      sessionId,
       exerciseType: "reorder",
       itemType: "sample_sentence",
       itemId: s.id,
@@ -197,6 +175,7 @@ practiceRoutes.post("/attempts", async (c) => {
       timeMs: body.timeMs ?? null,
       createdAt: now,
     });
+    await afterAttempt();
     return c.json({ correct, correctTokens } satisfies AttemptResponse);
   }
 
@@ -260,6 +239,7 @@ practiceRoutes.post("/attempts", async (c) => {
 
   await db.insert(attempts).values({
     userId: user.id,
+    sessionId,
     srsCardId: saved.id,
     exerciseType: body.type,
     itemType: "word",
@@ -271,6 +251,7 @@ practiceRoutes.post("/attempts", async (c) => {
     createdAt: now,
   });
 
+  await afterAttempt();
   const res: AttemptResponse = { correct, word, nextDueAt: card.due.toISOString() };
   if (body.type !== "flashcard") res.correctOptionId = word.id;
   return c.json(res);

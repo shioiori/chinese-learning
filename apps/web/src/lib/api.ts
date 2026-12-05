@@ -3,18 +3,33 @@ import {
   attemptResponseSchema,
   authConfigResponseSchema,
   healthResponseSchema,
+  learningPathSchema,
   meResponseSchema,
+  onboardingResultSchema,
+  onboardingStatusSchema,
+  placementAnswerResponseSchema,
+  placementNextResponseSchema,
   practiceResponseSchema,
+  todayResponseSchema,
   type AttemptRequest,
   type AttemptResponse,
   type AuthConfigResponse,
   type ChangePasswordRequest,
   type HealthResponse,
+  type LearningPath,
   type LoginRequest,
   type MeResponse,
+  type OnboardingResult,
+  type OnboardingStatus,
+  type PathAdjustRequest,
+  type PlacementAnswerRequest,
+  type PlacementAnswerResponse,
+  type PlacementNextResponse,
   type PracticeQuery,
   type PracticeResponse,
   type RegisterRequest,
+  type SurveyRequest,
+  type TodayResponse,
 } from "@cl/shared";
 
 /** Bất kỳ schema nào có parse() (Zod) — tránh phụ thuộc trực tiếp vào zod ở web. */
@@ -30,6 +45,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   too_many_attempts: "Thử quá nhiều lần. Vui lòng thử lại sau ít phút.",
   unauthorized: "Bạn cần đăng nhập",
   not_found: "Không tìm thấy dữ liệu",
+  conflict: "Thao tác không hợp lệ ở trạng thái hiện tại",
   internal_error: "Lỗi máy chủ, vui lòng thử lại",
 };
 
@@ -87,4 +103,20 @@ export const api = {
   },
   attempt: (b: AttemptRequest): Promise<AttemptResponse> =>
     request("POST", "/api/practice/attempts", attemptResponseSchema, b),
+
+  today: (): Promise<TodayResponse> => request("GET", "/api/today", todayResponseSchema),
+
+  onboardingStatus: (): Promise<OnboardingStatus> =>
+    request("GET", "/api/onboarding/status", onboardingStatusSchema),
+  submitSurvey: (b: SurveyRequest) =>
+    request("POST", "/api/onboarding/survey", okSchema as Parser<{ ok?: boolean; skippedPlacement?: boolean }>, b),
+  placementNext: (): Promise<PlacementNextResponse> =>
+    request("GET", "/api/onboarding/placement/next", placementNextResponseSchema),
+  placementAnswer: (b: PlacementAnswerRequest): Promise<PlacementAnswerResponse> =>
+    request("POST", "/api/onboarding/placement/answer", placementAnswerResponseSchema, b),
+  placementFinish: () => request("POST", "/api/onboarding/placement/finish", okSchema, {}),
+  onboardingResult: (): Promise<OnboardingResult> =>
+    request("GET", "/api/onboarding/result", onboardingResultSchema),
+  adjustPath: (b: PathAdjustRequest): Promise<LearningPath> =>
+    request("POST", "/api/onboarding/path", learningPathSchema, b),
 };

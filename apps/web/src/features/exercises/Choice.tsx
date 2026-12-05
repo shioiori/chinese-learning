@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Option, PracticeItem } from "@cl/shared";
 import { ErrorText, Feedback, OptionButton, SpeakButton, useAttempt, type ExerciseProps } from "./common";
-import { speak } from "../../lib/tts";
+import { speak, stopSpeaking } from "../../lib/tts";
 
 type McqItem = Extract<PracticeItem, { type: "mcq" }>;
 type ListeningItem = Extract<PracticeItem, { type: "listening" }>;
@@ -86,7 +86,10 @@ export function Listening({ item, onNext }: ExerciseProps<ListeningItem>) {
   // Tự phát một lần khi mở câu.
   useEffect(() => {
     const t = setTimeout(() => speak(item.tts), 250);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      stopSpeaking();
+    };
   }, [item.tts]);
 
   return (

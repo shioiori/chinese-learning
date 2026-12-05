@@ -23,3 +23,8 @@ export function speak(text: string, rate = 0.85): void {
   if (voice) u.voice = voice;
   synth.speak(u);
 }
+
+/** Dừng câu đang đọc (khi chuyển câu hoặc rời trang). */
+export function stopSpeaking(): void {
+  if (ttsSupported()) window.speechSynthesis.cancel();
+}

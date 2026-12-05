@@ -33,7 +33,8 @@ export const srsCards = sqliteTable(
   ],
 );
 
-export const USER_ITEM_STATUSES = ["new", "learning", "known", "mastered"] as const;
+/** probably_known: suy ra từ khảo sát (giai đoạn 5), cần kiểm tra lại nhanh trong vài tuần đầu. */
+export const USER_ITEM_STATUSES = ["new", "learning", "probably_known", "known", "mastered"] as const;
 
 export const userItems = sqliteTable(
   "user_items",

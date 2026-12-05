@@ -1,8 +1,11 @@
 import { changePasswordRequestSchema, PASSWORD_MIN_LENGTH } from "@cl/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { Field, FormError, SubmitButton } from "../components/form";
 import { useMe } from "../features/auth/auth";
+import { AdjustPathForm } from "../features/onboarding/AdjustPathForm";
+import { isOnboarded, useOnboardingStatus } from "../features/onboarding/onboarding";
 import { api, ApiRequestError } from "../lib/api";
 
 function ChangePasswordForm() {
@@ -76,6 +79,28 @@ function ChangePasswordForm() {
   );
 }
 
+function LearningPathSection() {
+  const status = useOnboardingStatus();
+  return (
+    <section className="max-w-xl rounded-lg border border-stone-200 bg-white p-6">
+      <h2 className="mb-3 font-semibold">Chỉnh lộ trình</h2>
+      {status.isPending ? (
+        <p className="text-sm text-stone-500">Đang tải…</p>
+      ) : isOnboarded(status.data) ? (
+        <AdjustPathForm />
+      ) : (
+        <p className="text-sm text-stone-500">
+          Chưa có lộ trình.{" "}
+          <Link to="/onboarding" className="text-red-700 underline underline-offset-2">
+            Làm khảo sát trình độ
+          </Link>{" "}
+          để dựng lộ trình trước.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function SettingsPage() {
   const user = useMe().data;
   if (!user) return null;
@@ -96,6 +121,8 @@ export function SettingsPage() {
           <dd>{user.telegramLinked ? "Đã kết nối" : <span className="text-stone-400">Chưa kết nối (giai đoạn 9)</span>}</dd>
         </dl>
       </section>
+
+      <LearningPathSection />
 
       <section className="max-w-md rounded-lg border border-stone-200 bg-white p-6">
         <h2 className="mb-3 font-semibold">Đổi mật khẩu</h2>

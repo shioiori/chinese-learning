@@ -1,14 +1,19 @@
 import { useMutation } from "@tanstack/react-query";
-import { useRef } from "react";
+import { createContext, useContext, useRef } from "react";
 import type { AttemptRequest, AttemptResponse, Word } from "@cl/shared";
 import { api } from "../../lib/api";
 import { speak, ttsSupported } from "../../lib/tts";
 
+/** Trang "Hôm nay" bọc các bài tập trong provider này để mọi câu trả lời gắn với phiên hằng ngày. */
+export const SessionIdContext = createContext<number | undefined>(undefined);
+
 /** Gửi câu trả lời, tự tính thời gian làm (ms) từ lúc component mount. */
 export function useAttempt() {
   const startedAt = useRef(Date.now());
+  const sessionId = useContext(SessionIdContext);
   const m = useMutation({
-    mutationFn: (b: AttemptRequest) => api.attempt({ ...b, timeMs: Math.min(Date.now() - startedAt.current, 3_600_000) }),
+    mutationFn: (b: AttemptRequest) =>
+      api.attempt({ ...b, sessionId, timeMs: Math.min(Date.now() - startedAt.current, 3_600_000) }),
   });
   return m;
 }

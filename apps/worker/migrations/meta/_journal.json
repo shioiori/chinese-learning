@@ -36,6 +36,20 @@
       "when": 1796397364269,
       "tag": "0004_content_3b",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796399619544,
+      "tag": "0005_onboarding",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796445914322,
+      "tag": "0006_daily_sessions",
+      "breakpoints": true
     }
   ]
 }

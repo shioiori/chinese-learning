@@ -1,15 +1,43 @@
-// Các job định kỳ. Hiện chỉ là khung; logic thật thêm ở giai đoạn 6 (sinh bài) và 9 (thông báo Telegram).
+// Các job định kỳ. Giai đoạn 6: sinh bài ngày mới. Nhắc bài 20:00 (Telegram) làm ở giai đoạn 9.
+import { APP_TIMEZONE } from "@cl/shared";
+import { ensureTodaySession } from "../services/session-planner";
 
 export const CRON_GENERATE_DAILY = "0 17 * * *"; // 00:00 VN
 export const CRON_EVENING_REMINDER = "0 13 * * *"; // 20:00 VN
 
-export async function runScheduled(cron: string, _env: Env): Promise<void> {
+function todayVN(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIMEZONE }).format(now);
+}
+
+/** Sinh phiên hôm nay cho mọi người dùng đã xong onboarding. Lỗi của một người không chặn người khác. */
+export async function generateDaily(db: D1Database, now = new Date()): Promise<{ ok: number; failed: number }> {
+  const { results } = await db
+    .prepare("SELECT user_id FROM user_progress WHERE placement_done = 1 AND current_path_id IS NOT NULL")
+    .all<{ user_id: number }>();
+  const date = todayVN(now);
+  let ok = 0;
+  let failed = 0;
+  for (const u of results) {
+    try {
+      await ensureTodaySession(db, u.user_id, date, now);
+      ok++;
+    } catch (err) {
+      failed++;
+      console.error(`[cron] generate-daily lỗi với user ${u.user_id}`, err);
+    }
+  }
+  return { ok, failed };
+}
+
+export async function runScheduled(cron: string, env: Env): Promise<void> {
   switch (cron) {
-    case CRON_GENERATE_DAILY:
-      console.log("[cron] generate-daily: chưa triển khai");
+    case CRON_GENERATE_DAILY: {
+      const r = await generateDaily(env.DB);
+      console.log(`[cron] generate-daily: ${r.ok} phiên, ${r.failed} lỗi`);
       return;
+    }
     case CRON_EVENING_REMINDER:
-      console.log("[cron] evening-reminder: chưa triển khai");
+      console.log("[cron] evening-reminder: chưa triển khai (giai đoạn 9)");
       return;
     default:
       console.warn(`[cron] không nhận ra lịch: ${cron}`);

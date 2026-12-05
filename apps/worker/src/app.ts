@@ -2,7 +2,9 @@ import { Hono } from "hono";
 import type { HealthResponse } from "@cl/shared";
 import { requireJsonForMutations } from "./middleware/auth";
 import { authRoutes } from "./routes/auth";
+import { onboardingRoutes } from "./routes/onboarding";
 import { practiceRoutes } from "./routes/practice";
+import { todayRoutes } from "./routes/today";
 
 export type AppEnv = { Bindings: Env };
 
@@ -24,6 +26,8 @@ app.get("/api/health", async (c) => {
 
 app.route("/api/auth", authRoutes);
 app.route("/api/practice", practiceRoutes);
+app.route("/api/onboarding", onboardingRoutes);
+app.route("/api/today", todayRoutes);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

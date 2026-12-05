@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3)
 
-> Trạng thái: **xong giai đoạn 2, 3, 3b và 4 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-04 (chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt; danh sách chữ Hán suy ra từ từ vựng).
+> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5 và 6 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Hôm nay" + cron 00:00 sinh bài; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -93,7 +93,7 @@ Bắt buộc làm ngay sau khi đăng ký, trước khi có bài tập hằng ng
 - Đã học tiếng Trung bao lâu, học ở đâu (tự học, trung tâm, đại học...).
 - Tự đánh giá cấp HSK hiện tại (chưa biết gì, HSK 1 ... HSK 5) và có chứng chỉ chưa.
 - **Mục tiêu**: cấp HSK muốn đạt (mặc định HSK 3) và **ngày dự thi** (nếu có).
-- Thời gian học mỗi ngày (10 / 20 / 30 / 45 phút).
+- Thời gian học mỗi ngày: **không hỏi trong khảo sát** (bỏ ngày 2026-12-05), mặc định **30 phút**; người dùng chỉnh ở trang lộ trình / Cài đặt (10 / 20 / 30 / 45 phút).
 - Kỹ năng tự thấy yếu nhất (nghe / từ vựng / ngữ pháp / đọc).
 
 Nếu chọn "chưa biết gì" thì bỏ qua phần B và bắt đầu từ HSK 1.
@@ -102,12 +102,14 @@ Nếu chọn "chưa biết gì" thì bỏ qua phần B và bắt đầu từ HSK
 - Bắt đầu ở cấp người dùng tự đánh giá. Trả lời đúng thì lên cấp, sai thì xuống cấp (adaptive, kiểu bậc thang), trong phạm vi HSK 1–5.
 - Trộn đủ 4 nhóm: **từ vựng** (chữ ↔ nghĩa), **nghe** (TTS), **ngữ pháp / sắp xếp câu**, **đọc hiểu câu ngắn**.
 - Câu hỏi lấy từ một **bộ đề placement cố định**, duyệt kỹ trước. Không sinh AI tại chỗ, để kết quả ổn định. Đã soạn ở giai đoạn 3b: 24 câu mỗi cấp (từ vựng 8, nghe 6, ngữ pháp 6, đọc 4; độ khó 1–3), tổng 120 câu (`placement-hsk{L}.json`). Bài 30–40 câu chỉ dùng một phần ngân hàng này.
+- **Đã làm (giai đoạn 5)**: mỗi bài 32 câu, chia theo kỹ năng từ vựng 10 / nghe 8 / ngữ pháp 8 / đọc 6, hỏi xen kẽ đều. Mỗi kỹ năng có bậc thang riêng: đúng thì câu sau lên 1 cấp, sai thì xuống 1 cấp. Trình độ một kỹ năng = cấp cao nhất có ≥ 2 câu và tỉ lệ đúng ≥ 60% (không cấp nào đủ 2 câu thì xét cả cấp chỉ có 1 câu; không đạt cấp nào = dưới HSK 1). Chấm trên server, có thể dừng giữa chừng và làm tiếp. Mỗi câu có nút **"Không biết, bỏ qua"**: tính là sai (bậc thang xuống cấp) và hiện đáp án, để người dùng không phải đoán bừa.
 - Từ vựng được kiểm tra theo **mẫu ngẫu nhiên có phân tầng** theo cấp và tần suất. Tỉ lệ đúng trên mẫu dùng để ước tính số từ đã biết ở từng cấp.
 
 ### 5.3 Kết quả
 - **Trình độ theo từng kỹ năng** (vd từ vựng HSK 3, nghe HSK 2, ngữ pháp HSK 2), và **trình độ tổng** là mức thấp nhất mà kỹ năng chính đạt được.
 - Từ trả lời đúng: đánh dấu `known`, đưa vào SRS với độ ổn định cao. Các từ cùng cấp nhưng tần suất cao hơn cũng được đánh dấu `probably_known` và kiểm tra lại nhanh trong vài tuần đầu.
-- Màn hình kết quả hiện trình độ, điểm mạnh / yếu và **lộ trình đề xuất**. Người dùng có thể chỉnh mục tiêu hoặc tốc độ trước khi xác nhận.
+- **Đã làm (giai đoạn 5)**: trình độ tổng = min(từ vựng, ngữ pháp). Từ trả lời đúng: thẻ `recog` độ ổn định 30 ngày. Từ suy ra `probably_known` (ước tính ~90% từ ở cấp dưới trình độ từ vựng, ~70% ở đúng cấp, ưu tiên tần suất cao; cấp có câu hỏi thì dùng tỉ lệ đúng thực tế; ước tính được ép đơn điệu: tỉ lệ cấp thấp không thấp hơn cấp cao hơn): độ ổn định 10 ngày, đến hạn rải đều trong tuần 1–3. Không ghi đè thẻ đã có, không hạ trạng thái `known`/`mastered`.
+- Màn hình kết quả hiện trình độ, điểm mạnh / yếu và **lộ trình đề xuất**. Người dùng chỉnh mục tiêu hoặc tốc độ trong **Cài đặt** (trang kết quả có link sang).
 
 ## 6. Lộ trình học cá nhân hoá
 
@@ -118,6 +120,11 @@ Nếu chọn "chưa biết gì" thì bỏ qua phần B và bắt đầu từ HSK
 - Nếu tốc độ cần thiết vượt quá khả năng thì cảnh báo, đề xuất lùi ngày thi hoặc tăng thời gian học.
 - **Lấp lỗ hổng trước**: những phần cấp dưới mà khảo sát cho thấy còn hổng (vd ngữ pháp HSK 2) được chèn vào trước hoặc xen kẽ với Unit của cấp hiện tại.
 - **Kỹ năng yếu** (từ khảo sát + phần tự đánh giá) được tăng trọng số trong bài tập hằng ngày.
+- **Đã làm (giai đoạn 5, `services/path-builder.ts`)**:
+  - Tốc độ mặc định / tối đa theo thời gian học: 10 phút 5/7, 20 phút 9/12, 30 phút 13/17, 45 phút 18/24 từ mới/ngày; tối thiểu 3. Có ngày thi thì tính theo số từ còn thiếu / số ngày còn lại, vượt mức tối đa thì cảnh báo.
+  - Unit lấp lỗ hổng: Unit ở cấp ≤ trình độ tổng còn ≥ 20% từ chưa biết, xếp trước. Unit chính: từ cấp trình độ + 1 đến cấp đích (đích tối thiểu là trình độ + 1, tối đa HSK 5); Unit đã biết ≥ 80% từ thì bỏ qua.
+  - Trọng số kỹ năng: gốc 1, +0,5 cho kỹ năng tự nhận yếu, +0,5 cho mỗi cấp thấp hơn trình độ tổng, tối đa 2.
+  - Trang `/path` hiện kết quả + lộ trình. Form chỉnh mục tiêu / ngày thi / thời gian / số từ mới nằm ở trang **Cài đặt** (`/settings`, mục "Chỉnh lộ trình"); mỗi lần chỉnh tạo phiên bản lộ trình mới (`learning_paths.version`). Các trang học yêu cầu xong onboarding.
 
 ### 6.2 Cấu trúc theo cấp
 - Mỗi Unit kết thúc bằng một bài kiểm tra Unit.
@@ -161,6 +168,12 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
 
   `user_items.status` chỉ tăng (new → learning → known → mastered), không bị hạ khi trả lời sai. Sắp xếp câu chấp nhận nhiều thứ tự đúng ngữ pháp (mỗi câu có danh sách đáp án thay thế). Tạm dùng 14 câu mẫu viết tay; giai đoạn 7 thay bằng `question_bank`.
 - **Ranh giới ngày** tính theo `Asia/Ho_Chi_Minh`.
+
+- **Đã làm (giai đoạn 6, `services/session-planner.ts`, `routes/today.ts`)**:
+  - Ngân sách = thời gian học × 2 câu/phút (20 phút = 40 câu). Ôn tập: thẻ `recog`/`listen` đến hạn, quá hạn lâu nhất trước, tối đa 60% (thẻ nhận diện luân phiên trắc nghiệm 60% / flashcard 40%, thẻ nghe → câu nghe). Ôn tồn quá trần thì quota từ mới giảm một nửa.
+  - Từ mới lấy theo thứ tự Unit trong lộ trình (bỏ từ đã có thẻ `recog` hoặc đã `known`/`probably_known`/`mastered`); mỗi từ mới = 1 flashcard + 1 câu nghe. Flashcard từ mới xếp đầu để làm quen, phần còn lại xáo trộn.
+  - Sắp xếp câu ~10% (tối thiểu 2, vẫn dùng 14 câu mẫu cho tới giai đoạn 7). Kỹ năng yếu = dạng bài (trắc nghiệm / nghe / sắp xếp) accuracy thấp nhất 7 ngày qua (cần ≥ 5 lượt và < 90%): thêm ~15% câu loại đó, lấy từ thẻ sắp đến hạn.
+  - `GET /api/today` sinh phiên lazily nếu cron chưa chạy (unique `(user_id, date)`, ngày theo giờ VN). Cron 17:00 UTC gọi `generateDaily` cho mọi người đã xong onboarding. `POST /api/practice/attempts` nhận thêm `sessionId`; một câu coi là xong khi có attempt gắn phiên, điểm = số câu đúng ngay lần đầu; làm hết thì `completed`. Chưa có tin Telegram (giai đoạn 9).
 
 ## 8. Theo dõi tiến độ (Dashboard)
 
@@ -295,10 +308,10 @@ Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`...
 | 1 | Khung dự án: monorepo, Vite + Hono + D1 + Drizzle, deploy "hello" lên Cloudflare | URL chạy được, CI deploy | 1 ngày |
 | 2 | Auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký | Đăng nhập được trên production | 1–2 ngày |
 | 3 | Seed từ vựng HSK 3.0 cấp 1–5 (đại cương 11/2025) + nghĩa EN (CC-CEDICT) + nghĩa VI (CVDICT) | Bảng `words` có 3497 từ | 1 ngày |
-| 3b | Ngữ pháp cấp 1–5, Unit theo chủ đề, danh sách chữ Hán; soạn **bộ đề placement** | D1 có đủ dữ liệu cho onboarding ✅ (xong local, chờ duyệt nội dung) | 2–3 ngày |
+| 3b | Ngữ pháp cấp 1–5, Unit theo chủ đề, danh sách chữ Hán; soạn **bộ đề placement** | D1 có đủ dữ liệu cho onboarding ✅ (xong local; duyệt nội dung sau khi xong mọi giai đoạn) | 2–3 ngày |
 | 4 | Component 4 dạng bài (flashcard, trắc nghiệm, nghe TTS, sắp xếp câu) + FSRS + attempts | Làm được từng dạng bài ✅ (xong local, trang `/practice`) | 3 ngày |
-| 5 | **Onboarding**: khảo sát phần A + bài kiểm tra thích ứng phần B + màn kết quả + **path builder** | Có lộ trình cá nhân sau khi đăng ký | 3 ngày |
-| 6 | Session planner theo lộ trình + trang "Hôm nay" + cron 00:00 | Có bài tập mỗi ngày | 2 ngày |
+| 5 | **Onboarding**: khảo sát phần A + bài kiểm tra thích ứng phần B + màn kết quả + **path builder** | Có lộ trình cá nhân sau khi đăng ký ✅ (xong local, trang `/onboarding`, `/path`) | 3 ngày |
+| 6 | Session planner theo lộ trình + trang "Hôm nay" + cron 00:00 | Có bài tập mỗi ngày ✅ (xong local, trang `/`) | 2 ngày |
 | 7 | AI sinh question bank (batch ban đêm) + validate | Bài tập đa dạng, không lặp | 2 ngày |
 | 8 | Dashboard tiến độ + hiệu chỉnh lộ trình hằng tuần | Theo dõi tiến độ đầy đủ | 2 ngày |
 | 9 | Thông báo: liên kết Telegram (deep link + webhook), `TelegramNotifier`, cron 20:00, tin hoàn thành, công tắc bật/tắt | Nhận tin Telegram thật | 1,5 ngày |

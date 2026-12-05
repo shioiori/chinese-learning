@@ -167,10 +167,10 @@ export const practiceResponseSchema = z.object({ items: z.array(practiceItemSche
 export type PracticeResponse = z.infer<typeof practiceResponseSchema>;
 
 export const attemptRequestSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("flashcard"), wordId: z.number().int(), rating: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]), timeMs: z.number().int().min(0).max(3_600_000).optional() }),
-  z.object({ type: z.literal("mcq"), wordId: z.number().int(), direction: z.enum(["hanzi_to_meaning", "meaning_to_hanzi"]), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional() }),
-  z.object({ type: z.literal("listening"), wordId: z.number().int(), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional() }),
-  z.object({ type: z.literal("reorder"), sentenceId: z.number().int(), tokens: z.array(z.string().max(50)).max(40), timeMs: z.number().int().min(0).max(3_600_000).optional() }),
+  z.object({ type: z.literal("flashcard"), wordId: z.number().int(), rating: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
+  z.object({ type: z.literal("mcq"), wordId: z.number().int(), direction: z.enum(["hanzi_to_meaning", "meaning_to_hanzi"]), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
+  z.object({ type: z.literal("listening"), wordId: z.number().int(), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
+  z.object({ type: z.literal("reorder"), sentenceId: z.number().int(), tokens: z.array(z.string().max(50)).max(40), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
 ]);
 export type AttemptRequest = z.infer<typeof attemptRequestSchema>;
 
@@ -186,6 +186,180 @@ export const attemptResponseSchema = z.object({
 });
 export type AttemptResponse = z.infer<typeof attemptResponseSchema>;
 
+// ───────────────────────── Bài tập hằng ngày (giai đoạn 6) ─────────────────────────
+
+export const DAILY_STATUSES = ["pending", "in_progress", "completed"] as const;
+
+export const todayResponseSchema = z.object({
+  session: z.object({
+    id: z.number(),
+    date: z.string(), // YYYY-MM-DD giờ VN
+    status: z.enum(DAILY_STATUSES),
+    total: z.number(),
+    done: z.number(),
+    /** Số câu đúng ngay lần đầu (trong các câu đã làm). */
+    correct: z.number(),
+    newWords: z.number(),
+    reviews: z.number(),
+  }),
+  /** Chỉ các câu chưa làm, theo thứ tự nên làm. */
+  items: z.array(practiceItemSchema),
+});
+export type TodayResponse = z.infer<typeof todayResponseSchema>;
+
+// ───────────────────────── Onboarding (giai đoạn 5) ─────────────────────────
+
+export const SKILL_KEYS = ["vocab", "listening", "grammar", "reading"] as const;
+export type SkillKey = (typeof SKILL_KEYS)[number];
+export const SKILL_LABELS: Record<SkillKey, string> = {
+  vocab: "Từ vựng",
+  listening: "Nghe",
+  grammar: "Ngữ pháp",
+  reading: "Đọc",
+};
+
+export const DAILY_MINUTES_OPTIONS = [10, 20, 30, 45] as const;
+export type DailyMinutesOption = (typeof DAILY_MINUTES_OPTIONS)[number];
+/** Khảo sát không hỏi thời gian học; mặc định 30 phút, chỉnh được ở trang lộ trình. */
+export const DEFAULT_DAILY_MINUTES = 30 satisfies DailyMinutesOption;
+
+export const STUDY_DURATIONS = ["none", "lt3m", "3to12m", "1to2y", "gt2y"] as const;
+export const STUDY_PLACES = ["self", "center", "university", "other"] as const;
+
+const dateString = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày không hợp lệ")
+  .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), "Ngày không hợp lệ");
+
+const dailyMinutesSchema = z.union([z.literal(10), z.literal(20), z.literal(30), z.literal(45)]);
+
+export const surveyRequestSchema = z.object({
+  studyDuration: z.enum(STUDY_DURATIONS),
+  studyPlace: z.enum(STUDY_PLACES),
+  /** 0 = chưa biết gì (bỏ qua phần B). */
+  selfLevel: z.number().int().min(0).max(5),
+  hasCertificate: z.boolean(),
+  targetLevel: z.number().int().min(1).max(5).default(DEFAULT_TARGET_LEVEL),
+  examDate: dateString.nullable().optional(),
+  dailyMinutes: dailyMinutesSchema.default(DEFAULT_DAILY_MINUTES),
+  weakSkill: z.enum(SKILL_KEYS),
+});
+export type SurveyRequest = z.input<typeof surveyRequestSchema>;
+export type SurveyAnswers = z.output<typeof surveyRequestSchema>;
+
+export const onboardingStatusSchema = z.object({
+  surveyDone: z.boolean(),
+  placementDone: z.boolean(),
+  hasPath: z.boolean(),
+});
+export type OnboardingStatus = z.infer<typeof onboardingStatusSchema>;
+
+export const placementQuestionSchema = z.discriminatedUnion("type", [
+  z.object({
+    id: z.number(),
+    skill: z.enum(SKILL_KEYS),
+    type: z.literal("mcq"),
+    level: z.number(),
+    prompt: z.string().optional(),
+    audio: z.string().optional(),
+    question: z.string(),
+    options: z.array(optionSchema),
+  }),
+  z.object({
+    id: z.number(),
+    skill: z.enum(SKILL_KEYS),
+    type: z.literal("reorder"),
+    level: z.number(),
+    question: z.string(),
+    tokens: z.array(z.string()),
+  }),
+]);
+export type PlacementQuestion = z.infer<typeof placementQuestionSchema>;
+
+const progressSchema = z.object({ answered: z.number(), total: z.number() });
+
+export const placementNextResponseSchema = z.discriminatedUnion("done", [
+  z.object({ done: z.literal(false), question: placementQuestionSchema, progress: progressSchema }),
+  z.object({ done: z.literal(true), progress: progressSchema }),
+]);
+export type PlacementNextResponse = z.infer<typeof placementNextResponseSchema>;
+
+export const placementAnswerRequestSchema = z.union([
+  z.object({ questionId: z.number().int(), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
+  z.object({
+    questionId: z.number().int(),
+    tokens: z.array(z.string().max(50)).max(40),
+    timeMs: z.number().int().min(0).max(3_600_000).optional(),
+  }),
+  /** Bấm "Không biết": tính là sai (bậc thang xuống cấp), không đoán bừa. */
+  z.object({
+    questionId: z.number().int(),
+    skipped: z.literal(true),
+    timeMs: z.number().int().min(0).max(3_600_000).optional(),
+  }),
+]);
+export type PlacementAnswerRequest = z.infer<typeof placementAnswerRequestSchema>;
+
+export const placementAnswerResponseSchema = z.object({
+  correct: z.boolean(),
+  correctOptionId: z.number().optional(),
+  correctTokens: z.array(z.string()).optional(),
+  progress: progressSchema,
+});
+export type PlacementAnswerResponse = z.infer<typeof placementAnswerResponseSchema>;
+
+export const pathUnitSchema = z.object({
+  unitId: z.number(),
+  code: z.string(),
+  level: z.number(),
+  title: z.string(),
+  kind: z.enum(["gap", "main"]),
+  newWords: z.number(),
+  grammar: z.number(),
+});
+export type PathUnit = z.infer<typeof pathUnitSchema>;
+
+export const learningPathSchema = z.object({
+  id: z.number(),
+  version: z.number(),
+  startLevel: z.number(),
+  targetLevel: z.number(),
+  targetDate: z.string().nullable(),
+  dailyMinutes: z.number(),
+  dailyNewQuota: z.number(),
+  units: z.array(pathUnitSchema),
+  skillWeights: z.record(z.enum(SKILL_KEYS), z.number()),
+  quota: z.object({
+    required: z.number().nullable(),
+    used: z.number(),
+    cap: z.number(),
+    warning: z.string().nullable(),
+  }),
+  totalNewWords: z.number(),
+  estFinishDate: z.string().nullable(),
+});
+export type LearningPath = z.infer<typeof learningPathSchema>;
+
+export const onboardingResultSchema = z.object({
+  overallLevel: z.number(),
+  skillLevels: z.record(z.enum(SKILL_KEYS), z.number()),
+  /** Ước tính số từ đã biết theo cấp ("1".."5"). */
+  estKnownWords: z.record(z.string(), z.number()),
+  /** Tổng số từ mới của từng cấp ("1".."5"). */
+  wordsPerLevel: z.record(z.string(), z.number()),
+  skippedPlacement: z.boolean(),
+  path: learningPathSchema,
+});
+export type OnboardingResult = z.infer<typeof onboardingResultSchema>;
+
+export const pathAdjustRequestSchema = z.object({
+  targetLevel: z.number().int().min(1).max(5),
+  targetDate: dateString.nullable(),
+  dailyMinutes: dailyMinutesSchema,
+  dailyNewQuota: z.number().int().min(1).max(50).nullable().optional(),
+});
+export type PathAdjustRequest = z.infer<typeof pathAdjustRequestSchema>;
+
 /** Mã lỗi API dùng chung (FE hiển thị thông điệp tiếng Việt theo mã). */
 export const API_ERROR_CODES = [
   "validation_error",
@@ -197,6 +371,7 @@ export const API_ERROR_CODES = [
   "too_many_attempts",
   "unauthorized",
   "not_found",
+  "conflict",
   "internal_error",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

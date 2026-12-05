@@ -1,0 +1,309 @@
+// Giai đoạn 6: sinh bài tập hằng ngày theo lộ trình. PLAN.md mục 7.
+// planItems() là hàm thuần (dễ test); ensureTodaySession() nạp dữ liệu và ghi daily_sessions.
+import type { ExerciseType } from "@cl/shared";
+import { sentencesForLevel } from "./sample-sentences";
+import type { PathJson } from "./path-builder";
+
+export type PlanItem = { type: ExerciseType; id: number; isNew: boolean };
+export type PlanJson = { version: 1; items: PlanItem[] };
+
+/** Số câu mỗi phút học (20 phút ≈ 40 câu). */
+export const ITEMS_PER_MINUTE = 2;
+export const REVIEW_SHARE = 0.6;
+export const REORDER_SHARE = 0.1;
+export const WEAK_SHARE = 0.15;
+/** Cần ít nhất ngần này lượt trả lời trong 7 ngày mới coi accuracy là đáng tin để chọn kỹ năng yếu. */
+export const MIN_ATTEMPTS_FOR_WEAK = 5;
+
+export type PlanInput = {
+  budget: number;
+  newQuota: number;
+  /** Thẻ đến hạn, quá hạn lâu nhất trước. */
+  due: { wordId: number; skill: "recog" | "listen" }[];
+  /** Từ mới theo thứ tự lộ trình (chưa có thẻ recog, chưa biết). */
+  newWordIds: number[];
+  /** Thẻ chưa đến hạn, sắp đến hạn nhất trước — nguồn bù cho kỹ năng yếu. */
+  upcoming: { wordId: number; skill: "recog" | "listen" }[];
+  /** Dạng bài có accuracy thấp nhất 7 ngày qua (null nếu chưa đủ dữ liệu). */
+  weakType: "mcq" | "listening" | "reorder" | null;
+  sentenceIds: number[];
+  /** Nguồn ngẫu nhiên, truyền vào để test. */
+  rand: () => number;
+};
+
+function shuffled<T>(arr: T[], rand: () => number): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
+  return a;
+}
+
+export function planItems(input: PlanInput): PlanItem[] {
+  const { budget, rand } = input;
+  const used = new Set<string>(); // `${type}-${id}` — mỗi dạng chỉ xuất hiện 1 lần cho mỗi từ / câu
+  const out: PlanItem[] = [];
+  const room = () => budget - out.length;
+  const add = (type: ExerciseType, id: number, isNew: boolean, bucket: PlanItem[]): boolean => {
+    const key = `${type}-${id}`;
+    if (used.has(key) || room() - bucket.length <= 0) return false;
+    used.add(key);
+    bucket.push({ type, id, isNew });
+    return true;
+  };
+
+  // 1. Ôn tập: tối đa 60% budget. Thẻ nhận diện luân phiên mcq (60%) / flashcard (40%); thẻ nghe → nghe.
+  const reviewCap = Math.floor(budget * REVIEW_SHARE);
+  const reviews: PlanItem[] = [];
+  for (const d of input.due) {
+    if (reviews.length >= reviewCap) break;
+    const type: ExerciseType = d.skill === "listen" ? "listening" : rand() < 0.6 ? "mcq" : "flashcard";
+    add(type, d.wordId, false, reviews);
+  }
+  out.push(...reviews);
+
+  // 2. Từ mới: mỗi từ = flashcard (làm quen) + nghe. Ôn tồn quá nhiều (vượt trần) thì giảm một nửa quota.
+  const backlog = input.due.length > reviewCap;
+  const quota = backlog ? Math.ceil(input.newQuota / 2) : input.newQuota;
+  const newWords = input.newWordIds.slice(0, Math.min(quota, Math.floor(room() / 2)));
+  const flashcards: PlanItem[] = [];
+  const listens: PlanItem[] = [];
+  for (const id of newWords) {
+    add("flashcard", id, true, flashcards);
+    add("listening", id, true, listens);
+  }
+
+  // 3. Sắp xếp câu: khoảng 10% budget, tối thiểu 2.
+  const reorders: PlanItem[] = [];
+  const reorderTarget = Math.max(2, Math.round(budget * REORDER_SHARE));
+  const reserved = flashcards.length + listens.length;
+  for (const id of input.sentenceIds) {
+    if (reorders.length >= reorderTarget || reorders.length + reserved >= room()) break;
+    add("reorder", id, false, reorders);
+  }
+
+  // 4. Kỹ năng yếu: thêm ~15% budget cho dạng bài yếu nhất, lấy từ thẻ chưa đến hạn.
+  const weak: PlanItem[] = [];
+  if (input.weakType) {
+    const target = Math.round(budget * WEAK_SHARE);
+    const taken = flashcards.length + listens.length + reorders.length;
+    if (input.weakType === "reorder") {
+      for (const id of input.sentenceIds) {
+        if (weak.length >= target || taken + weak.length >= room()) break;
+        add("reorder", id, false, weak);
+      }
+    } else {
+      const skill = input.weakType === "listening" ? "listen" : "recog";
+      for (const u of input.upcoming) {
+        if (weak.length >= target || taken + weak.length >= room()) break;
+        if (u.skill !== skill) continue;
+        add(input.weakType, u.wordId, false, weak);
+      }
+    }
+  }
+
+  // Thứ tự: từ mới (flashcard) trước để làm quen, phần còn lại xáo trộn.
+  return [...flashcards, ...shuffled([...reviews, ...listens, ...reorders, ...weak], rand)];
+}
+
+// ───────────────────────── Nạp dữ liệu + lưu ─────────────────────────
+
+type SkillRow = { item_id: number; skill: "recog" | "listen" };
+
+export type SessionRow = {
+  id: number;
+  date: string;
+  status: "pending" | "in_progress" | "completed";
+  plan_json: string;
+  score: number | null;
+  started_at: number | null;
+  completed_at: number | null;
+};
+
+const SESSION_COLS = "id, date, status, plan_json, score, started_at, completed_at";
+
+export function planKey(i: PlanItem): string {
+  return `${i.type}-${i.id}`;
+}
+
+async function loadPath(db: D1Database, userId: number) {
+  return db
+    .prepare(
+      `SELECT p.path_json, p.daily_new_quota, p.daily_minutes, up.current_unit_id
+       FROM user_progress up JOIN learning_paths p ON p.id = up.current_path_id
+       WHERE up.user_id = ? AND up.placement_done = 1`,
+    )
+    .bind(userId)
+    .first<{ path_json: string; daily_new_quota: number; daily_minutes: number; current_unit_id: number | null }>();
+}
+
+/** Từ mới theo thứ tự các Unit trong lộ trình: chưa có thẻ recog và chưa ở trạng thái đã biết. */
+async function loadNewWords(db: D1Database, userId: number, path: PathJson, limit: number) {
+  const unitIds = path.units.map((u) => u.unitId);
+  if (unitIds.length === 0 || limit <= 0) return [] as { wordId: number; unitId: number }[];
+  const { results } = await db
+    .prepare(
+      `SELECT ui.item_id AS word_id, ui.unit_id
+       FROM unit_items ui
+       WHERE ui.item_type = 'word' AND ui.unit_id IN (${unitIds.map(() => "?").join(",")})
+         AND NOT EXISTS (SELECT 1 FROM srs_cards c WHERE c.user_id = ? AND c.item_type = 'word' AND c.item_id = ui.item_id AND c.skill = 'recog')
+         AND NOT EXISTS (SELECT 1 FROM user_items x WHERE x.user_id = ? AND x.item_type = 'word' AND x.item_id = ui.item_id
+                         AND x.status IN ('known', 'probably_known', 'mastered'))`,
+    )
+    .bind(...unitIds, userId, userId)
+    .all<{ word_id: number; unit_id: number }>();
+  const rank = new Map(unitIds.map((id, i) => [id, i]));
+  // Sắp theo thứ tự Unit trong lộ trình; trong Unit giữ thứ tự order_no (chưa có thì theo id).
+  const order = await db
+    .prepare(`SELECT unit_id, item_id, order_no FROM unit_items WHERE item_type = 'word' AND unit_id IN (${unitIds.map(() => "?").join(",")})`)
+    .bind(...unitIds)
+    .all<{ unit_id: number; item_id: number; order_no: number }>();
+  const orderNo = new Map(order.results.map((r) => [`${r.unit_id}-${r.item_id}`, r.order_no]));
+  return results
+    .map((r) => ({ wordId: r.word_id, unitId: r.unit_id }))
+    .sort(
+      (a, b) =>
+        rank.get(a.unitId)! - rank.get(b.unitId)! ||
+        (orderNo.get(`${a.unitId}-${a.wordId}`) ?? 0) - (orderNo.get(`${b.unitId}-${b.wordId}`) ?? 0),
+    )
+    .slice(0, limit);
+}
+
+/** Dạng bài có accuracy thấp nhất trong 7 ngày qua (cần ≥ MIN_ATTEMPTS_FOR_WEAK lượt). */
+async function loadWeakType(db: D1Database, userId: number, nowSec: number): Promise<PlanInput["weakType"]> {
+  const { results } = await db
+    .prepare(
+      `SELECT exercise_type AS t, COUNT(*) AS n, SUM(correct) AS ok
+       FROM attempts WHERE user_id = ? AND created_at >= ? AND exercise_type IN ('mcq', 'listening', 'reorder')
+       GROUP BY exercise_type`,
+    )
+    .bind(userId, nowSec - 7 * 86_400)
+    .all<{ t: "mcq" | "listening" | "reorder"; n: number; ok: number }>();
+  let best: { t: "mcq" | "listening" | "reorder"; acc: number } | null = null;
+  for (const r of results) {
+    if (r.n < MIN_ATTEMPTS_FOR_WEAK) continue;
+    const acc = r.ok / r.n;
+    if (!best || acc < best.acc) best = { t: r.t, acc };
+  }
+  // Chỉ coi là yếu nếu thực sự chưa tốt; accuracy ≥ 90% thì khỏi dồn thêm.
+  return best && best.acc < 0.9 ? best.t : null;
+}
+
+export async function generatePlan(
+  db: D1Database,
+  userId: number,
+  now: Date,
+  rand: () => number = Math.random,
+): Promise<{ plan: PlanJson; currentUnitId: number | null } | null> {
+  const row = await loadPath(db, userId);
+  if (!row) return null; // chưa xong onboarding
+  const path = JSON.parse(row.path_json) as PathJson;
+  const budget = row.daily_minutes * ITEMS_PER_MINUTE;
+  const nowSec = Math.floor(now.getTime() / 1000);
+  const reviewCap = Math.floor(budget * REVIEW_SHARE);
+
+  const [dueRes, upcomingRes, weakType, overall] = await Promise.all([
+    // lấy dư 1 thẻ so với trần để biết có tồn đọng hay không
+    db
+      .prepare(
+        `SELECT item_id, skill FROM srs_cards
+         WHERE user_id = ? AND item_type = 'word' AND skill IN ('recog', 'listen') AND due_at <= ?
+         ORDER BY due_at LIMIT ?`,
+      )
+      .bind(userId, nowSec, reviewCap + 1)
+      .all<SkillRow>(),
+    db
+      .prepare(
+        `SELECT item_id, skill FROM srs_cards
+         WHERE user_id = ? AND item_type = 'word' AND skill IN ('recog', 'listen') AND due_at > ?
+         ORDER BY due_at LIMIT 40`,
+      )
+      .bind(userId, nowSec)
+      .all<SkillRow>(),
+    loadWeakType(db, userId, nowSec),
+    db.prepare("SELECT overall_level FROM placement_results WHERE user_id = ?").bind(userId).first<{ overall_level: number }>(),
+  ]);
+
+  // Mỗi từ mới tốn 2 câu (flashcard + nghe); lấy dư để planner tự cắt.
+  const newWords = await loadNewWords(db, userId, path, Math.min(row.daily_new_quota, Math.floor(budget / 2)));
+  const level = Math.min(5, Math.max(1, overall?.overall_level ?? 1));
+  const sentenceIds = shuffled(sentencesForLevel(level), rand).map((s) => s.id);
+
+  const items = planItems({
+    budget,
+    newQuota: row.daily_new_quota,
+    due: dueRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill })),
+    newWordIds: newWords.map((w) => w.wordId),
+    upcoming: upcomingRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill })),
+    weakType,
+    sentenceIds,
+    rand,
+  });
+  // Unit hiện tại = Unit của từ mới đầu tiên; hết từ mới thì giữ nguyên.
+  return { plan: { version: 1, items }, currentUnitId: newWords[0]?.unitId ?? row.current_unit_id };
+}
+
+/** Lấy phiên của ngày `date` (giờ VN); chưa có thì sinh. null = chưa xong onboarding. */
+export async function ensureTodaySession(
+  db: D1Database,
+  userId: number,
+  date: string,
+  now = new Date(),
+): Promise<SessionRow | null> {
+  const get = () =>
+    db.prepare(`SELECT ${SESSION_COLS} FROM daily_sessions WHERE user_id = ? AND date = ?`).bind(userId, date).first<SessionRow>();
+  const existing = await get();
+  if (existing) return existing;
+
+  const gen = await generatePlan(db, userId, now);
+  if (!gen) return null;
+  // ON CONFLICT: nếu cron và người dùng cùng sinh thì chỉ một bản được giữ.
+  await db.batch([
+    db
+      .prepare(`INSERT INTO daily_sessions (user_id, date, status, plan_json) VALUES (?, ?, 'pending', ?) ON CONFLICT (user_id, date) DO NOTHING`)
+      .bind(userId, date, JSON.stringify(gen.plan)),
+    db
+      .prepare("UPDATE user_progress SET current_unit_id = ?, updated_at = unixepoch() WHERE user_id = ?")
+      .bind(gen.currentUnitId, userId),
+  ]);
+  return get();
+}
+
+export type SessionProgress = { total: number; done: number; correct: number; doneKeys: Set<string> };
+
+/** Tiến độ phiên: một câu tính là xong khi có attempt gắn session_id; đúng/sai tính theo lần trả lời đầu. */
+export async function sessionProgress(db: D1Database, sessionId: number, plan: PlanJson): Promise<SessionProgress> {
+  const { results } = await db
+    .prepare("SELECT exercise_type, item_id, correct FROM attempts WHERE session_id = ? ORDER BY id")
+    .bind(sessionId)
+    .all<{ exercise_type: string; item_id: number; correct: number }>();
+  const first = new Map<string, boolean>();
+  for (const r of results) {
+    const key = `${r.exercise_type}-${r.item_id}`;
+    if (!first.has(key)) first.set(key, !!r.correct);
+  }
+  const planKeys = plan.items.map(planKey);
+  const doneKeys = new Set(planKeys.filter((k) => first.has(k)));
+  const correct = planKeys.filter((k) => first.get(k)).length;
+  return { total: planKeys.length, done: doneKeys.size, correct, doneKeys };
+}
+
+/** Gọi sau mỗi lượt trả lời có session: cập nhật in_progress / completed. Trả về true nếu vừa hoàn thành. */
+export async function advanceSession(db: D1Database, session: SessionRow, now: Date): Promise<boolean> {
+  if (session.status === "completed") return false;
+  const plan = JSON.parse(session.plan_json) as PlanJson;
+  const p = await sessionProgress(db, session.id, plan);
+  const sec = Math.floor(now.getTime() / 1000);
+  if (p.total > 0 && p.done >= p.total) {
+    await db
+      .prepare("UPDATE daily_sessions SET status = 'completed', score = ?, completed_at = ?, started_at = COALESCE(started_at, ?) WHERE id = ?")
+      .bind(p.correct, sec, sec, session.id)
+      .run();
+    return true;
+  }
+  if (session.status === "pending") {
+    await db.prepare("UPDATE daily_sessions SET status = 'in_progress', started_at = ? WHERE id = ?").bind(sec, session.id).run();
+  }
+  return false;
+}
