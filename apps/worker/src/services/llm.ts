@@ -204,18 +204,24 @@ export class WorkersAiClient implements LlmClient {
 }
 
 /**
+ * Phần env mà llmFromEnv đọc. LLM_PROVIDER để kiểu string (không phải literal sinh từ wrangler.jsonc)
+ * vì đổi nhà cung cấp bằng biến môi trường là cách dùng chủ định.
+ */
+export type LlmEnv = {
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+  LLM_PROVIDER?: string;
+  WORKERS_AI_MODEL?: string;
+  AI?: AiBinding;
+};
+
+/**
  * Tạo client từ env theo LLM_PROVIDER:
  * - "gemini": cần secret GEMINI_API_KEY (không có thì trả null — cron bỏ qua bước sinh câu).
  * - "workers-ai": dùng binding AI, model WORKERS_AI_MODEL.
  */
-export function llmFromEnv(env: Env): LlmClient | null {
-  const e = env as Env & {
-    GEMINI_API_KEY?: string;
-    GEMINI_MODEL?: string;
-    LLM_PROVIDER?: string;
-    WORKERS_AI_MODEL?: string;
-    AI?: AiBinding;
-  };
+export function llmFromEnv(env: LlmEnv): LlmClient | null {
+  const e = env;
   if (String(e.LLM_PROVIDER ?? "gemini").toLowerCase() === "workers-ai") {
     if (!e.AI) return null;
     return new WorkersAiClient(e.AI, e.WORKERS_AI_MODEL || DEFAULT_WORKERS_AI_MODEL);

@@ -291,8 +291,8 @@ describe("runQuestionGen", () => {
     );
     expect(r.calls).toBe(1);
     expect(r.errors).toEqual(["Gemini HTTP 500"]);
-    expect(llmFromEnv({ ...env, LLM_PROVIDER: "gemini", GEMINI_API_KEY: "" } as Env)).toBeNull();
-    expect(llmFromEnv({ ...env, LLM_PROVIDER: "gemini", GEMINI_API_KEY: "k" } as Env)?.model).toBe("gemini-2.5-flash");
+    expect(llmFromEnv({ ...env, LLM_PROVIDER: "gemini", GEMINI_API_KEY: "" })).toBeNull();
+    expect(llmFromEnv({ ...env, LLM_PROVIDER: "gemini", GEMINI_API_KEY: "k" })?.model).toBe("gemini-2.5-flash");
   });
 });
 
