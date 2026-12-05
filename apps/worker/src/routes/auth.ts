@@ -3,6 +3,7 @@ import {
   loginRequestSchema,
   parseIdentifier,
   registerRequestSchema,
+  updateProfileRequestSchema,
   type AuthConfigResponse,
   type MeResponse,
   type PublicUser,
@@ -163,4 +164,49 @@ authRoutes.post("/change-password", requireAuth, async (c) => {
   // Đăng xuất mọi thiết bị khác, giữ phiên hiện tại.
   await db.delete(sessions).where(and(eq(sessions.userId, user.id), ne(sessions.id, c.var.sessionId)));
   return c.json({ ok: true });
+});
+
+/** Sửa tên hiển thị / email. Đổi email cần mật khẩu hiện tại (email là tên đăng nhập thứ hai). */
+authRoutes.post("/profile", requireAuth, async (c) => {
+  const parsed = await parseBody(c.req.raw, updateProfileRequestSchema);
+  if (!parsed.ok) return c.json(parsed.body, parsed.status);
+  const { displayName, email, currentPassword } = parsed.data;
+  const user = c.var.user;
+  const db = getDb(c.env.DB);
+
+  if (email !== user.email) {
+    const acctKey = `user:${user.id}`;
+    if (await isLimited(c.env.KV, LOGIN_ACCOUNT_RULE, acctKey)) {
+      return c.json(apiError("too_many_attempts", "Thử lại sau 15 phút"), 429);
+    }
+    if (!currentPassword) {
+      return c.json(
+        apiError("password_required", "Nhập mật khẩu hiện tại để đổi email", {
+          currentPassword: "Nhập mật khẩu hiện tại để đổi email",
+        }),
+        400,
+      );
+    }
+    if (!(await verifyPassword(currentPassword, user.passwordHash, user.passwordSalt))) {
+      await hit(c.env.KV, LOGIN_ACCOUNT_RULE, acctKey);
+      return c.json(
+        apiError("invalid_credentials", "Mật khẩu hiện tại không đúng", {
+          currentPassword: "Mật khẩu hiện tại không đúng",
+        }),
+        400,
+      );
+    }
+    const byEmail = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.email, email), ne(users.id, user.id)))
+      .get();
+    if (byEmail) {
+      return c.json(apiError("email_taken", "Email đã được dùng", { email: "Email đã được dùng" }), 409);
+    }
+  }
+
+  const updated = await db.update(users).set({ displayName, email }).where(eq(users.id, user.id)).returning().get();
+  const body: MeResponse = { user: toPublicUser(updated) };
+  return c.json(body);
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Option, PracticeItem } from "@cl/shared";
 import { ErrorText, Feedback, OptionButton, ReportButton, SpeakButton, useAttempt, type ExerciseProps } from "./common";
+import { HanziBox } from "./Flashcard";
 import { speak, stopSpeaking } from "../../lib/tts";
 
 type McqItem = Extract<PracticeItem, { type: "mcq" }>;
@@ -58,8 +59,8 @@ export function Mcq({ item, onNext }: ExerciseProps<McqItem>) {
   return (
     <div className="space-y-6">
       <div className="space-y-2 text-center">
-        <p className="text-sm text-stone-500">{toMeaning ? "Chọn nghĩa đúng" : "Chọn chữ Hán đúng"}</p>
-        <div className={toMeaning ? "text-5xl font-semibold" : "text-2xl font-medium"}>{item.prompt}</div>
+        <p className="text-sm text-ink-500">{toMeaning ? "Chọn nghĩa đúng" : "Chọn chữ Hán đúng"}</p>
+        {toMeaning ? <HanziBox text={item.prompt} /> : <div className="text-2xl font-medium">{item.prompt}</div>}
       </div>
       <Options
         options={item.options}
@@ -96,13 +97,13 @@ export function Listening({ item, onNext }: ExerciseProps<ListeningItem>) {
   return (
     <div className="space-y-6">
       <div className="space-y-3 text-center">
-        <p className="text-sm text-stone-500">Nghe và chọn từ đúng</p>
+        <p className="text-sm text-ink-500">Nghe và chọn từ đúng</p>
         <div className="flex justify-center gap-2">
           <SpeakButton text={item.tts} label="🔊 Nghe lại" />
           <button
             type="button"
             onClick={() => speak(item.tts, 0.6)}
-            className="rounded-md border border-stone-300 px-3 py-1 text-sm hover:bg-stone-100"
+            className="btn btn-secondary btn-sm"
           >
             🐢 Chậm
           </button>
@@ -135,7 +136,7 @@ export function FillBlank({ item, onNext }: ExerciseProps<FillBlankItem>) {
   return (
     <div className="space-y-6">
       <div className="space-y-2 text-center">
-        <p className="text-sm text-stone-500">Chọn từ đúng điền vào chỗ trống</p>
+        <p className="text-sm text-ink-500">Chọn từ đúng điền vào chỗ trống</p>
         <div className="text-3xl leading-relaxed">{item.sentence}</div>
       </div>
       <Options
@@ -155,7 +156,7 @@ export function FillBlank({ item, onNext }: ExerciseProps<FillBlankItem>) {
           {full && (
             <div className="space-y-1 text-center">
               <p className="text-2xl">{full}</p>
-              {res.translation && <p className="text-stone-600">“{res.translation}”</p>}
+              {res.translation && <p className="text-ink-600">“{res.translation}”</p>}
               <div className="flex justify-center gap-2 pt-1">
                 <SpeakButton text={full} />
                 <ReportButton questionId={item.questionId} />

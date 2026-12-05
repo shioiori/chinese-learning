@@ -15,12 +15,13 @@ import { Reorder } from "../features/exercises/Reorder";
 import { PrimaryButton } from "../features/exercises/common";
 import { speak } from "../lib/tts";
 
-const TYPES: { type: ExerciseType; label: string; desc: string }[] = [
-  { type: "flashcard", label: "Flashcard", desc: "Xem chữ, tự nhớ, tự chấm" },
-  { type: "mcq", label: "Trắc nghiệm", desc: "Chữ Hán ↔ nghĩa" },
-  { type: "listening", label: "Nghe", desc: "Nghe và chọn chữ" },
-  { type: "reorder", label: "Sắp xếp câu", desc: "Ghép câu đúng thứ tự" },
-  { type: "fill_blank", label: "Điền từ", desc: "Chọn từ đúng cho chỗ trống" },
+/** glyph: chữ Hán to làm "ảnh bìa" cho thẻ dạng bài. */
+const TYPES: { type: ExerciseType; label: string; desc: string; glyph: string }[] = [
+  { type: "flashcard", label: "Flashcard", desc: "Xem chữ, tự nhớ, tự chấm", glyph: "卡" },
+  { type: "mcq", label: "Trắc nghiệm", desc: "Chữ Hán ↔ nghĩa", glyph: "选" },
+  { type: "listening", label: "Nghe", desc: "Nghe và chọn chữ", glyph: "听" },
+  { type: "reorder", label: "Sắp xếp câu", desc: "Ghép câu đúng thứ tự", glyph: "排" },
+  { type: "fill_blank", label: "Điền từ", desc: "Chọn từ đúng cho chỗ trống", glyph: "填" },
 ];
 
 function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: boolean) => void }) {
@@ -39,25 +40,25 @@ function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: bool
 }
 
 function NewBadge() {
-  return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">Mới</span>;
+  return <span className="chip bg-amber-100 text-amber-800">Mới</span>;
 }
 
 /** Một dòng từ: chữ Hán (bấm để nghe), pinyin, nghĩa. */
 function WordRow({ word, isNew, action }: { word: Word; isNew: boolean; action?: ReactNode }) {
   return (
-    <li className="flex items-center gap-4 px-4 py-3">
+    <li className="flex items-center gap-3 px-4 py-3 sm:gap-4">
       <button
         type="button"
         onClick={() => speak(word.hanzi)}
         title="Nghe phát âm"
-        className="text-2xl font-medium hover:text-red-600"
+        className="w-10 shrink-0 text-2xl font-medium hover:text-son-600 sm:w-auto"
         lang="zh-CN"
       >
         {word.hanzi}
       </button>
       <div className="min-w-0 flex-1">
-        <div className="text-sm text-red-700">{word.pinyin}</div>
-        <div className="truncate text-sm text-stone-700">{word.meaning}</div>
+        <div className="text-sm font-medium text-son-700">{word.pinyin}</div>
+        <div className="line-clamp-2 text-sm text-ink-700">{word.meaning}</div>
       </div>
       {isNew && <NewBadge />}
       {action}
@@ -80,8 +81,8 @@ function LessonPreview({
   const byQuestion = type === "reorder" || type === "fill_blank";
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-sm text-stone-500">
-        <button type="button" onClick={onExit} className="hover:text-red-600">
+      <div className="flex items-center justify-between text-sm text-ink-500">
+        <button type="button" onClick={onExit} className="hover:text-son-600">
           ← Thoát
         </button>
         <span>{preview.length} mục</span>
@@ -91,25 +92,25 @@ function LessonPreview({
           {byQuestion ? "Từ / ngữ pháp trọng tâm của lượt này" : "Các từ sẽ học trong lượt này"}
         </h2>
         {byQuestion && preview.length > 0 && (
-          <p className="text-sm text-stone-500">Mỗi câu trong lượt luyện một mục dưới đây.</p>
+          <p className="text-sm text-ink-500">Mỗi câu trong lượt luyện một mục dưới đây.</p>
         )}
       </div>
       {preview.length > 0 ? (
-        <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white shadow-sm">
+        <ul className="divide-y divide-ink-200 card">
           {preview.map((e) =>
             e.kind === "word" ? (
               <WordRow key={`w-${e.word.id}`} word={e.word} isNew={e.isNew} />
             ) : (
               <li key={`g-${e.id}`} className="px-4 py-3">
-                <div className="text-xs font-medium uppercase text-stone-400">Ngữ pháp</div>
+                <div className="text-xs font-medium uppercase text-ink-400">Ngữ pháp</div>
                 <div className="font-medium">{e.title}</div>
-                {e.structure && <div className="text-sm text-red-700">{e.structure}</div>}
+                {e.structure && <div className="text-sm text-son-700">{e.structure}</div>}
               </li>
             ),
           )}
         </ul>
       ) : (
-        <p className="text-sm text-stone-500">Các câu trong lượt này chưa gắn từ hay điểm ngữ pháp mục tiêu.</p>
+        <p className="text-sm text-ink-500">Các câu trong lượt này chưa gắn từ hay điểm ngữ pháp mục tiêu.</p>
       )}
       <div className="flex justify-end">
         <PrimaryButton onClick={onStart}>Bắt đầu</PrimaryButton>
@@ -130,18 +131,18 @@ function UpcomingWords({ level }: { level: HskLevel }) {
     <section className="space-y-2">
       <div>
         <h2 className="font-semibold">Từ sắp học (HSK {level})</h2>
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-ink-500">
           Từ nào đã biết thì đánh dấu để bỏ qua; từ khác sẽ được đưa vào thay. Từ đã đánh dấu chỉ thỉnh thoảng được ôn lại.
         </p>
       </div>
       {q.isPending ? (
-        <p className="text-sm text-stone-500">Đang tải…</p>
+        <p className="text-sm text-ink-500">Đang tải…</p>
       ) : q.isError ? (
-        <p className="text-sm text-red-600">{q.error.message}</p>
+        <p className="text-sm text-son-600">{q.error.message}</p>
       ) : q.data.words.length === 0 ? (
-        <p className="text-sm text-stone-500">Không còn từ nào cần học ở cấp này.</p>
+        <p className="text-sm text-ink-500">Không còn từ nào cần học ở cấp này.</p>
       ) : (
-        <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white shadow-sm">
+        <ul className="divide-y divide-ink-200 card">
           {q.data.words.map(({ word, isNew }) => (
             <WordRow
               key={word.id}
@@ -152,16 +153,24 @@ function UpcomingWords({ level }: { level: HskLevel }) {
                   type="button"
                   disabled={mark.isPending}
                   onClick={() => mark.mutate(word.id)}
-                  className="shrink-0 rounded-md border border-stone-300 px-2 py-1 text-xs hover:border-green-600 hover:text-green-700 disabled:opacity-50"
+                  title="Đánh dấu là từ đã học"
+                  className="btn btn-sm shrink-0 border border-ink-300 bg-surface text-xs hover:border-green-600 hover:text-green-700"
                 >
-                  {mark.isPending && mark.variables === word.id ? "Đang lưu…" : "Đánh dấu là từ đã học"}
+                  {mark.isPending && mark.variables === word.id ? (
+                    "Đang lưu…"
+                  ) : (
+                    <>
+                      <span className="sm:hidden">Đã biết</span>
+                      <span className="hidden sm:inline">Đánh dấu là từ đã học</span>
+                    </>
+                  )}
                 </button>
               }
             />
           ))}
         </ul>
       )}
-      {mark.isError && <p className="text-sm text-red-600">{mark.error.message}</p>}
+      {mark.isError && <p className="text-sm text-son-600">{mark.error.message}</p>}
     </section>
   );
 }
@@ -186,8 +195,8 @@ function Session({
   // Xem danh sách từ của lượt trước, bấm "Bắt đầu" mới vào học.
   const [started, setStarted] = useState(false);
 
-  if (q.isPending || q.isRefetching) return <p className="text-center text-stone-500">Đang tải…</p>;
-  if (q.isError) return <p className="text-center text-red-600">{q.error.message}</p>;
+  if (q.isPending || q.isRefetching) return <p className="text-center text-ink-500">Đang tải…</p>;
+  if (q.isError) return <p className="text-center text-son-600">{q.error.message}</p>;
 
   const items = q.data.items;
   if (items.length === 0) {
@@ -215,7 +224,7 @@ function Session({
           <button
             type="button"
             onClick={onExit}
-            className="rounded-md border border-stone-300 px-4 py-2 hover:bg-stone-100"
+            className="btn btn-secondary"
           >
             Chọn dạng khác
           </button>
@@ -237,19 +246,19 @@ function Session({
   const item = items[index]!;
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between text-sm text-stone-500">
-        <button type="button" onClick={onExit} className="hover:text-red-600">
+      <div className="flex items-center justify-between text-sm text-ink-500">
+        <button type="button" onClick={onExit} className="hover:text-son-600">
           ← Thoát
         </button>
         <span>
           {index + 1}/{items.length}
-          {item.isNew && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Mới</span>}
+          {item.isNew && <span className="ml-2 chip bg-amber-100 text-amber-800">Mới</span>}
         </span>
       </div>
-      <div className="h-1 overflow-hidden rounded bg-stone-200">
-        <div className="h-full bg-red-600 transition-all" style={{ width: `${(index / items.length) * 100}%` }} />
+      <div className="h-1 overflow-hidden rounded bg-ink-200">
+        <div className="h-full bg-son-600 transition-all" style={{ width: `${(index / items.length) * 100}%` }} />
       </div>
-      <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+      <div className={item.type === "flashcard" ? "" : "card p-5 sm:p-6"}>
         <ItemView
           key={`${item.key}-${index}`}
           item={item}
@@ -273,20 +282,15 @@ export function PracticePage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Luyện tập</h1>
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-stone-600">Cấp HSK:</span>
-        {HSK_LEVELS.map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => setLevel(l)}
-            className={`rounded-md border px-3 py-1 text-sm ${
-              l === level ? "border-red-600 bg-red-600 text-white" : "border-stone-300 bg-white hover:bg-stone-100"
-            }`}
-          >
-            {l}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-sm text-ink-600">Cấp HSK</span>
+        <div className="seg" role="group" aria-label="Cấp HSK">
+          {HSK_LEVELS.map((l) => (
+            <button key={l} type="button" aria-pressed={l === level} onClick={() => setLevel(l)} className="seg-item w-10">
+              {l}
+            </button>
+          ))}
+        </div>
       </div>
       <UpcomingWords level={level} />
       <h2 className="font-semibold">Chọn dạng bài</h2>
@@ -299,10 +303,15 @@ export function PracticePage() {
               setRun((r) => r + 1);
               setType(t.type);
             }}
-            className="rounded-xl border border-stone-200 bg-white p-4 text-left shadow-sm hover:border-red-400"
+            className="card group flex items-center gap-4 p-4 text-left transition-colors hover:border-son-400"
           >
-            <div className="font-semibold">{t.label}</div>
-            <div className="text-sm text-stone-500">{t.desc}</div>
+            <span lang="zh-CN" aria-hidden="true" className="text-4xl text-son-600 transition-transform group-hover:-translate-y-0.5">
+              {t.glyph}
+            </span>
+            <span>
+              <span className="block font-semibold">{t.label}</span>
+              <span className="block text-sm text-ink-500">{t.desc}</span>
+            </span>
           </button>
         ))}
       </div>

@@ -9,8 +9,8 @@ export function OnboardingPage() {
   const refresh = useRefreshOnboarding();
   const navigate = useNavigate();
 
-  if (status.isPending) return <p className="text-stone-500">Đang tải…</p>;
-  if (status.isError) return <p className="text-red-600">Không tải được trạng thái: {status.error.message}</p>;
+  if (status.isPending) return <p className="text-ink-500">Đang tải…</p>;
+  if (status.isError) return <p className="text-son-600">Không tải được trạng thái: {status.error.message}</p>;
   const s = status.data;
 
   if (!s.surveyDone) return <SurveyForm onDone={() => void refresh()} />;

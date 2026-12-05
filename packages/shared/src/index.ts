@@ -65,8 +65,10 @@ const emailSchema = z
   .refine(isEmail, "Email không hợp lệ");
 
 /** Đăng ký: tên hiển thị, tên đăng nhập, email, mật khẩu — tất cả bắt buộc. Không lưu SĐT. */
+const displayNameSchema = z.string().trim().min(1, "Nhập tên hiển thị").max(50, "Tên tối đa 50 ký tự");
+
 export const registerRequestSchema = z.object({
-  displayName: z.string().trim().min(1, "Nhập tên hiển thị").max(50, "Tên tối đa 50 ký tự"),
+  displayName: displayNameSchema,
   username: usernameSchema,
   email: emailSchema,
   password: passwordSchema,
@@ -84,6 +86,14 @@ export const changePasswordRequestSchema = z.object({
   newPassword: passwordSchema,
 });
 export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
+
+/** Sửa tài khoản trong Cài đặt: tên hiển thị + email. Đổi email (dùng để đăng nhập) phải nhập mật khẩu hiện tại. */
+export const updateProfileRequestSchema = z.object({
+  displayName: displayNameSchema,
+  email: emailSchema,
+  currentPassword: z.string().max(PASSWORD_MAX_LENGTH).optional(),
+});
+export type UpdateProfileRequest = z.input<typeof updateProfileRequestSchema>;
 
 export const publicUserSchema = z.object({
   id: z.number(),

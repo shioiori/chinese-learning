@@ -28,7 +28,7 @@ function AdjustForm({ p, justSaved, onSaved }: { p: LearningPath; justSaved: boo
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-ink-500">
         Hiện tại: HSK {p.targetLevel} · {p.dailyMinutes} phút/ngày · {p.dailyNewQuota} từ mới/ngày (lộ trình phiên bản{" "}
         {p.version}). Mỗi lần dựng lại sẽ tạo phiên bản mới.
       </p>
@@ -44,10 +44,10 @@ function AdjustForm({ p, justSaved, onSaved }: { p: LearningPath; justSaved: boo
             value={date}
             min={tomorrowStr()}
             onChange={(e) => setDate(e.target.value)}
-            className="rounded-md border border-stone-300 bg-white px-3 py-1.5"
+            className="border-0 border-b-2 border-ink-300 bg-transparent px-0.5 py-1.5 outline-none focus:border-son-600 focus-visible:outline-none"
           />
           {date && (
-            <button type="button" onClick={() => setDate("")} className="text-sm text-stone-500 hover:text-red-600">
+            <button type="button" onClick={() => setDate("")} className="text-sm text-ink-500 hover:text-son-600">
               Xoá
             </button>
           )}
@@ -66,7 +66,7 @@ function AdjustForm({ p, justSaved, onSaved }: { p: LearningPath; justSaved: boo
           value={quota}
           placeholder={String(p.dailyNewQuota)}
           onChange={(e) => setQuota(e.target.value)}
-          className="w-28 rounded-md border border-stone-300 bg-white px-3 py-1.5"
+          className="w-28 border-0 border-b-2 border-ink-300 bg-transparent px-0.5 py-1.5 outline-none focus:border-son-600 focus-visible:outline-none"
         />
       </div>
       <FormError message={quotaInvalid ? "Số từ mới phải là số nguyên 1–50." : adjust.error?.message} />
@@ -90,8 +90,8 @@ export function AdjustPathForm() {
   const result = useOnboardingResult();
   // Giữ ở đây vì AdjustForm được mount lại (key = version) sau mỗi lần dựng lại.
   const [savedVersion, setSavedVersion] = useState<number | null>(null);
-  if (result.isPending) return <p className="text-sm text-stone-500">Đang tải…</p>;
-  if (result.isError) return <p className="text-sm text-red-600">Không tải được lộ trình: {result.error.message}</p>;
+  if (result.isPending) return <p className="text-sm text-ink-500">Đang tải…</p>;
+  if (result.isError) return <p className="text-sm text-son-600">Không tải được lộ trình: {result.error.message}</p>;
   const p = result.data.path;
   return <AdjustForm key={p.version} p={p} justSaved={savedVersion === p.version} onSaved={setSavedVersion} />;
 }

@@ -32,8 +32,8 @@ export function isOnboarded(s: { placementDone: boolean; hasPath: boolean } | un
 /** Bắt buộc làm khảo sát trình độ trước khi vào các trang học (PLAN.md mục 5). Dùng bên trong RequireAuth. */
 export function RequireOnboarded({ children }: { children: ReactNode }) {
   const status = useOnboardingStatus();
-  if (status.isPending) return <p className="text-stone-500">Đang tải…</p>;
-  if (status.isError) return <p className="text-red-600">Không tải được trạng thái khảo sát: {status.error.message}</p>;
+  if (status.isPending) return <p className="text-ink-500">Đang tải…</p>;
+  if (status.isError) return <p className="text-son-600">Không tải được trạng thái khảo sát: {status.error.message}</p>;
   if (!isOnboarded(status.data)) return <Navigate to="/onboarding" replace />;
   return children;
 }

@@ -41,11 +41,11 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Mỗi ngày</h1>
-        <p className="text-sm text-stone-500">{session.date}</p>
+        <p className="text-sm text-ink-500">{session.date}</p>
       </div>
       <AvailableTests compact />
       <ReviewUnitsList />
-      <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+      <div className="space-y-4 card p-5 sm:p-6">
         {finished ? (
           <div className="space-y-2 text-center">
             <p className="text-2xl font-semibold">Xong bài hôm nay! 🎉</p>
@@ -53,33 +53,33 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
               Đúng ngay lần đầu <b>{session.correct}</b>/{session.total} câu
             </p>
             {relearned > 0 && (
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-ink-600">
                 Đã luyện lại {relearned} câu sai cho đến khi đúng {RETRY_STREAK} lần liên tiếp.
               </p>
             )}
-            <p className="text-sm text-stone-500">Bài ngày mới sẽ có từ 00:00. Bạn vẫn có thể luyện thêm ở trang Luyện tập.</p>
-            <Link to="/practice" className="inline-block rounded-md border border-stone-300 px-4 py-2 hover:bg-stone-100">
+            <p className="text-sm text-ink-500">Bài ngày mới sẽ có từ 00:00. Bạn vẫn có thể luyện thêm ở trang Luyện tập.</p>
+            <Link to="/practice" className="btn btn-secondary">
               Luyện thêm
             </Link>
           </div>
         ) : (
           <>
-            <ul className="grid grid-cols-3 gap-3 text-center">
-              <li>
-                <div className="text-2xl font-semibold">{session.total - session.done}</div>
-                <div className="text-xs text-stone-500">câu còn lại</div>
+            <ul className="grid grid-cols-3 gap-2 text-center sm:gap-3">
+              <li className="rounded-xl bg-son-50 px-2 py-3">
+                <div className="text-3xl font-semibold text-son-700">{session.total - session.done}</div>
+                <div className="text-xs text-son-800">câu còn lại</div>
               </li>
-              <li>
-                <div className="text-2xl font-semibold">{session.newWords}</div>
-                <div className="text-xs text-stone-500">từ mới</div>
+              <li className="rounded-xl bg-ink-50 px-2 py-3">
+                <div className="text-3xl font-semibold">{session.newWords}</div>
+                <div className="text-xs text-ink-500">từ mới</div>
               </li>
-              <li>
-                <div className="text-2xl font-semibold">{session.reviews}</div>
-                <div className="text-xs text-stone-500">câu ôn tập</div>
+              <li className="rounded-xl bg-ink-50 px-2 py-3">
+                <div className="text-3xl font-semibold">{session.reviews}</div>
+                <div className="text-xs text-ink-500">câu ôn tập</div>
               </li>
             </ul>
-            <div className="h-1.5 overflow-hidden rounded bg-stone-200">
-              <div className="h-full bg-red-600" style={{ width: `${pct}%` }} />
+            <div className="h-1.5 overflow-hidden rounded-full bg-ink-200">
+              <div className="h-full bg-son-600" style={{ width: `${pct}%` }} />
             </div>
             {retrying > 0 && (
               <p className="text-center text-sm text-amber-700">
@@ -87,10 +87,12 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
               </p>
             )}
             {session.total === 0 ? (
-              <p className="text-center text-stone-600">Hôm nay chưa có câu nào. Hãy thử trang Luyện tập.</p>
+              <p className="text-center text-ink-600">Hôm nay chưa có câu nào. Hãy thử trang Luyện tập.</p>
             ) : (
               <div className="text-center">
-                <PrimaryButton onClick={onStart}>{session.attempted > 0 ? "Tiếp tục" : "Bắt đầu"}</PrimaryButton>
+                <PrimaryButton onClick={onStart} className="w-full sm:w-auto sm:min-w-48">
+                  {session.attempted > 0 ? "Tiếp tục" : "Bắt đầu"}
+                </PrimaryButton>
               </div>
             )}
           </>
@@ -148,25 +150,26 @@ function Runner({ data, onExit }: { data: TodayResponse; onExit: () => void }) {
   return (
     <SessionIdContext.Provider value={snap.session.id}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between text-sm text-stone-500">
-          <button type="button" onClick={exit} className="hover:text-red-600">
+        <div className="flex items-center justify-between text-sm text-ink-500">
+          <button type="button" onClick={exit} className="hover:text-son-600">
             ← Tạm dừng
           </button>
           <span>
             Đã qua {done}/{total}
             {need > 0 ? (
-              <span className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-orange-800">
+              <span className="ml-2 chip bg-orange-100 text-orange-800">
                 Luyện lại · cần đúng {need} lần nữa
               </span>
             ) : (
-              item.isNew && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Mới</span>
+              item.isNew && <span className="ml-2 chip bg-amber-100 text-amber-800">Mới</span>
             )}
           </span>
         </div>
-        <div className="h-1 overflow-hidden rounded bg-stone-200">
-          <div className="h-full bg-red-600 transition-all" style={{ width: `${(done / total) * 100}%` }} />
+        <div className="h-1 overflow-hidden rounded bg-ink-200">
+          <div className="h-full bg-son-600 transition-all" style={{ width: `${(done / total) * 100}%` }} />
         </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+        {/* Flashcard đã có khung thẻ riêng, không bọc thêm card. */}
+        <div className={item.type === "flashcard" ? "" : "card p-5 sm:p-6"}>
           {/* seq trong key: hỏi lại cùng câu thì component được dựng mới (xoá đáp án cũ). */}
           <ItemView key={`${item.key}#${queue[0]!.seq}`} item={item} onNext={answered} />
         </div>
@@ -191,8 +194,8 @@ export function TodayPage() {
     void navigate(location.pathname, { replace: true, state: null });
   }, [autoStart, q.data, navigate, location.pathname]);
 
-  if (q.isPending) return <p className="text-center text-stone-500">Đang tải bài hôm nay…</p>;
-  if (q.isError) return <p className="text-center text-red-600">{q.error.message}</p>;
+  if (q.isPending) return <p className="text-center text-ink-500">Đang tải bài hôm nay…</p>;
+  if (q.isError) return <p className="text-center text-son-600">{q.error.message}</p>;
 
   return running ? (
     <Runner data={q.data} onExit={() => setRunning(false)} />

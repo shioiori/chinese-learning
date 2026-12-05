@@ -11,14 +11,14 @@ function ProgressBar({ answered, total }: { answered: number; total: number }) {
   const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-xs text-stone-500">
+      <div className="flex justify-between text-xs text-ink-500">
         <span>
           Câu {Math.min(answered + 1, total)} / {total}
         </span>
         <span>{pct}%</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-stone-200">
-        <div className="h-full bg-red-500 transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-2 overflow-hidden rounded-full bg-ink-200">
+        <div className="h-full bg-son-500 transition-all" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -60,26 +60,26 @@ export function McqQuestion({
               <button
                 type="button"
                 onClick={() => speak(q.audio!)}
-                className="rounded-md border border-stone-300 px-4 py-2 hover:bg-stone-100"
+                className="btn btn-secondary"
               >
                 🔊 Nghe lại
               </button>
               <button
                 type="button"
                 onClick={() => speak(q.audio!, 0.6)}
-                className="rounded-md border border-stone-300 px-4 py-2 hover:bg-stone-100"
+                className="btn btn-secondary"
                 title="Đọc chậm"
               >
                 🐢
               </button>
             </>
           ) : (
-            <span className="text-sm text-stone-400">(Trình duyệt không hỗ trợ đọc)</span>
+            <span className="text-sm text-ink-400">(Trình duyệt không hỗ trợ đọc)</span>
           )}
         </div>
       )}
       {q.prompt && <div className="text-center text-3xl font-semibold">{q.prompt}</div>}
-      <p className="text-center text-stone-700">{q.question}</p>
+      <p className="text-center text-ink-700">{q.question}</p>
       <div className="grid gap-2 sm:grid-cols-2">
         {q.options.map((o) => {
           let state: "idle" | "correct" | "wrong" | "dim" = "idle";
@@ -118,18 +118,18 @@ export function ReorderQuestion({
   const locked = disabled || !!result;
   return (
     <div className="space-y-4">
-      <p className="text-center text-stone-700">
+      <p className="text-center text-ink-700">
         Sắp xếp thành câu: <span className="font-medium">“{q.question}”</span>
       </p>
-      <div className="flex min-h-14 flex-wrap items-center gap-2 rounded-lg border-2 border-dashed border-stone-300 p-3">
-        {picked.length === 0 && <span className="text-sm text-stone-400">Bấm các từ bên dưới theo thứ tự…</span>}
+      <div className="flex min-h-14 flex-wrap items-center gap-2 rounded-xl border-2 border-dashed border-ink-300 p-3">
+        {picked.length === 0 && <span className="text-sm text-ink-400">Bấm các từ bên dưới theo thứ tự…</span>}
         {picked.map((i, pos) => (
           <button
             key={`${i}-${pos}`}
             type="button"
             disabled={locked}
             onClick={() => setPicked(picked.filter((_, p) => p !== pos))}
-            className="rounded-md border border-red-300 bg-red-50 px-3 py-1.5 text-xl"
+            className="rounded-lg border border-son-300 bg-son-50 px-3 py-1.5 text-xl"
           >
             {q.tokens[i]}
           </button>
@@ -143,7 +143,7 @@ export function ReorderQuestion({
               type="button"
               disabled={locked}
               onClick={() => setPicked([...picked, i])}
-              className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xl hover:bg-stone-100"
+              className="rounded-lg border border-ink-300 bg-surface px-3 py-1.5 text-xl hover:bg-ink-100"
             >
               {t}
             </button>
@@ -151,7 +151,7 @@ export function ReorderQuestion({
         )}
       </div>
       {result && !result.correct && result.correctTokens && (
-        <p className="text-center text-stone-700">
+        <p className="text-center text-ink-700">
           Đáp án: <span className="text-xl">{result.correctTokens.join("")}</span>
         </p>
       )}
@@ -161,7 +161,7 @@ export function ReorderQuestion({
             type="button"
             disabled={locked || picked.length === 0}
             onClick={() => setPicked([])}
-            className="rounded-md border border-stone-300 px-4 py-2 hover:bg-stone-100 disabled:opacity-50"
+            className="btn btn-secondary"
           >
             Làm lại
           </button>
@@ -207,12 +207,12 @@ export function Placement({ onFinished }: { onFinished: () => void }) {
     if (done && finish.isIdle) finish.mutate();
   }, [done, finish]);
 
-  if (next.isPending) return <p className="text-stone-500">Đang tải câu hỏi…</p>;
+  if (next.isPending) return <p className="text-ink-500">Đang tải câu hỏi…</p>;
   if (next.isError) return <ErrorText error={next.error} />;
 
   if (next.data.done) {
     return (
-      <div className="space-y-3 rounded-lg border border-stone-200 bg-white p-6 text-center shadow-sm">
+      <div className="space-y-3 card p-5 sm:p-6 text-center">
         <p className="font-medium">Đã xong bài kiểm tra. Đang tính kết quả và dựng lộ trình…</p>
         <ErrorText error={finish.error} />
         {finish.isError && <PrimaryButton onClick={() => finish.mutate()}>Thử lại</PrimaryButton>}
@@ -229,16 +229,16 @@ export function Placement({ onFinished }: { onFinished: () => void }) {
   }
 
   return (
-    <div className="space-y-5 rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
+    <div className="space-y-5 card p-5 sm:p-6">
       <div className="space-y-1">
-        <h1 className="text-xl font-bold">Khảo sát trình độ · Phần B</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-2xl font-semibold">Khảo sát trình độ · Phần B</h1>
+        <p className="text-sm text-ink-500">
           Câu hỏi tự điều chỉnh độ khó theo câu trả lời. Không biết thì bấm “Không biết” thay vì đoán, để kết quả sát
           trình độ thật. Có thể dừng và quay lại làm tiếp.
         </p>
       </div>
       <ProgressBar answered={result ? result.progress.answered - 1 : progress.answered} total={progress.total} />
-      <p className="text-xs uppercase tracking-wide text-stone-400">{SKILL_LABELS[q.skill]}</p>
+      <p className="text-xs uppercase tracking-wide text-ink-400">{SKILL_LABELS[q.skill]}</p>
 
       {q.type === "mcq" ? (
         <McqQuestion key={q.id} q={q} result={result} chosen={chosen} disabled={answer.isPending} onAnswer={submit} />
@@ -252,7 +252,7 @@ export function Placement({ onFinished }: { onFinished: () => void }) {
             type="button"
             disabled={answer.isPending}
             onClick={() => submit({ skipped: true })}
-            className="text-sm text-stone-500 underline underline-offset-2 hover:text-stone-800 disabled:opacity-50"
+            className="text-sm text-ink-500 underline underline-offset-2 hover:text-ink-800 disabled:opacity-50"
           >
             Không biết, bỏ qua câu này
           </button>
@@ -263,7 +263,7 @@ export function Placement({ onFinished }: { onFinished: () => void }) {
       {result && (
         <div className="space-y-3 text-center">
           {!skipped && (
-            <p className={`font-semibold ${result.correct ? "text-green-700" : "text-red-600"}`}>
+            <p className={`font-semibold ${result.correct ? "text-green-700" : "text-son-600"}`}>
               {result.correct ? "✅ Chính xác!" : "❌ Chưa đúng"}
             </p>
           )}

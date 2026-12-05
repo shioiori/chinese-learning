@@ -72,11 +72,11 @@ export function AvailableTests({ compact = false }: { compact?: boolean }) {
     onSuccess: ({ id }) => navigate(`/test/${id}`),
   });
   const dismiss = useMutation({ mutationFn: api.dismissSkipOffer, onSuccess: invalidate });
-  if (!q.data) return compact ? null : <p className="text-sm text-stone-500">{q.isError ? q.error.message : "Đang tải…"}</p>;
+  if (!q.data) return compact ? null : <p className="text-sm text-ink-500">{q.isError ? q.error.message : "Đang tải…"}</p>;
   const list = compact ? q.data.available.slice(0, 2) : q.data.available;
   if (list.length === 0) {
     return compact ? null : (
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-ink-500">
         Chưa có bài nào đang mở. Bài kiểm tra Unit mở khi bạn học hết từ mới của Unit; cứ {MOCK_EVERY_UNITS} Unit có một đề thi thử
         (đã kiểm tra {q.data.unitsSinceMock}/{MOCK_EVERY_UNITS}).
       </p>
@@ -90,12 +90,12 @@ export function AvailableTests({ compact = false }: { compact?: boolean }) {
         return (
           <div
             key={key}
-            className="flex flex-col gap-2 rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 sm:flex-row sm:items-center"
+            className="flex flex-col gap-2 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 sm:flex-row sm:items-center"
           >
             <div className="flex-1 space-y-0.5">
               <p className="font-medium">
                 📝 {d.title}
-                {a.assessmentId && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">đang làm dở</span>}
+                {a.assessmentId && <span className="ml-2 chip bg-amber-100 text-amber-800">đang làm dở</span>}
               </p>
               <p className="opacity-80">{d.detail}</p>
             </div>
@@ -105,7 +105,7 @@ export function AvailableTests({ compact = false }: { compact?: boolean }) {
                   type="button"
                   disabled={dismiss.isPending}
                   onClick={() => dismiss.mutate()}
-                  className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-stone-700 hover:bg-stone-100 disabled:opacity-50"
+                  className="rounded-lg border border-ink-300 bg-surface px-3 py-1.5 text-ink-700 hover:bg-ink-100 disabled:opacity-50"
                 >
                   Bỏ qua
                 </button>
@@ -114,7 +114,7 @@ export function AvailableTests({ compact = false }: { compact?: boolean }) {
                 type="button"
                 disabled={start.isPending}
                 onClick={() => start.mutate(a)}
-                className="rounded-md bg-sky-700 px-3 py-1.5 font-medium text-white hover:bg-sky-800 disabled:opacity-50"
+                className="btn btn-primary"
               >
                 {a.assessmentId ? "Làm tiếp" : "Làm bài"}
               </button>
@@ -122,7 +122,7 @@ export function AvailableTests({ compact = false }: { compact?: boolean }) {
           </div>
         );
       })}
-      {start.error && <p className="text-sm text-red-600">{start.error.message}</p>}
+      {start.error && <p className="text-sm text-son-600">{start.error.message}</p>}
     </div>
   );
 }
@@ -134,7 +134,7 @@ export function ReviewUnitsList() {
   return (
     <div className="space-y-2">
       {q.data.reviewUnits.map((r) => (
-        <div key={r.id} className="space-y-1 rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-950">
+        <div key={r.id} className="space-y-1 rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-950">
           <p className="font-medium">
             🔁 Unit ôn tập: {r.unit.code} · {r.unit.title}
           </p>
@@ -159,7 +159,7 @@ function pctText(correct: number, total: number) {
 export function MockHistory({ items }: { items: MockTestSummary[] }) {
   if (items.length === 0) {
     return (
-      <p className="text-sm text-stone-500">
+      <p className="text-sm text-ink-500">
         Chưa làm đề thi thử nào. Cứ {MOCK_EVERY_UNITS} Unit có bài kiểm tra thì mở một đề thi thử rút gọn của cấp đang học.
       </p>
     );
@@ -169,7 +169,7 @@ export function MockHistory({ items }: { items: MockTestSummary[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-xs text-stone-500">
+          <tr className="text-left text-xs text-ink-500">
             <th className="py-1 font-normal">Ngày</th>
             <th className="py-1 font-normal">Cấp</th>
             <th className="py-1 text-right font-normal">Tổng</th>
@@ -182,11 +182,11 @@ export function MockHistory({ items }: { items: MockTestSummary[] }) {
         </thead>
         <tbody>
           {items.map((m) => (
-            <tr key={m.id} className="border-t border-stone-100 align-top">
+            <tr key={m.id} className="border-t border-ink-100 align-top">
               <td className="py-1.5">{formatDay(m.date)}</td>
               <td className="py-1.5">HSK {m.level}</td>
               <td className="py-1.5 text-right font-medium">
-                {m.score}/{m.total} <span className="text-xs text-stone-500">({pctText(m.score, m.total)})</span>
+                {m.score}/{m.total} <span className="text-xs text-ink-500">({pctText(m.score, m.total)})</span>
               </td>
               {sections.map((s) => {
                 const sec = m.sections[s];
@@ -201,7 +201,7 @@ export function MockHistory({ items }: { items: MockTestSummary[] }) {
         </tbody>
       </table>
       {items.some((m) => m.skillChanges.length > 0) && (
-        <ul className="mt-2 space-y-0.5 text-xs text-stone-600">
+        <ul className="mt-2 space-y-0.5 text-xs text-ink-600">
           {items.flatMap((m) =>
             m.skillChanges.map((c) => (
               <li key={`${m.id}-${c.skill}`}>

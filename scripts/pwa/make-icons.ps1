@@ -1,4 +1,4 @@
-# Sinh icon PWA (giai đoạn 10) giống favicon.svg: nền đỏ, chữ 学 trắng. Chạy trên Windows (System.Drawing):
+# Sinh icon PWA (giai đoạn 10) giống favicon.svg: nền đỏ son #b4231b, chữ 学 trắng ngà. Chạy trên Windows (System.Drawing):
 #   powershell -ExecutionPolicy Bypass -File scripts/pwa/make-icons.ps1
 # Kết quả ghi vào apps/web/public/icons/.
 Add-Type -AssemblyName System.Drawing
@@ -12,7 +12,7 @@ function New-Icon([int]$size, [string]$name, [bool]$maskable) {
   $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
   $g.Clear([System.Drawing.Color]::Transparent)
-  $red = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(220, 38, 38))
+  $red = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(180, 35, 27))
   if ($maskable) {
     # Maskable: phủ kín nền, chữ nằm trong vùng an toàn (80% giữa).
     $g.FillRectangle($red, 0, 0, $size, $size)

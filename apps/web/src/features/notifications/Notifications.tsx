@@ -22,14 +22,14 @@ const timeFmt = new Intl.DateTimeFormat("vi-VN", {
 /** Báo lần gửi thông báo gần nhất bị lỗi. Dùng ở Dashboard và Cài đặt. */
 export function NotifyIssueNotice({ issue, withLink }: { issue: NotifyIssue; withLink?: boolean }) {
   return (
-    <div role="alert" className="space-y-1 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+    <div role="alert" className="space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
       <p className="font-medium">
         Gửi thông báo không thành công{" "}
         <span className="font-normal opacity-70">({timeFmt.format(new Date(issue.at))})</span>
       </p>
       {issue.error && <p className="break-words opacity-80">{issue.error}</p>}
       {withLink && (
-        <Link to="/settings" className="inline-block text-red-700 underline underline-offset-2">
+        <Link to="/settings" className="inline-block text-son-700 underline underline-offset-2">
           Mở Cài đặt thông báo
         </Link>
       )}
@@ -54,21 +54,21 @@ function Toggle({
     <label className="flex cursor-pointer items-start gap-3">
       <input
         type="checkbox"
-        className="mt-1 h-4 w-4 accent-red-600"
+        className="mt-1 h-4 w-4 accent-son-600"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
       <span>
         <span className="block text-sm font-medium">{label}</span>
-        <span className="block text-xs text-stone-500">{hint}</span>
+        <span className="block text-xs text-ink-500">{hint}</span>
       </span>
     </label>
   );
 }
 
-const btn = "rounded-md border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-100 disabled:opacity-50";
-const primaryBtn = "rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50";
+const btn = "rounded-lg border border-ink-300 px-3 py-1.5 text-sm hover:bg-ink-100 disabled:opacity-50";
+const primaryBtn = "rounded-lg bg-son-600 px-4 py-2 text-sm font-medium text-white hover:bg-son-700 disabled:opacity-50";
 
 function Subscribe({ s }: { s: NotificationStatus }) {
   const [copied, setCopied] = useState(false);
@@ -77,11 +77,11 @@ function Subscribe({ s }: { s: NotificationStatus }) {
     <ol className="list-decimal space-y-2 pl-5 text-sm">
       <li>
         Trên điện thoại, cài app <b>ntfy</b> (miễn phí) từ{" "}
-        <a href={PLAY_STORE_URL} target="_blank" rel="noreferrer" className="text-red-700 underline underline-offset-2">
+        <a href={PLAY_STORE_URL} target="_blank" rel="noreferrer" className="text-son-700 underline underline-offset-2">
           Google Play
         </a>{" "}
         hoặc{" "}
-        <a href={FDROID_URL} target="_blank" rel="noreferrer" className="text-red-700 underline underline-offset-2">
+        <a href={FDROID_URL} target="_blank" rel="noreferrer" className="text-son-700 underline underline-offset-2">
           F-Droid
         </a>
         .
@@ -90,14 +90,14 @@ function Subscribe({ s }: { s: NotificationStatus }) {
         <span>Đăng ký nhận tin của topic riêng của bạn:</span>
         <div className="flex flex-wrap items-center gap-2">
           {s.appLink && (
-            <a href={s.appLink} className="rounded-md bg-sky-600 px-3 py-1.5 font-medium text-white hover:bg-sky-700">
+            <a href={s.appLink} className="btn btn-primary">
               Mở trong app ntfy
             </a>
           )}
-          <span className="text-stone-500">hoặc trong app bấm + rồi nhập topic</span>
+          <span className="text-ink-500">hoặc trong app bấm + rồi nhập topic</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <code className="rounded bg-stone-100 px-2 py-1 font-mono text-sm">{s.topic}</code>
+          <code className="rounded bg-ink-100 px-2 py-1 font-mono text-sm">{s.topic}</code>
           <button
             type="button"
             className={btn}
@@ -112,11 +112,11 @@ function Subscribe({ s }: { s: NotificationStatus }) {
           </button>
         </div>
         {!isDefaultServer && (
-          <p className="text-stone-500">
+          <p className="text-ink-500">
             Server: <code>{s.server}</code> (trong app chọn "Use another server").
           </p>
         )}
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-ink-500">
           Nút "Mở trong app ntfy" chỉ chạy khi mở trang này trên chính điện thoại đã cài app.
         </p>
       </li>
@@ -143,18 +143,18 @@ export function NotificationsSection() {
   const busy = enable.isPending || disable.isPending;
 
   return (
-    <section className="max-w-xl space-y-4 rounded-lg border border-stone-200 bg-white p-6">
+    <section className="space-y-4 card p-5 sm:p-6">
       <div>
         <h2 className="font-semibold">Thông báo trên điện thoại</h2>
-        <p className="text-sm text-stone-500">
+        <p className="text-sm text-ink-500">
           Nhắc bài lúc 20:00 nếu bài hôm nay chưa xong, và báo kết quả khi làm xong bài. Gửi qua app ntfy, không cần tạo
           tài khoản.
         </p>
       </div>
       {q.isPending ? (
-        <p className="text-sm text-stone-500">Đang tải…</p>
+        <p className="text-sm text-ink-500">Đang tải…</p>
       ) : q.isError ? (
-        <p className="text-sm text-red-600">{q.error.message}</p>
+        <p className="text-sm text-son-600">{q.error.message}</p>
       ) : !q.data.enabled ? (
         <button type="button" disabled={busy} onClick={() => enable.mutate({})} className={primaryBtn}>
           {enable.isPending ? "Đang bật…" : "Bật thông báo"}
@@ -168,10 +168,10 @@ export function NotificationsSection() {
               {test.isPending ? "Đang gửi…" : "Gửi tin thử"}
             </button>
             {test.isSuccess && <span className="text-sm text-green-700">Đã gửi, kiểm tra điện thoại.</span>}
-            {test.isError && <span className="text-sm text-red-600">{test.error.message}</span>}
+            {test.isError && <span className="text-sm text-son-600">{test.error.message}</span>}
           </div>
 
-          <div className="space-y-3 border-t border-stone-200 pt-4">
+          <div className="space-y-3 border-t border-ink-200 pt-4">
             <Toggle
               label="Nhắc bài lúc 20:00"
               hint="Chỉ gửi khi bài hôm nay còn câu chưa làm."
@@ -186,11 +186,11 @@ export function NotificationsSection() {
               disabled={settings.isPending}
               onChange={(v) => settings.mutate({ notifyCompleted: v })}
             />
-            {settings.isError && <p className="text-sm text-red-600">{settings.error.message}</p>}
+            {settings.isError && <p className="text-sm text-son-600">{settings.error.message}</p>}
           </div>
 
-          <div className="space-y-2 border-t border-stone-200 pt-4 text-sm">
-            <p className="text-xs text-stone-500">
+          <div className="space-y-2 border-t border-ink-200 pt-4 text-sm">
+            <p className="text-xs text-ink-500">
               Ai biết topic đều đọc được thông báo của bạn. Đừng chia sẻ topic; nếu lỡ lộ thì tạo topic mới rồi đăng ký lại
               trong app.
             </p>
@@ -215,7 +215,7 @@ export function NotificationsSection() {
         </>
       )}
       {(enable.isError || disable.isError) && (
-        <p className="text-sm text-red-600">{(enable.error ?? disable.error)?.message}</p>
+        <p className="text-sm text-son-600">{(enable.error ?? disable.error)?.message}</p>
       )}
     </section>
   );

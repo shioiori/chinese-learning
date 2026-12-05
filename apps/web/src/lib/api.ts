@@ -30,6 +30,7 @@ import {
   type AuthConfigResponse,
   type Calibration,
   type ChangePasswordRequest,
+  type UpdateProfileRequest,
   type HealthResponse,
   type LearningPath,
   type LoginRequest,
@@ -119,6 +120,7 @@ export const api = {
   login: (b: LoginRequest): Promise<MeResponse> => request("POST", "/api/auth/login", meResponseSchema, b),
   logout: () => request("POST", "/api/auth/logout", okSchema, {}),
   changePassword: (b: ChangePasswordRequest) => request("POST", "/api/auth/change-password", okSchema, b),
+  updateProfile: (b: UpdateProfileRequest) => request("POST", "/api/auth/profile", meResponseSchema, b),
   practice: (q: PracticeQuery): Promise<PracticeResponse> => {
     const params = new URLSearchParams({ type: q.type, level: String(q.level ?? 1), limit: String(q.limit ?? 10) });
     return request("GET", `/api/practice?${params}`, practiceResponseSchema);

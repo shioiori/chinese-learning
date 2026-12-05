@@ -44,12 +44,12 @@ export function RegisterPage() {
     register.mutate(body);
   }
 
-  if (config.isPending) return <p className="text-stone-500">Đang tải…</p>;
+  if (config.isPending) return <p className="text-ink-500">Đang tải…</p>;
   if (!config.data?.allowSignup) {
     return (
       <Card title="Đăng ký">
-        <p className="text-stone-600">Đăng ký tài khoản mới hiện đang bị khoá.</p>
-        <Link to="/login" className="mt-4 inline-block font-medium text-red-600 hover:underline">
+        <p className="text-ink-600">Đăng ký tài khoản mới hiện đang bị khoá.</p>
+        <Link to="/login" className="mt-4 inline-block font-medium text-son-600 hover:underline">
           ← Về trang đăng nhập
         </Link>
       </Card>
@@ -104,9 +104,9 @@ export function RegisterPage() {
         />
         <SubmitButton pending={register.isPending}>Đăng ký</SubmitButton>
       </form>
-      <p className="mt-4 text-center text-sm text-stone-600">
+      <p className="mt-4 text-center text-sm text-ink-600">
         Đã có tài khoản?{" "}
-        <Link to="/login" className="font-medium text-red-600 hover:underline">
+        <Link to="/login" className="font-medium text-son-600 hover:underline">
           Đăng nhập
         </Link>
       </p>

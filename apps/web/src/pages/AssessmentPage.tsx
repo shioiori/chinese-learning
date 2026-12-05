@@ -33,10 +33,10 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
   const dismiss = useMutation({ mutationFn: api.dismissSkipOffer, onSuccess: invalidate });
   const pct = r.total ? Math.round((r.score / r.total) * 100) : 0;
   return (
-    <div className="space-y-5 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+    <div className="space-y-5 card p-5 sm:p-6">
       <div className="space-y-1 text-center">
-        <p className="text-sm text-stone-500">{title(d)}</p>
-        <p className="text-4xl font-bold text-red-700">{pct}%</p>
+        <p className="text-sm text-ink-500">{title(d)}</p>
+        <p className="text-4xl font-semibold text-son-700">{pct}%</p>
         <p>
           Đúng <b>{r.score}</b>/{r.total} câu
         </p>
@@ -45,8 +45,8 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
         {SKILL_KEYS.filter((s) => r.sections[s]).map((s) => {
           const sec = r.sections[s]!;
           return (
-            <div key={s} className="rounded-md bg-stone-50 p-3 text-center">
-              <div className="text-xs text-stone-500">{sectionLabel(s)}</div>
+            <div key={s} className="rounded-lg bg-ink-50 p-3 text-center">
+              <div className="text-xs text-ink-500">{sectionLabel(s)}</div>
               <div className="font-semibold">
                 {sec.correct}/{sec.total}
               </div>
@@ -57,16 +57,16 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
 
       <div className="space-y-2 text-sm">
         {r.reviewUnit && (
-          <p className="rounded-md border border-orange-200 bg-orange-50 p-3 text-orange-950">
+          <p className="rounded-lg border border-orange-200 bg-orange-50 p-3 text-orange-950">
             Điểm dưới {Math.round(UNIT_PASS_RATIO * 100)}% nên đã chèn <b>Unit ôn tập</b> với {r.reviewUnit.words} từ. Bài hằng ngày từ lần sinh
             bài tới sẽ thêm câu ôn các từ này; ôn xong bạn làm lại bài kiểm tra.
           </p>
         )}
         {d.kind === "unit" && !r.reviewUnit && (
-          <p className="rounded-md border border-green-200 bg-green-50 p-3 text-green-900">Đạt bài kiểm tra Unit. Tiếp tục lộ trình nhé!</p>
+          <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-green-900">Đạt bài kiểm tra Unit. Tiếp tục lộ trình nhé!</p>
         )}
         {r.skipOffer && (
-          <div className="space-y-2 rounded-md border border-sky-200 bg-sky-50 p-3 text-sky-950">
+          <div className="space-y-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sky-950">
             <p>
               Làm rất tốt! Bạn có muốn <b>kiểm tra vượt</b> {r.skipOffer.code} · {r.skipOffer.title}? Đạt ≥ 80% thì bỏ qua Unit đó.
             </p>
@@ -75,7 +75,7 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
                 type="button"
                 disabled={startSkip.isPending}
                 onClick={() => startSkip.mutate(r.skipOffer!.id)}
-                className="rounded-md bg-sky-700 px-3 py-1.5 font-medium text-white hover:bg-sky-800 disabled:opacity-50"
+                className="btn btn-primary"
               >
                 Làm kiểm tra vượt
               </button>
@@ -84,7 +84,7 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
                   type="button"
                   disabled={dismiss.isPending}
                   onClick={() => dismiss.mutate()}
-                  className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-stone-700 hover:bg-stone-100"
+                  className="rounded-lg border border-ink-300 bg-surface px-3 py-1.5 text-ink-700 hover:bg-ink-100"
                 >
                   Để sau / bỏ qua
                 </button>
@@ -95,30 +95,30 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
         )}
         {d.kind === "skip" &&
           (r.skipped ? (
-            <p className="rounded-md border border-green-200 bg-green-50 p-3 text-green-900">
+            <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-green-900">
               Đã nhảy cóc qua {d.unit?.code}: {r.skipped.words} từ được đánh dấu “có lẽ đã biết” và sẽ được ôn lại sớm. Lộ trình đã cập nhật.
             </p>
           ) : (
-            <p className="rounded-md border border-stone-200 bg-stone-50 p-3">Chưa đạt 80% nên vẫn học {d.unit?.code} như bình thường.</p>
+            <p className="rounded-lg border border-ink-200 bg-ink-50 p-3">Chưa đạt 80% nên vẫn học {d.unit?.code} như bình thường.</p>
           ))}
         {d.kind === "mock" &&
           (r.skillChanges.length > 0 ? (
-            <div className="rounded-md border border-violet-200 bg-violet-50 p-3 text-violet-950">
+            <div className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-violet-950">
               <p className="font-medium">Trình độ kỹ năng đã cập nhật:</p>
               {r.skillChanges.map((c) => (
                 <p key={c.skill}>{skillChangeText(c)}</p>
               ))}
             </div>
           ) : (
-            <p className="rounded-md border border-stone-200 bg-stone-50 p-3">Trình độ kỹ năng giữ nguyên sau đề thi thử này.</p>
+            <p className="rounded-lg border border-ink-200 bg-ink-50 p-3">Trình độ kỹ năng giữ nguyên sau đề thi thử này.</p>
           ))}
       </div>
 
       <div className="flex justify-center gap-2">
-        <Link to="/" className="rounded-md bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700">
+        <Link to="/" className="btn btn-primary">
           Về trang Mỗi ngày
         </Link>
-        <Link to="/path?tab=tests" className="rounded-md border border-stone-300 px-4 py-2 hover:bg-stone-100">
+        <Link to="/path?tab=tests" className="btn btn-secondary">
           Xem kết quả kiểm tra
         </Link>
       </div>
@@ -181,16 +181,16 @@ function Runner({ d }: { d: AssessmentDetail }) {
 
   const answered = Object.keys(answers).length;
   return (
-    <div className="space-y-5 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between gap-2 text-sm text-stone-500">
-        <Link to="/" className="hover:text-red-600">
+    <div className="space-y-5 card p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-2 text-sm text-ink-500">
+        <Link to="/" className="hover:text-son-600">
           ← Tạm dừng
         </Link>
         <span>
           Câu {index + 1}/{d.questions.length} · {sectionLabel(current.skill)}
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded bg-stone-200">
+      <div className="h-1.5 overflow-hidden rounded bg-ink-200">
         <div className="h-full bg-sky-600 transition-all" style={{ width: `${(answered / d.questions.length) * 100}%` }} />
       </div>
       <h1 className="text-center font-semibold">{title(d)}</h1>
@@ -214,7 +214,7 @@ function Runner({ d }: { d: AssessmentDetail }) {
             type="button"
             disabled={answer.isPending}
             onClick={() => submit({ skipped: true })}
-            className="text-sm text-stone-500 underline underline-offset-2 hover:text-stone-800 disabled:opacity-50"
+            className="text-sm text-ink-500 underline underline-offset-2 hover:text-ink-800 disabled:opacity-50"
           >
             Không biết, bỏ qua câu này
           </button>
@@ -225,9 +225,9 @@ function Runner({ d }: { d: AssessmentDetail }) {
       {res && (
         <div className="space-y-3 text-center">
           {!res.skipped && (
-            <p className={`font-semibold ${res.correct ? "text-green-700" : "text-red-600"}`}>{res.correct ? "✅ Chính xác!" : "❌ Chưa đúng"}</p>
+            <p className={`font-semibold ${res.correct ? "text-green-700" : "text-son-600"}`}>{res.correct ? "✅ Chính xác!" : "❌ Chưa đúng"}</p>
           )}
-          {res.explain && <p className="text-stone-700">{res.explain}</p>}
+          {res.explain && <p className="text-ink-700">{res.explain}</p>}
           <PrimaryButton autoFocus disabled={finish.isPending} onClick={next}>
             {allDone || isLast ? "Nộp bài & xem kết quả →" : "Tiếp →"}
           </PrimaryButton>
@@ -235,14 +235,14 @@ function Runner({ d }: { d: AssessmentDetail }) {
         </div>
       )}
 
-      <div className="border-t border-stone-100 pt-3 text-center">
+      <div className="border-t border-ink-100 pt-3 text-center">
         <button
           type="button"
           disabled={abandon.isPending}
           onClick={() => {
             if (window.confirm("Bỏ bài kiểm tra này? Bài sẽ không được tính điểm.")) abandon.mutate();
           }}
-          className="text-xs text-stone-400 hover:text-red-600"
+          className="text-xs text-ink-400 hover:text-son-600"
         >
           Bỏ bài này
         </button>
@@ -254,10 +254,10 @@ function Runner({ d }: { d: AssessmentDetail }) {
 export function AssessmentPage() {
   const id = Number(useParams().id);
   const q = useQuery({ queryKey: ["assessment", id], queryFn: () => api.assessment(id), staleTime: Infinity, gcTime: 0 });
-  if (q.isPending) return <p className="text-center text-stone-500">Đang tải bài kiểm tra…</p>;
-  if (q.isError) return <p className="text-center text-red-600">{q.error.message}</p>;
+  if (q.isPending) return <p className="text-center text-ink-500">Đang tải bài kiểm tra…</p>;
+  if (q.isError) return <p className="text-center text-son-600">{q.error.message}</p>;
   const d = q.data;
-  if (d.status === "abandoned") return <p className="text-center text-stone-500">Bài kiểm tra này đã bị bỏ.</p>;
+  if (d.status === "abandoned") return <p className="text-center text-ink-500">Bài kiểm tra này đã bị bỏ.</p>;
   if (d.status === "completed" && d.result) return <ResultView d={d} r={d.result} />;
   return <Runner d={d} />;
 }

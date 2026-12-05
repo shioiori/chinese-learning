@@ -202,3 +202,59 @@ describe("đổi mật khẩu", () => {
     expect(newPw.status).toBe(200);
   });
 });
+
+describe("sửa tài khoản", () => {
+  it("cần đăng nhập", async () => {
+    const r = await call("POST", "/api/auth/profile", { displayName: "B", email: "b@example.com" });
+    expect(r.status).toBe(401);
+  });
+
+  it("đổi tên hiển thị không cần mật khẩu; tên rỗng bị từ chối", async () => {
+    const { res, body } = await register();
+    const cookie = sessionCookie(res);
+    const ok = await call("POST", "/api/auth/profile", { displayName: "  Bình  ", email: body.email }, { cookie });
+    expect(ok.status).toBe(200);
+    expect(meResponseSchema.parse(await ok.json()).user?.displayName).toBe("Bình");
+    expect((await me(cookie))?.displayName).toBe("Bình");
+
+    const empty = await call("POST", "/api/auth/profile", { displayName: "  ", email: body.email }, { cookie });
+    expect(empty.status).toBe(400);
+  });
+
+  it("đổi email: cần mật khẩu đúng, không trùng email người khác, đăng nhập được bằng email mới", async () => {
+    const other = await register();
+    const { res, body } = await register();
+    const cookie = sessionCookie(res);
+
+    const noPw = await call("POST", "/api/auth/profile", { displayName: "An", email: "moi@example.com" }, { cookie });
+    expect(noPw.status).toBe(400);
+    const badPw = await call(
+      "POST",
+      "/api/auth/profile",
+      { displayName: "An", email: "moi@example.com", currentPassword: "khongdung1" },
+      { cookie },
+    );
+    expect(badPw.status).toBe(400);
+    const taken = await call(
+      "POST",
+      "/api/auth/profile",
+      { displayName: "An", email: other.body.email, currentPassword: body.password },
+      { cookie },
+    );
+    expect(taken.status).toBe(409);
+
+    const ok = await call(
+      "POST",
+      "/api/auth/profile",
+      { displayName: "An", email: " Moi@Example.com ", currentPassword: body.password },
+      { cookie },
+    );
+    expect(ok.status).toBe(200);
+    expect((await me(cookie))?.email).toBe("moi@example.com");
+
+    const oldEmail = await call("POST", "/api/auth/login", { identifier: body.email, password: body.password }, { ip: newIp() });
+    expect(oldEmail.status).toBe(401);
+    const newEmail = await call("POST", "/api/auth/login", { identifier: "moi@example.com", password: body.password }, { ip: newIp() });
+    expect(newEmail.status).toBe(200);
+  });
+});

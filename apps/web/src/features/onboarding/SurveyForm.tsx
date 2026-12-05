@@ -48,8 +48,8 @@ export function Choices<T extends string | number>({
           type="button"
           aria-pressed={value === o}
           onClick={() => onChange(o)}
-          className={`rounded-md border px-3 py-1.5 text-sm ${
-            value === o ? "border-red-500 bg-red-50 text-red-700" : "border-stone-300 bg-white hover:bg-stone-100"
+          className={`min-h-10 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors ${
+            value === o ? "border-son-600 bg-son-600 text-white" : "border-ink-300 bg-surface text-ink-700 hover:border-ink-400"
           }`}
         >
           {label(o)}
@@ -106,10 +106,10 @@ export function SurveyForm({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <div className="space-y-6 rounded-lg border border-stone-200 bg-white p-6 shadow-sm">
+    <div className="space-y-6 card p-5 sm:p-6">
       <div>
-        <h1 className="text-xl font-bold">Khảo sát trình độ · Phần A</h1>
-        <p className="text-sm text-stone-500">Khoảng 2 phút. Chỉ làm một lần, dùng để dựng lộ trình học cho bạn.</p>
+        <h1 className="text-2xl font-semibold">Khảo sát trình độ · Phần A</h1>
+        <p className="text-sm text-ink-500">Khoảng 2 phút. Chỉ làm một lần, dùng để dựng lộ trình học cho bạn.</p>
       </div>
 
       <Question title="1. Bạn đã học tiếng Trung bao lâu?">
@@ -121,7 +121,7 @@ export function SurveyForm({ onDone }: { onDone: () => void }) {
       <Question title="3. Bạn tự đánh giá trình độ hiện tại?">
         <Choices options={[0, 1, 2, 3, 4, 5]} value={selfLevel} onChange={setSelfLevel} label={(v) => LEVEL_LABELS[v]!} />
         {selfLevel === 0 && (
-          <p className="text-sm text-stone-500">Bạn sẽ bỏ qua bài kiểm tra (phần B) và bắt đầu từ HSK 1.</p>
+          <p className="text-sm text-ink-500">Bạn sẽ bỏ qua bài kiểm tra (phần B) và bắt đầu từ HSK 1.</p>
         )}
       </Question>
       <Question title="4. Bạn đã có chứng chỉ HSK chưa?">
@@ -137,10 +137,10 @@ export function SurveyForm({ onDone }: { onDone: () => void }) {
             value={examDate}
             min={tomorrowStr()}
             onChange={(e) => setExamDate(e.target.value)}
-            className="rounded-md border border-stone-300 bg-white px-3 py-1.5"
+            className="border-0 border-b-2 border-ink-300 bg-transparent px-0.5 py-1.5 outline-none focus:border-son-600 focus-visible:outline-none"
           />
           {examDate && (
-            <button type="button" onClick={() => setExamDate("")} className="text-sm text-stone-500 hover:text-red-600">
+            <button type="button" onClick={() => setExamDate("")} className="text-sm text-ink-500 hover:text-son-600">
               Xoá
             </button>
           )}

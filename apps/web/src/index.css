@@ -1,1 +1,219 @@
 @import "tailwindcss";
+
+/*
+ * Theme "Mực và son" (2026-12-05): nền giấy ngà, chữ đen mực, màu chính đỏ son.
+ * Đổi theme = sửa các biến dưới đây; component chỉ dùng tên vai trò:
+ *   paper / surface : nền trang / nền thẻ
+ *   ink-*           : màu trung tính (chữ, viền, nền phụ)
+ *   son-*           : màu chính (nút chính, mục đang chọn) và báo sai
+ *   green-*         : đúng / thành công (xanh rêu)
+ *   amber-*, orange-* : nhắc nhở / cần ôn (vàng đất, cam đất)
+ *   sky-*, violet-* : thông tin (xanh chàm, tím mận)
+ * green / amber / orange / sky / violet ghi đè bảng màu gốc của Tailwind cho dịu, hợp nền giấy.
+ */
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC",
+    "Noto Sans SC", sans-serif;
+
+  --color-paper: #f6f1e7;
+  --color-surface: #fffdf8;
+
+  --color-ink-50: #f8f4ec;
+  --color-ink-100: #efe8da;
+  --color-ink-200: #e2d8c5;
+  --color-ink-300: #cdc1ab;
+  --color-ink-400: #a79c89;
+  --color-ink-500: #7e7567;
+  --color-ink-600: #5f584d;
+  --color-ink-700: #474037;
+  --color-ink-800: #2f2a24;
+  --color-ink-900: #1c1917;
+  --color-ink-950: #110f0d;
+
+  --color-son-50: #fbefec;
+  --color-son-100: #f6dad4;
+  --color-son-200: #ecb5ab;
+  --color-son-300: #df8b7d;
+  --color-son-400: #cc5b4b;
+  --color-son-500: #be3b2c;
+  --color-son-600: #b4231b;
+  --color-son-700: #8f1c15;
+  --color-son-800: #6e1611;
+  --color-son-900: #4f100c;
+  --color-son-950: #2c0907;
+
+  --color-green-50: #f1f5ec;
+  --color-green-100: #e0ead5;
+  --color-green-200: #c4d8b1;
+  --color-green-300: #9fbe85;
+  --color-green-400: #79a05c;
+  --color-green-500: #5b8540;
+  --color-green-600: #476b31;
+  --color-green-700: #385627;
+  --color-green-800: #2d4421;
+  --color-green-900: #24371c;
+  --color-green-950: #121e0d;
+
+  --color-amber-50: #fbf6e6;
+  --color-amber-100: #f5e9c4;
+  --color-amber-200: #ebd38c;
+  --color-amber-300: #dfb955;
+  --color-amber-400: #d0a032;
+  --color-amber-500: #b98820;
+  --color-amber-600: #976b18;
+  --color-amber-700: #775217;
+  --color-amber-800: #614318;
+  --color-amber-900: #513818;
+  --color-amber-950: #2e1d09;
+
+  --color-orange-50: #fbf2ea;
+  --color-orange-100: #f5e0cc;
+  --color-orange-200: #ecc19c;
+  --color-orange-300: #e09c69;
+  --color-orange-400: #d17a40;
+  --color-orange-500: #c2622a;
+  --color-orange-600: #a54d20;
+  --color-orange-700: #863d1c;
+  --color-orange-800: #6c321b;
+  --color-orange-900: #582a19;
+  --color-orange-950: #30140b;
+
+  --color-sky-50: #eef3f7;
+  --color-sky-100: #dbe6ee;
+  --color-sky-200: #b8cddc;
+  --color-sky-300: #8eaec5;
+  --color-sky-400: #6189a8;
+  --color-sky-500: #456d8d;
+  --color-sky-600: #355775;
+  --color-sky-700: #2b475f;
+  --color-sky-800: #243a4e;
+  --color-sky-900: #1f3142;
+  --color-sky-950: #131e29;
+
+  --color-violet-50: #f6f0f4;
+  --color-violet-100: #ecdfe8;
+  --color-violet-200: #d9c0d2;
+  --color-violet-300: #bf98b5;
+  --color-violet-400: #a17294;
+  --color-violet-500: #865877;
+  --color-violet-600: #6d4561;
+  --color-violet-700: #583950;
+  --color-violet-800: #493142;
+  --color-violet-900: #3e2b38;
+  --color-violet-950: #24161f;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper text-ink-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-son-400;
+  }
+}
+
+@layer components {
+  /* Thẻ / khung nội dung */
+  .card {
+    @apply rounded-2xl border border-ink-200 bg-surface;
+  }
+
+  /* Nút: .btn + một biến thể. Cao tối thiểu 44px cho dễ bấm trên điện thoại. */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-center font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-son-600 text-white hover:bg-son-700;
+  }
+  .btn-secondary {
+    @apply border border-ink-300 bg-surface text-ink-800 hover:border-ink-400 hover:bg-ink-50;
+  }
+  .btn-ink {
+    @apply bg-ink-900 text-surface hover:bg-ink-800;
+  }
+  .btn-ghost {
+    @apply text-ink-600 hover:bg-ink-100 hover:text-ink-900;
+  }
+  .btn-sm {
+    @apply min-h-9 rounded-lg px-3 py-1.5 text-sm;
+  }
+
+  /* Nhãn nhỏ (Mới, Lấp lỗ hổng...) */
+  .chip {
+    @apply inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+
+  /* Nhóm tab dạng khối: mục đang chọn (aria-pressed / aria-current) được tô đầy. */
+  .seg {
+    @apply inline-flex gap-1 rounded-xl border border-ink-200 bg-ink-100 p-1;
+  }
+  .seg-item {
+    @apply min-h-9 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap text-ink-600 transition-colors hover:text-ink-900;
+  }
+  .seg-item[aria-pressed="true"],
+  .seg-item[aria-current="page"] {
+    @apply bg-son-600 text-white hover:text-white;
+  }
+
+  /* Ô chữ điền 田字格: khung vuông, hai đường kẻ giữa nét đứt. */
+  .tianzige {
+    @apply relative inline-flex items-center justify-center border border-son-300;
+    background-image:
+      linear-gradient(to right, transparent calc(50% - 0.5px), var(--color-son-200) calc(50% - 0.5px), var(--color-son-200) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+      linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--color-son-200) calc(50% - 0.5px), var(--color-son-200) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  }
+}
+
+/* Logo dấu son (components/form.tsx: Seal): đóng dấu một lần khi hiện. Lắc khi rê chuột / chạm làm bằng JS (Web Animations). */
+@keyframes seal-stamp {
+  0% {
+    transform: scale(1.6) rotate(-12deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.92) rotate(2deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.04) rotate(-1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes seal-ink {
+  0%,
+  50% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.seal-stamping {
+  animation: seal-stamp 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.seal-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-son-600);
+  opacity: 0;
+  pointer-events: none;
+  animation: seal-ink 0.9s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal-stamping,
+  .seal-ring {
+    animation: none;
+  }
+}
+
+/* Chừa chỗ cho thanh tab dưới đáy và vùng an toàn (tai thỏ / thanh điều hướng) trên điện thoại. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}

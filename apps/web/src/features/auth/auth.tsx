@@ -1,7 +1,7 @@
 import type { MeResponse } from "@cl/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Navigate, useLocation } from "react-router";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import { api } from "../../lib/api";
 
 export const ME_KEY = ["auth", "me"] as const;
@@ -32,8 +32,18 @@ export function useLogout() {
   });
 }
 
+/** Đăng xuất rồi về trang đăng nhập (menu bên trái và trang Cài đặt). */
+export function useLogoutAndLeave() {
+  const logout = useLogout();
+  const navigate = useNavigate();
+  return {
+    pending: logout.isPending,
+    run: () => logout.mutate(undefined, { onSettled: () => navigate("/login", { replace: true }) }),
+  };
+}
+
 function Loading() {
-  return <p className="text-stone-500">Đang tải…</p>;
+  return <p className="text-ink-500">Đang tải…</p>;
 }
 
 /** Chỉ cho vào khi đã đăng nhập; nếu chưa thì chuyển tới /login và nhớ trang định vào. */
@@ -41,7 +51,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const me = useMe();
   const loc = useLocation();
   if (me.isPending) return <Loading />;
-  if (me.isError) return <p className="text-red-600">Không tải được phiên đăng nhập: {me.error.message}</p>;
+  if (me.isError) return <p className="text-son-600">Không tải được phiên đăng nhập: {me.error.message}</p>;
   if (!me.data) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
   return children;
 }
