@@ -1,7 +1,14 @@
 import { SKILL_KEYS, SKILL_LABELS, type LearningPath, type OnboardingResult } from "@cl/shared";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useOnboardingResult } from "../features/onboarding/onboarding";
-import { Dashboard, Section, formatDate, levelLabel } from "../features/progress/Dashboard";
+import {
+  CalibrationBanner,
+  ProgressCard,
+  Section,
+  formatDate,
+  levelLabel,
+  type ProgressCardId,
+} from "../features/progress/Dashboard";
 
 const LEVELS = ["1", "2", "3", "4", "5"] as const;
 
@@ -112,9 +119,23 @@ function PathSummary({ p }: { p: LearningPath }) {
   );
 }
 
+type TabId = ProgressCardId | "path" | "placement";
+
+/** Menu dọc: mỗi lần hiện một card. Card đang chọn lưu ở ?tab= để tải lại trang vẫn giữ. */
+const TABS: { id: TabId; label: string }[] = [
+  { id: "target", label: "Tiến độ đến mục tiêu" },
+  { id: "skills", label: "Trình độ theo kỹ năng" },
+  { id: "levels", label: "Từ vựng theo cấp" },
+  { id: "accuracy", label: "Độ chính xác & ôn tập" },
+  { id: "path", label: "Lộ trình" },
+  { id: "placement", label: "Kết quả khảo sát" },
+];
+
 /** Dashboard tiến độ (giai đoạn 8) + lộ trình + kết quả khảo sát (PLAN.md mục 5.3, 6, 8). */
 export function PathPage() {
   const result = useOnboardingResult();
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find((t) => t.id === params.get("tab"))?.id ?? "target";
   if (result.isPending) return <p className="text-stone-500">Đang tải…</p>;
   if (result.isError) return <p className="text-red-600">Không tải được lộ trình: {result.error.message}</p>;
   const r = result.data;
@@ -126,9 +147,32 @@ export function PathPage() {
           Bắt đầu học →
         </Link>
       </div>
-      <Dashboard />
-      <PathSummary p={r.path} />
-      <LevelSummary r={r} />
+      <CalibrationBanner />
+      <div className="flex flex-col gap-4 md:flex-row md:items-start">
+        <nav aria-label="Mục tiến độ & lộ trình" className="md:sticky md:top-4 md:w-48 md:shrink-0">
+          <ul className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0">
+            {TABS.map((t) => (
+              <li key={t.id} className="shrink-0">
+                <button
+                  type="button"
+                  aria-current={tab === t.id ? "page" : undefined}
+                  onClick={() => setParams({ tab: t.id }, { replace: true })}
+                  className={`w-full whitespace-nowrap rounded-md px-3 py-2 text-left text-sm md:whitespace-normal ${
+                    tab === t.id
+                      ? "bg-red-50 font-medium text-red-700 md:border-l-2 md:border-red-600"
+                      : "text-stone-600 hover:bg-stone-100"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="min-w-0 flex-1">
+          {tab === "path" ? <PathSummary p={r.path} /> : tab === "placement" ? <LevelSummary r={r} /> : <ProgressCard id={tab} />}
+        </div>
+      </div>
       <p className="text-center text-sm text-stone-500">
         Muốn đổi mục tiêu, ngày thi, thời gian học hay số từ mới mỗi ngày?{" "}
         <Link to="/settings" className="text-red-700 underline underline-offset-2 hover:text-red-800">

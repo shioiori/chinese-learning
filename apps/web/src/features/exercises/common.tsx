@@ -4,7 +4,7 @@ import type { AttemptRequest, AttemptResponse, Word } from "@cl/shared";
 import { api } from "../../lib/api";
 import { speak, ttsSupported } from "../../lib/tts";
 
-/** Trang "Hôm nay" bọc các bài tập trong provider này để mọi câu trả lời gắn với phiên hằng ngày. */
+/** Trang "Mỗi ngày" bọc các bài tập trong provider này để mọi câu trả lời gắn với phiên hằng ngày. */
 export const SessionIdContext = createContext<number | undefined>(undefined);
 
 /** Gửi câu trả lời, tự tính thời gian làm (ms) từ lúc component mount. */

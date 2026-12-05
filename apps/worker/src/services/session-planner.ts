@@ -297,23 +297,65 @@ export async function ensureTodaySession(
   return get();
 }
 
-export type SessionProgress = { total: number; done: number; correct: number; doneKeys: Set<string> };
+/** Câu đã trả lời sai phải đúng ngần này lần liên tiếp mới tính là qua. */
+export const RETRY_STREAK = 2;
 
-/** Tiến độ phiên: một câu tính là xong khi có attempt gắn session_id; đúng/sai tính theo lần trả lời đầu. */
+export type SessionProgress = {
+  total: number;
+  /** Số câu đã qua. */
+  done: number;
+  /** Số câu đúng ngay lần đầu. */
+  correct: number;
+  passedKeys: Set<string>;
+  /** Câu đã làm nhưng chưa qua: key → số lần đúng liên tiếp còn cần. */
+  retries: Map<string, number>;
+};
+
+type ItemState = { firstCorrect: boolean; hadWrong: boolean; streak: number; passed: boolean };
+
+/** Một câu qua khi đúng ngay lần đầu, hoặc (đã từng sai) đúng RETRY_STREAK lần liên tiếp sau lần sai cuối. Qua rồi thì giữ. */
+export function itemState(results: boolean[]): ItemState | null {
+  if (results.length === 0) return null;
+  const s: ItemState = { firstCorrect: results[0]!, hadWrong: false, streak: 0, passed: false };
+  for (const ok of results) {
+    if (s.passed) break;
+    if (!ok) {
+      s.hadWrong = true;
+      s.streak = 0;
+    } else if (!s.hadWrong) {
+      s.passed = true;
+    } else if (++s.streak >= RETRY_STREAK) {
+      s.passed = true;
+    }
+  }
+  return s;
+}
+
+/** Tiến độ phiên theo các attempt gắn session_id. Phiên xong khi mọi câu đã qua (câu sai phải luyện lại). */
 export async function sessionProgress(db: D1Database, sessionId: number, plan: PlanJson): Promise<SessionProgress> {
   const { results } = await db
     .prepare("SELECT exercise_type, item_id, correct FROM attempts WHERE session_id = ? ORDER BY id")
     .bind(sessionId)
     .all<{ exercise_type: string; item_id: number; correct: number }>();
-  const first = new Map<string, boolean>();
+  const byKey = new Map<string, boolean[]>();
   for (const r of results) {
     const key = `${r.exercise_type}-${r.item_id}`;
-    if (!first.has(key)) first.set(key, !!r.correct);
+    const list = byKey.get(key) ?? [];
+    list.push(!!r.correct);
+    byKey.set(key, list);
   }
   const planKeys = plan.items.map(planKey);
-  const doneKeys = new Set(planKeys.filter((k) => first.has(k)));
-  const correct = planKeys.filter((k) => first.get(k)).length;
-  return { total: planKeys.length, done: doneKeys.size, correct, doneKeys };
+  const passedKeys = new Set<string>();
+  const retries = new Map<string, number>();
+  let correct = 0;
+  for (const k of planKeys) {
+    const s = itemState(byKey.get(k) ?? []);
+    if (!s) continue;
+    if (s.firstCorrect) correct++;
+    if (s.passed) passedKeys.add(k);
+    else retries.set(k, RETRY_STREAK - s.streak);
+  }
+  return { total: planKeys.length, done: passedKeys.size, correct, passedKeys, retries };
 }
 
 /** Gọi sau mỗi lượt trả lời có session: cập nhật in_progress / completed. Trả về true nếu vừa hoàn thành. */

@@ -20,7 +20,7 @@ function UserMenu() {
     <div className="flex items-center gap-4 text-sm">
       <span className="hidden text-stone-500 sm:inline">Xin chào, {me.data.displayName}</span>
       <NavLink to="/" end className={linkCls}>
-        Hôm nay
+        Mỗi ngày
       </NavLink>
       <NavLink to="/path" className={linkCls}>
         Lộ trình

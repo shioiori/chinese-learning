@@ -113,7 +113,8 @@ function CalibrationNotice({ c }: { c: Calibration }) {
 const HEAT_CLS = { completed: "bg-green-500", partial: "bg-green-200", none: "bg-stone-100" } as const;
 const WEEKDAYS = ["T2", "", "T4", "", "T6", "", "CN"];
 
-function StreakHeatmap({ p }: { p: ProgressResponse }) {
+/** Đang ẩn (người dùng chọn 2026-12-05); server vẫn tính streak + heatmap để bật lại khi cần. */
+export function StreakHeatmap({ p }: { p: ProgressResponse }) {
   const weeks: ProgressResponse["heatmap"][] = [];
   for (let i = 0; i < p.heatmap.length; i += 7) weeks.push(p.heatmap.slice(i, i + 7));
   const done = p.heatmap.filter((h) => h.status === "completed").length;
@@ -237,10 +238,6 @@ function SkillLevels({ p }: { p: ProgressResponse }) {
           );
         })}
       </div>
-      <p className="text-xs text-stone-500">
-        Từ vựng tính lại theo số từ đã biết (≥ 80% từ cộng dồn của cấp). Nghe, ngữ pháp, đọc giữ cấp khảo sát cho tới khi có
-        bài kiểm tra Unit / đề thi thử; tỉ lệ đúng lấy từ bài nghe, sắp xếp câu, trắc nghiệm + điền từ.
-      </p>
     </Section>
   );
 }
@@ -326,20 +323,26 @@ function AccuracyAndReviews({ p }: { p: ProgressResponse }) {
   );
 }
 
-/** Dashboard tiến độ: hiệu chỉnh tuần, chuỗi ngày, mục tiêu, kỹ năng, theo cấp, độ chính xác. */
-export function Dashboard() {
+export type ProgressCardId = "target" | "skills" | "levels" | "accuracy";
+
+const CARDS: Record<ProgressCardId, (props: { p: ProgressResponse }) => ReactNode> = {
+  target: TargetProgress,
+  skills: SkillLevels,
+  levels: LevelBars,
+  accuracy: AccuracyAndReviews,
+};
+
+/** Thông báo hiệu chỉnh tốc độ hằng tuần (nếu có). */
+export function CalibrationBanner() {
+  const q = useProgress();
+  return q.data?.calibration ? <CalibrationNotice c={q.data.calibration} /> : null;
+}
+
+/** Một card của Dashboard tiến độ (giai đoạn 8). Card "Chuỗi ngày học" đang ẩn. */
+export function ProgressCard({ id }: { id: ProgressCardId }) {
   const q = useProgress();
   if (q.isPending) return <p className="text-stone-500">Đang tải tiến độ…</p>;
   if (q.isError) return <p className="text-red-600">Không tải được tiến độ: {q.error.message}</p>;
-  const p = q.data;
-  return (
-    <div className="space-y-4">
-      {p.calibration && <CalibrationNotice c={p.calibration} />}
-      <StreakHeatmap p={p} />
-      <TargetProgress p={p} />
-      <SkillLevels p={p} />
-      <LevelBars p={p} />
-      <AccuracyAndReviews p={p} />
-    </div>
-  );
+  const Card = CARDS[id];
+  return <Card p={q.data} />;
 }

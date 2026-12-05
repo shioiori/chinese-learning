@@ -1,4 +1,4 @@
-// Giai đoạn 6: trang "Hôm nay" — bài tập hằng ngày theo lộ trình. PLAN.md mục 7.
+// Giai đoạn 6: trang "Mỗi ngày" — bài tập hằng ngày theo lộ trình. PLAN.md mục 7.
 import { Hono } from "hono";
 import { APP_TIMEZONE, type TodayResponse } from "@cl/shared";
 import type { AppEnv } from "../app";
@@ -24,21 +24,36 @@ todayRoutes.get("/", async (c) => {
 
   const plan = JSON.parse(session.plan_json) as PlanJson;
   const progress = await sessionProgress(db, session.id, plan);
-  const remaining = plan.items.filter((i) => !progress.doneKeys.has(planKey(i)));
+  let status = session.status;
+  // Phiên đánh dấu xong theo luật cũ (làm mỗi câu 1 lần) mà còn câu sai chưa luyện lại: mở lại.
+  if (status === "completed" && progress.done < progress.total) {
+    await db.prepare("UPDATE daily_sessions SET status = 'in_progress', score = NULL, completed_at = NULL WHERE id = ?").bind(session.id).run();
+    status = "in_progress";
+  }
+  const remaining = plan.items.filter((i) => !progress.passedKeys.has(planKey(i)));
   const items = await buildItems(db, remaining);
 
   const body: TodayResponse = {
     session: {
       id: session.id,
       date: session.date,
-      status: session.status,
+      status,
       total: progress.total,
       done: progress.done,
       correct: progress.correct,
+      attempted: progress.passedKeys.size + progress.retries.size,
       newWords: plan.items.filter((i) => i.type === "flashcard" && i.isNew).length,
       reviews: plan.items.filter((i) => !i.isNew && i.type !== "reorder").length,
     },
     items,
+    // Khoá theo PracticeItem.key (điền từ: id câu), khác planKey (điền từ: id từ).
+    retries: Object.fromEntries(
+      remaining.flatMap((i) => {
+        const need = progress.retries.get(planKey(i));
+        if (need === undefined) return [];
+        return [[i.type === "fill_blank" && i.qid !== undefined ? `fill_blank-${i.qid}` : planKey(i), need]];
+      }),
+    ),
   };
   return c.json(body);
 });

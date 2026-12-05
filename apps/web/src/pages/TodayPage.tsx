@@ -23,14 +23,23 @@ function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: bool
   }
 }
 
+/** Câu sai được đưa lại sau ngần này câu khác (hoặc cuối hàng nếu còn ít câu hơn). */
+const RETRY_GAP = 3;
+/** Phải khớp RETRY_STREAK ở server (session-planner.ts). */
+const RETRY_STREAK = 2;
+
+type Entry = { item: PracticeItem; need: number; seq: number };
+
 function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }) {
   const { session } = data;
   const pct = session.total ? Math.round((session.done / session.total) * 100) : 0;
   const finished = session.status === "completed";
+  const retrying = Object.keys(data.retries).length;
+  const relearned = session.total - session.correct;
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Hôm nay</h1>
+        <h1 className="text-2xl font-semibold">Mỗi ngày</h1>
         <p className="text-sm text-stone-500">{session.date}</p>
       </div>
       <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
@@ -40,6 +49,11 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
             <p>
               Đúng ngay lần đầu <b>{session.correct}</b>/{session.total} câu
             </p>
+            {relearned > 0 && (
+              <p className="text-sm text-stone-600">
+                Đã luyện lại {relearned} câu sai cho đến khi đúng {RETRY_STREAK} lần liên tiếp.
+              </p>
+            )}
             <p className="text-sm text-stone-500">Bài ngày mới sẽ có từ 00:00. Bạn vẫn có thể luyện thêm ở trang Luyện tập.</p>
             <Link to="/practice" className="inline-block rounded-md border border-stone-300 px-4 py-2 hover:bg-stone-100">
               Luyện thêm
@@ -64,11 +78,16 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
             <div className="h-1.5 overflow-hidden rounded bg-stone-200">
               <div className="h-full bg-red-600" style={{ width: `${pct}%` }} />
             </div>
+            {retrying > 0 && (
+              <p className="text-center text-sm text-amber-700">
+                Còn {retrying} câu đã làm sai cần luyện lại (đúng {RETRY_STREAK} lần liên tiếp) mới xong bài.
+              </p>
+            )}
             {session.total === 0 ? (
               <p className="text-center text-stone-600">Hôm nay chưa có câu nào. Hãy thử trang Luyện tập.</p>
             ) : (
               <div className="text-center">
-                <PrimaryButton onClick={onStart}>{session.done > 0 ? "Tiếp tục" : "Bắt đầu"}</PrimaryButton>
+                <PrimaryButton onClick={onStart}>{session.attempted > 0 ? "Tiếp tục" : "Bắt đầu"}</PrimaryButton>
               </div>
             )}
           </>
@@ -82,25 +101,47 @@ function Runner({ data, onExit }: { data: TodayResponse; onExit: () => void }) {
   const qc = useQueryClient();
   // Chụp một lần lúc bắt đầu: refetch (vd. đổi tab rồi quay lại) không được làm lệch danh sách giữa chừng.
   const [snap] = useState(data);
-  const items = snap.items;
-  const [index, setIndex] = useState(0);
+  // Hàng đợi: câu sai được chèn lại sau vài câu, cần đúng RETRY_STREAK lần liên tiếp mới rời hàng.
+  // Server chấm và tự tính lại "đã qua" từ attempts; hàng đợi ở đây chỉ để hỏi lại đúng lúc.
+  const [queue, setQueue] = useState<Entry[]>(() =>
+    snap.items.map((item, i) => ({ item, need: snap.retries[item.key] ?? 0, seq: i })),
+  );
+  const [passed, setPassed] = useState(0);
+  const [seq, setSeq] = useState(snap.items.length);
 
   function exit() {
     void qc.invalidateQueries({ queryKey: ["today"] });
     onExit();
   }
 
-  if (index >= items.length) {
+  function answered(correct: boolean) {
+    const [cur, ...rest] = queue;
+    if (!cur) return;
+    // need = 0: câu làm lần đầu. Đúng thì qua; sai (kể cả đang luyện lại) thì phải đúng lại từ đầu.
+    const need = correct ? (cur.need === 0 ? 0 : cur.need - 1) : RETRY_STREAK;
+    if (need === 0) {
+      setQueue(rest);
+      setPassed((p) => p + 1);
+      return;
+    }
+    const at = Math.min(RETRY_GAP, rest.length);
+    setQueue([...rest.slice(0, at), { item: cur.item, need, seq }, ...rest.slice(at)]);
+    setSeq((s) => s + 1);
+  }
+
+  const total = snap.session.total;
+  const done = snap.session.done + passed;
+
+  if (queue.length === 0) {
     return (
       <div className="space-y-4 text-center">
-        <p className="text-2xl font-semibold">Hết lượt này! 🎉</p>
+        <p className="text-2xl font-semibold">Đã học ổn tất cả! 🎉</p>
         <PrimaryButton onClick={exit}>Xem kết quả</PrimaryButton>
       </div>
     );
   }
 
-  const item = items[index]!;
-  const base = snap.session.done;
+  const { item, need } = queue[0]!;
   return (
     <SessionIdContext.Provider value={snap.session.id}>
       <div className="space-y-6">
@@ -109,15 +150,22 @@ function Runner({ data, onExit }: { data: TodayResponse; onExit: () => void }) {
             ← Tạm dừng
           </button>
           <span>
-            {base + index + 1}/{snap.session.total}
-            {item.isNew && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Mới</span>}
+            Đã qua {done}/{total}
+            {need > 0 ? (
+              <span className="ml-2 rounded bg-orange-100 px-1.5 py-0.5 text-orange-800">
+                Luyện lại · cần đúng {need} lần nữa
+              </span>
+            ) : (
+              item.isNew && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">Mới</span>
+            )}
           </span>
         </div>
         <div className="h-1 overflow-hidden rounded bg-stone-200">
-          <div className="h-full bg-red-600 transition-all" style={{ width: `${((base + index) / snap.session.total) * 100}%` }} />
+          <div className="h-full bg-red-600 transition-all" style={{ width: `${(done / total) * 100}%` }} />
         </div>
         <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
-          <ItemView key={item.key} item={item} onNext={() => setIndex((i) => i + 1)} />
+          {/* seq trong key: hỏi lại cùng câu thì component được dựng mới (xoá đáp án cũ). */}
+          <ItemView key={`${item.key}#${queue[0]!.seq}`} item={item} onNext={answered} />
         </div>
       </div>
     </SessionIdContext.Provider>

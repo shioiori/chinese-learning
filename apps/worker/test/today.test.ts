@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { generateDaily } from "../src/cron";
 import { getQuestion, parseReorder, reorderTokens } from "../src/services/question-bank";
-import { planItems, planKey, type PlanInput } from "../src/services/session-planner";
+import { itemState, planItems, planKey, type PlanInput } from "../src/services/session-planner";
 
 let seq = 0;
 
@@ -83,6 +83,22 @@ describe("planItems", () => {
     );
     expect(items.find((i) => i.id === 5)?.type).toBe("listening");
     expect(items.filter((i) => i.type === "listening" && i.id >= 100).length).toBe(6); // 15% của 40
+  });
+});
+
+describe("itemState (luyện lại câu sai)", () => {
+  it("đúng ngay lần đầu là qua", () => {
+    expect(itemState([true])).toMatchObject({ firstCorrect: true, passed: true });
+  });
+  it("sai thì phải đúng 2 lần liên tiếp", () => {
+    expect(itemState([false])).toMatchObject({ firstCorrect: false, passed: false, streak: 0 });
+    expect(itemState([false, true])).toMatchObject({ passed: false, streak: 1 });
+    expect(itemState([false, true, false, true])).toMatchObject({ passed: false, streak: 1 });
+    expect(itemState([false, true, true])).toMatchObject({ firstCorrect: false, passed: true });
+  });
+  it("qua rồi thì giữ", () => {
+    expect(itemState([true, false])!.passed).toBe(true);
+    expect(itemState([])).toBeNull();
   });
 });
 
@@ -209,6 +225,60 @@ describe("GET /api/today", () => {
       .first<{ score: number; completed_at: number }>();
     expect(row!.score).toBeGreaterThan(0);
     expect(row!.completed_at).toBeGreaterThan(0);
+  });
+
+  it("câu sai phải luyện lại đúng 2 lần liên tiếp mới xong bài", async () => {
+    const { cookie, userId } = await register();
+    await onboard(userId);
+    const first = await today(cookie);
+    const sid = first.session.id;
+    const card = first.items.find((i) => i.type === "flashcard")!;
+    expect(card.type).toBe("flashcard");
+    if (card.type !== "flashcard") return;
+    const rate = (rating: number) =>
+      call("POST", "/api/practice/attempts", { type: "flashcard", wordId: card.word.id, rating, sessionId: sid }, cookie);
+
+    expect((await rate(1)).status).toBe(200); // Quên = sai
+    for (const item of first.items) {
+      if (item.key === card.key) continue;
+      expect((await call("POST", "/api/practice/attempts", await answerFor(item, sid), cookie)).status).toBe(200);
+    }
+    let s = await today(cookie);
+    expect(s.session.status).toBe("in_progress");
+    expect(s.session.done).toBe(s.session.total - 1);
+    expect(s.session.correct).toBe(s.session.total - 1);
+    expect(s.items.map((i) => i.key)).toEqual([card.key]);
+    expect(s.retries).toEqual({ [card.key]: 2 });
+
+    await rate(3);
+    s = await today(cookie);
+    expect(s.retries).toEqual({ [card.key]: 1 });
+    await rate(1); // sai lại → đếm lại từ đầu
+    s = await today(cookie);
+    expect(s.retries).toEqual({ [card.key]: 2 });
+    await rate(3);
+    await rate(3);
+    s = await today(cookie);
+    expect(s.session.status).toBe("completed");
+    expect(s.items).toHaveLength(0);
+    expect(s.session.done).toBe(s.session.total);
+    expect(s.session.correct).toBe(s.session.total - 1); // điểm vẫn tính theo lần đầu
+  });
+
+  it("phiên đã xong theo luật cũ mà còn câu sai thì mở lại", async () => {
+    const { cookie, userId } = await register();
+    await onboard(userId);
+    const first = await today(cookie);
+    const sid = first.session.id;
+    const card = first.items.find((i) => i.type === "flashcard")!;
+    if (card.type !== "flashcard") throw new Error("cần flashcard");
+    await call("POST", "/api/practice/attempts", { type: "flashcard", wordId: card.word.id, rating: 1, sessionId: sid }, cookie);
+    await env.DB.prepare("UPDATE daily_sessions SET status = 'completed', score = 0, completed_at = 1 WHERE id = ?").bind(sid).run();
+    const s = await today(cookie);
+    expect(s.session.status).toBe("in_progress");
+    expect(s.retries[card.key]).toBe(2);
+    const row = await env.DB.prepare("SELECT status, completed_at FROM daily_sessions WHERE id = ?").bind(sid).first();
+    expect(row).toMatchObject({ status: "in_progress", completed_at: null });
   });
 
   it("không ghi attempt vào phiên của người khác", async () => {

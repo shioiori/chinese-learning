@@ -278,14 +278,19 @@ export const todayResponseSchema = z.object({
     date: z.string(), // YYYY-MM-DD giờ VN
     status: z.enum(DAILY_STATUSES),
     total: z.number(),
+    /** Số câu đã qua: đúng ngay lần đầu, hoặc đã sai rồi luyện lại đúng 2 lần liên tiếp. */
     done: z.number(),
     /** Số câu đúng ngay lần đầu (trong các câu đã làm). */
     correct: z.number(),
+    /** Số câu đã làm ít nhất 1 lần (gồm cả câu còn phải luyện lại). */
+    attempted: z.number(),
     newWords: z.number(),
     reviews: z.number(),
   }),
-  /** Chỉ các câu chưa làm, theo thứ tự nên làm. */
+  /** Các câu chưa qua (chưa làm hoặc đang luyện lại), theo thứ tự nên làm. */
   items: z.array(practiceItemSchema),
+  /** Câu đang luyện lại: key → số lần đúng liên tiếp còn cần. Câu không có ở đây là câu chưa làm. */
+  retries: z.record(z.string(), z.number()),
 });
 export type TodayResponse = z.infer<typeof todayResponseSchema>;
 
