@@ -52,7 +52,7 @@ export const userItems = sqliteTable(
   (t) => [primaryKey({ columns: [t.userId, t.itemType, t.itemId] })],
 );
 
-export const EXERCISE_TYPES = ["flashcard", "mcq", "listening", "reorder"] as const;
+export const EXERCISE_TYPES = ["flashcard", "mcq", "listening", "reorder", "fill_blank"] as const;
 
 export const attempts = sqliteTable(
   "attempts",
@@ -61,12 +61,12 @@ export const attempts = sqliteTable(
     userId: integer("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    // Giai đoạn 6 (daily_sessions) và 7 (question_bank) mới có; hiện để NULL.
+    // session_id: giai đoạn 6 (daily_sessions); question_id: giai đoạn 7 (question_bank).
     sessionId: integer("session_id"),
     questionId: integer("question_id"),
     srsCardId: integer("srs_card_id").references(() => srsCards.id, { onDelete: "set null" }),
     exerciseType: text("exercise_type", { enum: EXERCISE_TYPES }).notNull(),
-    itemType: text("item_type").notNull(), // "word" | "grammar" | "sample_sentence"
+    itemType: text("item_type").notNull(), // "word" | "question" (câu trong question_bank); dữ liệu cũ có "sample_sentence"
     itemId: integer("item_id").notNull(),
     correct: integer("correct", { mode: "boolean" }).notNull(),
     rating: integer("rating"), // FSRS grade 1–4 đã áp dụng; NULL nếu không cập nhật SRS
@@ -76,7 +76,10 @@ export const attempts = sqliteTable(
       .notNull()
       .default(sql`(unixepoch())`),
   },
-  (t) => [index("attempts_user_created_idx").on(t.userId, t.createdAt)],
+  (t) => [
+    index("attempts_user_created_idx").on(t.userId, t.createdAt),
+    index("attempts_user_question_idx").on(t.userId, t.questionId),
+  ],
 );
 
 export type SrsCardRow = typeof srsCards.$inferSelect;

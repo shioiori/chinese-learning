@@ -3,7 +3,7 @@ import { useState } from "react";
 import { HSK_LEVELS, type ExerciseType, type HskLevel, type PracticeItem } from "@cl/shared";
 import { api } from "../lib/api";
 import { Flashcard } from "../features/exercises/Flashcard";
-import { Listening, Mcq } from "../features/exercises/Choice";
+import { FillBlank, Listening, Mcq } from "../features/exercises/Choice";
 import { Reorder } from "../features/exercises/Reorder";
 import { PrimaryButton } from "../features/exercises/common";
 
@@ -12,6 +12,7 @@ const TYPES: { type: ExerciseType; label: string; desc: string }[] = [
   { type: "mcq", label: "Trắc nghiệm", desc: "Chữ Hán ↔ nghĩa" },
   { type: "listening", label: "Nghe", desc: "Nghe và chọn chữ" },
   { type: "reorder", label: "Sắp xếp câu", desc: "Ghép câu đúng thứ tự" },
+  { type: "fill_blank", label: "Điền từ", desc: "Chọn từ đúng cho chỗ trống" },
 ];
 
 function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: boolean) => void }) {
@@ -24,6 +25,8 @@ function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: bool
       return <Listening item={item} onNext={onNext} />;
     case "reorder":
       return <Reorder item={item} onNext={onNext} />;
+    case "fill_blank":
+      return <FillBlank item={item} onNext={onNext} />;
   }
 }
 

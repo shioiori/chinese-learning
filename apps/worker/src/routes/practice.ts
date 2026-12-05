@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import {
   attemptRequestSchema,
   practiceQuerySchema,
+  reportQuestionRequestSchema,
   type AttemptResponse,
   type Option,
   type PracticeItem,
@@ -14,13 +15,24 @@ import { attempts, srsCards, userItems } from "../db/schema-learning";
 import { getDb } from "../lib/db";
 import { apiError, parseBody, validate } from "../lib/http";
 import { requireAuth, type AuthVars } from "../middleware/auth";
-import { WORD_COLS, shortMeaning, shuffle, shuffledTokens, toWord, type WordDbRow } from "../services/exercise-builder";
-import { findSentence, isCorrectOrder, reorderTokens, sentencesForLevel } from "../services/sample-sentences";
+import { WORD_COLS, shortMeaning, shuffle, toWord, type WordDbRow } from "../services/exercise-builder";
+import {
+  fillBlankItem,
+  getQuestion,
+  getQuestions,
+  isCorrectOrder,
+  parseFillBlank,
+  parseReorder,
+  pickFillBlankAtLevel,
+  pickReorderIds,
+  reorderItem,
+  reorderTokens,
+} from "../services/question-bank";
 import { advanceSession, type SessionRow } from "../services/session-planner";
 import { itemStatusFromCard, newCard, parseCard, review, serializeCard } from "../services/srs";
 
 type Skill = "recog" | "listen";
-const skillFor = (type: "flashcard" | "mcq" | "listening"): Skill => (type === "listening" ? "listen" : "recog");
+const skillFor = (type: "flashcard" | "mcq" | "listening" | "fill_blank"): Skill => (type === "listening" ? "listen" : "recog");
 
 const nowSec = (d: Date) => Math.floor(d.getTime() / 1000);
 
@@ -39,14 +51,22 @@ practiceRoutes.get("/", async (c) => {
   const { type, level, limit } = q.data;
   const user = c.get("user");
 
+  // Sắp xếp câu / điền từ: lấy từ question_bank (câu chưa làm / làm ít lần trước, bỏ câu bị báo lỗi).
   if (type === "reorder") {
-    const items: PracticeItem[] = shuffle(sentencesForLevel(level))
-      .slice(0, limit)
-      .map((s) => {
-        const correct = reorderTokens(s);
-        const tokens = shuffledTokens(correct);
-        return { type: "reorder", key: `reorder-${s.id}`, isNew: false, sentenceId: s.id, translation: s.vi, tokens };
-      });
+    const ids = await pickReorderIds(c.env.DB, user.id, level, limit);
+    const rows = await getQuestions(c.env.DB, ids);
+    const items = ids.flatMap((id) => {
+      const it = rows.get(id) && reorderItem(rows.get(id)!);
+      return it ? [it] : [];
+    });
+    return c.json({ items } satisfies PracticeResponse);
+  }
+  if (type === "fill_blank") {
+    const rows = await pickFillBlankAtLevel(c.env.DB, user.id, level, limit);
+    const items = rows.flatMap((r) => {
+      const it = fillBlankItem(r);
+      return it ? [it] : [];
+    });
     return c.json({ items } satisfies PracticeResponse);
   }
 
@@ -158,17 +178,19 @@ practiceRoutes.post("/attempts", async (c) => {
   };
 
   if (body.type === "reorder") {
-    const s = findSentence(body.sentenceId);
-    if (!s) return c.json(apiError("not_found", "Không có câu này"), 404);
+    const q = await getQuestion(c.env.DB, body.sentenceId);
+    const s = q && parseReorder(q);
+    if (!q || !s) return c.json(apiError("not_found", "Không có câu này"), 404);
     const correct = isCorrectOrder(s, body.tokens);
     // Đúng theo thứ tự khác thì hiển thị lại đúng câu người học đã xếp.
     const correctTokens = correct ? body.tokens : reorderTokens(s);
     await db.insert(attempts).values({
       userId: user.id,
       sessionId,
+      questionId: q.id,
       exerciseType: "reorder",
-      itemType: "sample_sentence",
-      itemId: s.id,
+      itemType: "question",
+      itemId: q.id,
       correct,
       rating: null,
       answerJson: JSON.stringify({ tokens: body.tokens }),
@@ -176,11 +198,24 @@ practiceRoutes.post("/attempts", async (c) => {
       createdAt: now,
     });
     await afterAttempt();
-    return c.json({ correct, correctTokens } satisfies AttemptResponse);
+    return c.json({ correct, correctTokens, translation: s.vi } satisfies AttemptResponse);
+  }
+
+  // Điền từ: câu trong kho, đáp án là từ mục tiêu → chấm như trắc nghiệm, ôn thẻ recog của từ đó.
+  let fill: { questionId: number; tokens: string[]; vi: string } | null = null;
+  let wordId: number;
+  if (body.type === "fill_blank") {
+    const q = await getQuestion(c.env.DB, body.questionId);
+    const p = q && parseFillBlank(q);
+    if (!q || !p) return c.json(apiError("not_found", "Không có câu này"), 404);
+    fill = { questionId: q.id, tokens: p.tokens, vi: p.vi };
+    wordId = p.answerId;
+  } else {
+    wordId = body.wordId;
   }
 
   const row = await c.env.DB.prepare(`SELECT ${WORD_COLS} FROM words w WHERE w.id = ?`)
-    .bind(body.wordId)
+    .bind(wordId)
     .first<WordDbRow>();
   if (!row) return c.json(apiError("not_found", "Không có từ này"), 404);
   const word = toWord(row);
@@ -241,6 +276,7 @@ practiceRoutes.post("/attempts", async (c) => {
     userId: user.id,
     sessionId,
     srsCardId: saved.id,
+    questionId: fill?.questionId ?? null,
     exerciseType: body.type,
     itemType: "word",
     itemId: word.id,
@@ -254,5 +290,32 @@ practiceRoutes.post("/attempts", async (c) => {
   await afterAttempt();
   const res: AttemptResponse = { correct, word, nextDueAt: card.due.toISOString() };
   if (body.type !== "flashcard") res.correctOptionId = word.id;
+  if (fill) {
+    res.correctTokens = fill.tokens;
+    res.translation = fill.vi;
+  }
   return c.json(res);
+});
+
+/**
+ * POST /api/practice/questions/:id/report — người học báo câu sai / khó hiểu.
+ * Câu bị đánh dấu quality_flag = 'reported' và không được chọn cho bài mới (phiên đã lên kế hoạch vẫn giữ).
+ */
+practiceRoutes.post("/questions/:id/report", async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id) || id <= 0) return c.json(apiError("not_found", "Không có câu này"), 404);
+  const p = await parseBody(c.req.raw, reportQuestionRequestSchema);
+  if (!p.ok) return c.json(p.body, p.status);
+  const user = c.get("user");
+  const res = await c.env.DB.prepare(
+    `UPDATE question_bank SET quality_flag = 'reported', flag_reason = ?, flagged_by = ?, flagged_at = unixepoch()
+     WHERE id = ? AND quality_flag = 'ok'`,
+  )
+    .bind(p.data.reason ?? null, user.id, id)
+    .run();
+  if (res.meta.changes === 0) {
+    const exists = await c.env.DB.prepare("SELECT 1 FROM question_bank WHERE id = ?").bind(id).first();
+    if (!exists) return c.json(apiError("not_found", "Không có câu này"), 404);
+  }
+  return c.json({ ok: true });
 });

@@ -39,13 +39,16 @@
   "triggers": {
     "crons": [
       "0 17 * * *",   // 00:00 VN: sinh bài tập ngày mới
-      "0 13 * * *"    // 20:00 VN: nhắc bài chưa làm (Telegram)
+      "0 13 * * *",   // 20:00 VN: nhắc bài chưa làm (Telegram)
+      "30 16 * * *"   // 23:30 VN: AI sinh ngân hàng câu hỏi (Gemini), trước khi sinh bài 00:00
     ]
   },
 
   "vars": {
     "ALLOW_SIGNUP": "true",
     // "console" = chỉ ghi log, không gửi thật. "telegram" = gửi qua bot (cần secret TELEGRAM_BOT_TOKEN, giai đoạn 9).
-    "NOTIFIER": "console"
+    "NOTIFIER": "console",
+    // Model Gemini sinh câu hỏi (giai đoạn 7). Key: secret GEMINI_API_KEY (`wrangler secret put`, local: .dev.vars). Không commit.
+    "GEMINI_MODEL": "gemini-2.5-flash"
   }
 }

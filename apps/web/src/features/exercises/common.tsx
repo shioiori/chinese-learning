@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { createContext, useContext, useRef } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import type { AttemptRequest, AttemptResponse, Word } from "@cl/shared";
 import { api } from "../../lib/api";
 import { speak, ttsSupported } from "../../lib/tts";
@@ -16,6 +16,54 @@ export function useAttempt() {
       api.attempt({ ...b, sessionId, timeMs: Math.min(Date.now() - startedAt.current, 3_600_000) }),
   });
   return m;
+}
+
+/** Báo câu sai / không tự nhiên (câu trong question_bank). Câu bị đánh dấu sẽ không xuất hiện ở bài mới. */
+export function ReportButton({ questionId }: { questionId: number }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const m = useMutation({ mutationFn: () => api.reportQuestion(questionId, reason.trim() ? { reason: reason.trim() } : {}) });
+  if (m.isSuccess) return <span className="px-3 py-1 text-sm text-stone-500">✓ Đã báo lỗi, cảm ơn bạn</span>;
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="rounded-md border border-stone-300 px-3 py-1 text-sm text-stone-500 hover:bg-stone-100"
+      >
+        ⚑ Báo lỗi câu
+      </button>
+    );
+  }
+  return (
+    <form
+      className="flex flex-wrap items-center justify-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        m.mutate();
+      }}
+    >
+      <input
+        autoFocus
+        value={reason}
+        maxLength={300}
+        onChange={(e) => setReason(e.target.value)}
+        placeholder="Sai ở đâu? (không bắt buộc)"
+        className="w-56 rounded-md border border-stone-300 px-2 py-1 text-sm"
+      />
+      <button
+        type="submit"
+        disabled={m.isPending}
+        className="rounded-md border border-red-300 px-3 py-1 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50"
+      >
+        Gửi
+      </button>
+      <button type="button" onClick={() => setOpen(false)} className="px-2 py-1 text-sm text-stone-500">
+        Huỷ
+      </button>
+      {m.error && <span className="w-full text-center text-xs text-red-600">{m.error.message}</span>}
+    </form>
+  );
 }
 
 export type ExerciseProps<T> = {

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import type { Option, PracticeItem } from "@cl/shared";
-import { ErrorText, Feedback, OptionButton, SpeakButton, useAttempt, type ExerciseProps } from "./common";
+import { ErrorText, Feedback, OptionButton, ReportButton, SpeakButton, useAttempt, type ExerciseProps } from "./common";
 import { speak, stopSpeaking } from "../../lib/tts";
 
 type McqItem = Extract<PracticeItem, { type: "mcq" }>;
 type ListeningItem = Extract<PracticeItem, { type: "listening" }>;
+type FillBlankItem = Extract<PracticeItem, { type: "fill_blank" }>;
 
 function Options({
   options,
@@ -120,6 +121,49 @@ export function Listening({ item, onNext }: ExerciseProps<ListeningItem>) {
       />
       <ErrorText error={attempt.error} />
       {res && <Feedback res={res} onNext={() => onNext(res.correct)} />}
+    </div>
+  );
+}
+
+/** Điền từ: chọn từ đúng cho chỗ trống trong câu (câu do AI sinh, lấy từ question_bank). */
+export function FillBlank({ item, onNext }: ExerciseProps<FillBlankItem>) {
+  const [chosen, setChosen] = useState<number | null>(null);
+  const attempt = useAttempt();
+  const res = attempt.data;
+  const full = res?.correctTokens?.join("");
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2 text-center">
+        <p className="text-sm text-stone-500">Chọn từ đúng điền vào chỗ trống</p>
+        <div className="text-3xl leading-relaxed">{item.sentence}</div>
+      </div>
+      <Options
+        options={item.options}
+        chosen={chosen}
+        correctId={res?.correctOptionId}
+        disabled={attempt.isPending}
+        big
+        onChoose={(id) => {
+          setChosen(id);
+          attempt.mutate({ type: "fill_blank", questionId: item.questionId, chosenId: id });
+        }}
+      />
+      <ErrorText error={attempt.error} />
+      {res && (
+        <Feedback res={res} onNext={() => onNext(res.correct)}>
+          {full && (
+            <div className="space-y-1 text-center">
+              <p className="text-2xl">{full}</p>
+              {res.translation && <p className="text-stone-600">“{res.translation}”</p>}
+              <div className="flex justify-center gap-2 pt-1">
+                <SpeakButton text={full} />
+                <ReportButton questionId={item.questionId} />
+              </div>
+            </div>
+          )}
+        </Feedback>
+      )}
     </div>
   );
 }

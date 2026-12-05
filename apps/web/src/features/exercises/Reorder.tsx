@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PracticeItem } from "@cl/shared";
-import { ErrorText, Feedback, PrimaryButton, SpeakButton, useAttempt, type ExerciseProps } from "./common";
+import { ErrorText, Feedback, PrimaryButton, ReportButton, SpeakButton, useAttempt, type ExerciseProps } from "./common";
 
 type Item = Extract<PracticeItem, { type: "reorder" }>;
 
@@ -76,7 +76,10 @@ export function Reorder({ item, onNext }: ExerciseProps<Item>) {
             <div className="space-y-2 text-center">
               {!res.correct && <p className="text-sm text-stone-500">Câu đúng:</p>}
               <p className="text-2xl">{res.correctTokens.join("")}</p>
-              <SpeakButton text={res.correctTokens.join("")} />
+              <div className="flex justify-center gap-2">
+                <SpeakButton text={res.correctTokens.join("")} />
+                <ReportButton questionId={item.sentenceId} />
+              </div>
             </div>
           )}
         </Feedback>

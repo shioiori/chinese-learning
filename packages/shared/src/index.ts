@@ -103,8 +103,8 @@ export type AuthConfigResponse = z.infer<typeof authConfigResponseSchema>;
 
 // ───────────────────────── Luyện tập (giai đoạn 4) ─────────────────────────
 
-/** Bốn dạng bài (PLAN.md mục 1). */
-export const EXERCISE_TYPES = ["flashcard", "mcq", "listening", "reorder"] as const;
+/** Bốn dạng bài (PLAN.md mục 1) + điền từ vào chỗ trống (giai đoạn 7, câu lấy từ question_bank). */
+export const EXERCISE_TYPES = ["flashcard", "mcq", "listening", "reorder", "fill_blank"] as const;
 export type ExerciseType = (typeof EXERCISE_TYPES)[number];
 
 /** Đánh giá FSRS: 1 = Quên, 2 = Khó, 3 = Được, 4 = Dễ. */
@@ -155,10 +155,19 @@ export const practiceItemSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("reorder"),
     ...itemBase,
+    /** id câu trong question_bank. */
     sentenceId: z.number(),
     translation: z.string(),
     /** Các mảnh câu đã xáo trộn. */
     tokens: z.array(z.string()),
+  }),
+  z.object({
+    type: z.literal("fill_blank"),
+    ...itemBase,
+    questionId: z.number(),
+    /** Câu có chỗ trống (FILL_BLANK_MARK). Nghĩa tiếng Việt chỉ hiện sau khi trả lời. */
+    sentence: z.string(),
+    options: z.array(optionSchema),
   }),
 ]);
 export type PracticeItem = z.infer<typeof practiceItemSchema>;
@@ -171,6 +180,7 @@ export const attemptRequestSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("mcq"), wordId: z.number().int(), direction: z.enum(["hanzi_to_meaning", "meaning_to_hanzi"]), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
   z.object({ type: z.literal("listening"), wordId: z.number().int(), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
   z.object({ type: z.literal("reorder"), sentenceId: z.number().int(), tokens: z.array(z.string().max(50)).max(40), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
+  z.object({ type: z.literal("fill_blank"), questionId: z.number().int(), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
 ]);
 export type AttemptRequest = z.infer<typeof attemptRequestSchema>;
 
@@ -178,13 +188,85 @@ export const attemptResponseSchema = z.object({
   correct: z.boolean(),
   /** Với mcq / listening: id lựa chọn đúng. */
   correctOptionId: z.number().optional(),
-  /** Với reorder: câu đúng. */
+  /** Với reorder / fill_blank: câu đúng (đã tách từ). */
   correctTokens: z.array(z.string()).optional(),
+  /** Với reorder / fill_blank: nghĩa tiếng Việt của câu. */
+  translation: z.string().optional(),
   word: wordSchema.optional(),
   /** Lịch ôn kế tiếp (ISO). Không có nếu bài không cập nhật SRS. */
   nextDueAt: z.string().optional(),
 });
 export type AttemptResponse = z.infer<typeof attemptResponseSchema>;
+
+/** Báo lỗi một câu trong question_bank: câu bị đánh dấu và không được chọn cho bài mới. */
+export const reportQuestionRequestSchema = z.object({
+  reason: z.string().trim().max(300).optional(),
+});
+export type ReportQuestionRequest = z.infer<typeof reportQuestionRequestSchema>;
+
+// ───────────────────────── Ngân hàng câu hỏi (giai đoạn 7) ─────────────────────────
+
+/** Ký hiệu chỗ trống hiển thị trong câu điền từ. */
+export const FILL_BLANK_MARK = "＿＿";
+/** Dấu câu được phép đứng riêng thành một mảnh. */
+export const SENTENCE_PUNCT = ["。", "？", "！", "，", "、"] as const;
+const PUNCT_SET = new Set<string>(SENTENCE_PUNCT);
+export const isPunct = (t: string) => PUNCT_SET.has(t);
+/** Câu đã bỏ dấu câu — dùng làm khoá chống trùng và so đáp án. */
+export const stripPunct = (s: string) => [...s].filter((ch) => !PUNCT_SET.has(ch)).join("");
+
+const zhToken = z.string().trim().min(1).max(12);
+
+/** payload_json của câu sắp xếp. tokens: các mảnh theo đúng thứ tự (có thể kèm dấu câu cuối). */
+export const reorderPayloadSchema = z
+  .object({
+    tokens: z.array(zhToken).min(3).max(16),
+    vi: z.string().trim().min(1).max(200),
+    /** Các thứ tự khác cũng đúng ngữ pháp (chuỗi đã ghép, không dấu câu cuối). */
+    alts: z.array(z.string().trim().min(1)).max(4).default([]),
+  })
+  .refine((p) => {
+    const sorted = (s: string) => [...stripPunct(s)].sort().join("");
+    const base = sorted(p.tokens.join(""));
+    return p.alts.every((a) => sorted(a) === base);
+  }, "Thứ tự thay thế phải dùng đúng các mảnh của câu");
+export type ReorderPayload = z.output<typeof reorderPayloadSchema>;
+
+/** payload_json của câu điền từ. Đáp án là từ mục tiêu (target_item_id), phải nằm trong options. */
+export const fillBlankPayloadSchema = z
+  .object({
+    tokens: z.array(zhToken).min(3).max(20),
+    blankIndex: z.number().int().min(0),
+    vi: z.string().trim().min(1).max(200),
+    answerId: z.number().int(),
+    /** Lựa chọn: id + chữ Hán của từ (bảng words), gồm cả đáp án. */
+    options: z.array(z.object({ id: z.number().int(), hanzi: z.string().min(1) })).min(3).max(4),
+  })
+  .refine((p) => p.blankIndex < p.tokens.length, "blankIndex vượt độ dài câu")
+  .refine((p) => p.options.some((o) => o.id === p.answerId && o.hanzi === p.tokens[p.blankIndex]), "Đáp án phải nằm trong các lựa chọn")
+  .refine((p) => new Set(p.options.map((o) => o.hanzi)).size === p.options.length, "Lựa chọn bị trùng");
+export type FillBlankPayload = z.output<typeof fillBlankPayloadSchema>;
+
+/** Một câu sắp xếp LLM trả về (chưa qua kiểm tra từ vựng). target = mã mục tiêu, vd "G12" / "W345". */
+export const genReorderItemSchema = z.object({
+  target: z.string().min(1),
+  tokens: z.array(zhToken).min(3).max(16),
+  vi: z.string().trim().min(1).max(200),
+  alts: z.array(z.string().trim().min(1)).max(4).optional(),
+});
+export type GenReorderItem = z.infer<typeof genReorderItemSchema>;
+
+/** Một câu điền từ LLM trả về. target = chữ Hán của từ mục tiêu, đúng một mảnh trong tokens. */
+export const genFillBlankItemSchema = z.object({
+  target: z.string().min(1),
+  tokens: z.array(zhToken).min(3).max(20),
+  vi: z.string().trim().min(1).max(200),
+  distractors: z.array(z.string().trim().min(1).max(8)).min(2).max(5),
+});
+export type GenFillBlankItem = z.infer<typeof genFillBlankItemSchema>;
+
+/** Vỏ ngoài: từng phần tử validate riêng để một câu hỏng không làm mất cả batch. */
+export const genBatchSchema = z.object({ items: z.array(z.unknown()).max(40) });
 
 // ───────────────────────── Bài tập hằng ngày (giai đoạn 6) ─────────────────────────
 

@@ -3,7 +3,7 @@ import { todayResponseSchema, type PracticeItem } from "@cl/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { generateDaily } from "../src/cron";
-import { SAMPLE_SENTENCES, reorderTokens } from "../src/services/sample-sentences";
+import { getQuestion, parseReorder, reorderTokens } from "../src/services/question-bank";
 import { planItems, planKey, type PlanInput } from "../src/services/session-planner";
 
 let seq = 0;
@@ -143,7 +143,7 @@ async function today(cookie: string) {
   return todayResponseSchema.parse(await res.json());
 }
 
-function answerFor(item: PracticeItem, sessionId: number) {
+async function answerFor(item: PracticeItem, sessionId: number) {
   switch (item.type) {
     case "flashcard":
       return { type: "flashcard", wordId: item.word.id, rating: 3, sessionId };
@@ -152,8 +152,12 @@ function answerFor(item: PracticeItem, sessionId: number) {
     case "listening":
       return { type: "listening", wordId: item.wordId, chosenId: item.wordId, sessionId };
     case "reorder": {
-      const s = SAMPLE_SENTENCES.find((x) => x.id === item.sentenceId)!;
-      return { type: "reorder", sentenceId: s.id, tokens: reorderTokens(s), sessionId };
+      const s = parseReorder((await getQuestion(env.DB, item.sentenceId))!)!;
+      return { type: "reorder", sentenceId: item.sentenceId, tokens: reorderTokens(s), sessionId };
+    }
+    case "fill_blank": {
+      const q = await getQuestion(env.DB, item.questionId);
+      return { type: "fill_blank", questionId: item.questionId, chosenId: q!.target_item_id!, sessionId };
     }
   }
 }
@@ -183,7 +187,7 @@ describe("GET /api/today", () => {
 
     // Làm câu đầu → in_progress
     const sid = first.session.id;
-    const r1 = await call("POST", "/api/practice/attempts", answerFor(first.items[0]!, sid), cookie);
+    const r1 = await call("POST", "/api/practice/attempts", await answerFor(first.items[0]!, sid), cookie);
     expect(r1.status).toBe(200);
     const mid = await today(cookie);
     expect(mid.session.status).toBe("in_progress");
@@ -192,7 +196,7 @@ describe("GET /api/today", () => {
 
     // Làm hết → completed, không còn câu
     for (const item of mid.items) {
-      const r = await call("POST", "/api/practice/attempts", answerFor(item, sid), cookie);
+      const r = await call("POST", "/api/practice/attempts", await answerFor(item, sid), cookie);
       expect(r.status).toBe(200);
     }
     const done = await today(cookie);

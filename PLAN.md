@@ -1,6 +1,6 @@
 # Kế hoạch: Web học tiếng Trung HSK 1 → 5 (trọng tâm HSK 3)
 
-> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5 và 6 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Hôm nay" + cron 00:00 sinh bài; chưa deploy). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
+> Trạng thái: **xong giai đoạn 2, 3, 3b, 4, 5, 6 và 7 ở local** (khung dự án + auth: đăng ký, đăng nhập, đăng xuất, session, khoá đăng ký, đổi mật khẩu; seed 3497 từ vựng HSK 3.0 cấp 1–5; 368 điểm ngữ pháp, 93 Unit, 1524 chữ Hán, 120 câu placement; 4 dạng bài + FSRS + attempts ở trang `/practice`; onboarding khảo sát + placement thích ứng + lộ trình ở trang `/onboarding`, `/path`; session planner + trang `/` "Hôm nay" + cron 00:00 sinh bài; AI (Gemini) sinh ngân hàng câu hỏi `question_bank` lúc 23:30 + dạng bài điền từ + nút báo lỗi câu; chưa deploy, chưa chạy thử với Gemini key thật). Ngày lập: 2026-12-04. Cập nhật: 2026-12-05 (giai đoạn 7: LLM = **Gemini 2.5 Flash** qua Gemini API, key `GEMINI_API_KEY` là secret; sinh 2 dạng: sắp xếp câu + điền từ; batch bù kho theo nhu cầu, tối đa 3 lần gọi/đêm; validate: tách từ, mọi từ cấp ≤ cấp mục tiêu; kho trống thì dùng 14 câu mẫu (đã chuyển vào `question_bank`, `source='manual'`); điền từ ôn thẻ `recog`, thay ~50% câu trắc nghiệm khi kho có câu cho từ đó; giai đoạn 6: bài hằng ngày = ngân sách 2 câu/phút học, ôn tối đa 60%, mỗi từ mới = flashcard + nghe, sắp xếp câu ~10%, kỹ năng yếu +15%, phiên lưu trong `daily_sessions`, tiến độ suy ra từ `attempts.session_id`; chỉ dùng HSK 3.0, khảo sát trình độ, lộ trình cá nhân hoá; dùng npm workspaces thay pnpm; thông báo: Zalo OA → SMS → chốt **Telegram bot**; giai đoạn 2 auth xong local, test bằng `@cloudflare/vitest-plugin` với D1 thật; bỏ SĐT, đăng ký bằng tên đăng nhập + email, đăng nhập bằng tên đăng nhập hoặc email; giai đoạn 3: cấp HSK theo đại cương 11/2025, nghĩa VI từ CVDICT, ngữ pháp/Unit/placement tách sang giai đoạn 3b; giai đoạn 4: chấm bài trên server, flashcard/trắc nghiệm dùng thẻ `recog`, nghe dùng thẻ `listen` riêng, sắp xếp câu chưa gắn SRS và tạm dùng 14 câu mẫu cho tới giai đoạn 7; giai đoạn 3b: nội dung do Claude soạn một lần thành JSON trong `scripts/seed/content/`, có script kiểm tra, người dùng duyệt lại toàn bộ sau khi hoàn thành mọi giai đoạn; danh sách chữ Hán suy ra từ từ vựng; 2026-12-05 giai đoạn 5: placement 32 câu (10/8/8/6), bậc thang riêng từng kỹ năng, qua cấp khi đúng ≥60%, trình độ tổng = min(từ vựng, ngữ pháp), bảng tốc độ theo thời gian học, ngưỡng lấp lỗ hổng 20% / bỏ qua Unit 80%, bắt buộc xong onboarding mới vào trang học; ước tính số từ đã biết ép đơn điệu theo cấp; khảo sát bỏ câu thời gian học, mặc định 30 phút; placement có nút "Không biết" tính là sai; form chỉnh lộ trình chuyển sang Cài đặt; flashcard lật có hiệu ứng, lật qua lại được).
 >
 > **Đây là tài liệu gốc của dự án.** Mọi session làm việc đều phải đọc file này trước. Khi có quyết định mới thì cập nhật file này.
 
@@ -11,7 +11,7 @@
 - **Khảo sát trình độ một lần** khi bắt đầu (sau khi đăng ký) để xác định trình độ thực tế. Lộ trình được dựng từ kết quả này.
 - **Lộ trình bám theo trình độ người dùng là chính.** HSK 3 là mục tiêu mặc định và có nội dung được đầu tư kỹ nhất, nhưng điểm xuất phát, tốc độ và mục tiêu đều cá nhân hoá.
 - Có bài tập mỗi ngày, được sinh **theo tiến độ học**: từ mới + ôn lại kiến thức cũ (SRS) + luyện kỹ năng còn yếu.
-- Bốn dạng bài: Flashcard SRS, trắc nghiệm, nghe (TTS), sắp xếp câu / ngữ pháp. Không bắt buộc ngày nào cũng đủ 4 dạng; hệ thống tự phân phối.
+- Bốn dạng bài: Flashcard SRS, trắc nghiệm, nghe (TTS), sắp xếp câu / ngữ pháp. Từ giai đoạn 7 có thêm **điền từ vào chỗ trống** (câu do AI sinh). Không bắt buộc ngày nào cũng đủ 4 dạng; hệ thống tự phân phối.
 - Thông báo qua **Telegram bot** (miễn phí, push lên điện thoại), gửi tới tài khoản Telegram người dùng đã liên kết:
   - 20:00 (giờ VN) mà bài hôm nay chưa xong thì gửi nhắc nhở.
   - Làm xong bài thì gửi tóm tắt kết quả.
@@ -29,6 +29,7 @@
 │   └─ scheduled(): Cron Triggers                                    │
 │        • 17:00 UTC (00:00 VN) : sinh bài tập ngày mới              │
 │        • 13:00 UTC (20:00 VN) : kiểm tra & nhắc bài chưa làm       │
+│        • 16:30 UTC (23:30 VN) : AI sinh ngân hàng câu hỏi          │
 │                                                                    │
 │  D1 (SQLite) : users, sessions, từ vựng, ngữ pháp, tiến độ, SRS... │
 │  KV          : rate limit đăng nhập, cache nhẹ                     │
@@ -36,8 +37,8 @@
 └────────────────────────────────────────────────────────────────────┘
           │                                   │
           ▼                                   ▼
-   Telegram Bot API                    LLM API (Claude Haiku hoặc
-   (sendMessage, setWebhook)           Workers AI) sinh câu hỏi
+   Telegram Bot API                    Gemini API (gemini-2.5-flash)
+   (sendMessage, setWebhook)           sinh câu hỏi (batch ban đêm)
 ```
 
 Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Cloudflare đang dồn Pages vào Workers, một Worker thì deploy một lệnh, dùng chung binding D1/KV, cron chạy cùng chỗ.
@@ -53,7 +54,7 @@ Lý do dùng 1 Worker (static assets + API) thay vì Pages + Worker riêng: Clou
 | Auth | Tự làm: mật khẩu băm PBKDF2 (WebCrypto), session cookie HttpOnly lưu trong D1 |
 | SRS | `ts-fsrs` (thuật toán FSRS) |
 | TTS | Giai đoạn 1: Web Speech API (`zh-CN`) trên trình duyệt. Giai đoạn sau: sinh sẵn bằng Workers AI (MeloTTS) và lưu R2 |
-| AI sinh bài | Claude Haiku qua API (hoặc Workers AI để tiết kiệm). Chạy batch ban đêm, không gọi lúc người dùng đang làm bài |
+| AI sinh bài | **Gemini 2.5 Flash** qua Gemini API (Google AI Studio, chốt 2026-12-05), model chỉnh bằng biến `GEMINI_MODEL`. Client nằm sau interface `LlmClient` (`services/llm.ts`) để test dùng LLM giả. Chạy batch ban đêm, không gọi lúc người dùng đang làm bài |
 | Test | Vitest + `@cloudflare/vitest-plugin` (test chạy trong runtime Workers, D1/KV thật, migration áp trước mỗi lần chạy). Playwright cho vài luồng chính |
 | Monorepo | **npm workspaces** (máy dev không có pnpm/corepack): `apps/web`, `apps/worker`, `packages/shared` |
 
@@ -84,6 +85,14 @@ Quy mô từ vựng (đại cương 11/2025, đếm theo dataset đã seed; đ�
 - Input: danh sách từ / ngữ pháp mục tiêu + **danh sách từ người học đã biết** (để câu chỉ dùng từ đã học, đúng kiểu i+1).
 - Output JSON theo schema Zod, có validate: đáp án nằm trong lựa chọn, câu chỉ chứa từ thuộc cấp cho phép (tách từ và đối chiếu từ điển), không trùng câu cũ.
 - Sinh **ngân hàng câu hỏi** (`question_bank`) theo batch ban đêm, tái sử dụng được. Câu bị người học báo lỗi thì đánh dấu loại bỏ.
+- **Đã làm (giai đoạn 7, `services/question-gen.ts`, `services/question-bank.ts`, `services/llm.ts`)**:
+  - LLM: Gemini 2.5 Flash, yêu cầu JSON theo `responseSchema`. Key là secret `GEMINI_API_KEY` (local: `apps/worker/.dev.vars`, có mẫu `.dev.vars.example`; production: `wrangler secret put`). Không có key thì cron bỏ qua bước sinh câu.
+  - Hai dạng câu: **sắp xếp câu** (mục tiêu là điểm ngữ pháp hoặc từ; LLM trả `tokens`, `vi`, `alts` = thứ tự khác cũng đúng) và **điền từ** (mục tiêu là từ; LLM trả câu + 3 từ nhiễu). Schema Zod ở `packages/shared`.
+  - Validate từng câu (câu hỏng bị loại, không làm hỏng cả batch): đúng mã mục tiêu; dấu câu hợp lệ; sắp xếp 3–12 mảnh, mỗi mảnh ≤ 6 chữ; mọi mảnh **tách được** (khớp dài nhất) thành từ trong bảng `words` có cấp ≤ cấp mục tiêu (chữ số, chữ Latin, tên riêng bị loại); `alts` chỉ giữ thứ tự dùng đúng các mảnh; điền từ: từ mục tiêu là đúng 1 mảnh và chỉ xuất hiện 1 lần, nhiễu phải là từ có trong `words` cấp ≤ cấp mục tiêu và không có trong câu, cần ≥ 2 nhiễu hợp lệ; đáp án luôn nằm trong lựa chọn. Chống trùng bằng khoá unique `(type, text_key)` (câu bỏ dấu câu; điền từ thêm `|đáp án`), prompt cũng gửi câu đã có để tránh lặp.
+  - i+1: prompt gửi tối đa 250 từ người học đã biết / đang học (cấp ≤ cấp mục tiêu, tần suất cao trước) và yêu cầu ưu tiên dùng các từ đó. Kiểm tra cứng theo cấp, không theo danh sách đã biết.
+  - Batch "bù kho theo nhu cầu" (cron 16:30 UTC = 23:30 VN, trước khi sinh bài 00:00): xét Unit hiện tại + 2 Unit kế tiếp trong lộ trình. Sắp xếp câu: chỉ sinh khi kho câu AI người học chưa làm (cấp ≤ cấp các Unit đó) < 30; ưu tiên điểm ngữ pháp còn < 2 câu, rồi tới từ của Unit chưa có câu; 2 câu / mục tiêu, ≤ 10 mục tiêu / lần gọi. Điền từ: từ có thẻ `recog` đến hạn trong 7 ngày + từ của các Unit đó, chưa có câu nào; ≤ 20 từ / lần gọi. Mỗi lần gọi chỉ một cấp. Luân phiên sắp xếp / điền từ, **tối đa 3 lần gọi mỗi đêm**. Lỗi HTTP 429/5xx thử lại 2 lần; lỗi một lần gọi không chặn lần sau. Log số câu nhận / loại theo lý do.
+  - Báo lỗi: nút "Báo lỗi câu" sau khi trả lời (sắp xếp / điền từ) gọi `POST /api/practice/questions/:id/report`, đặt `quality_flag='reported'` + lý do; câu này không được chọn cho bài mới (phiên đã lên kế hoạch vẫn dựng được để hoàn thành). Chưa có trang duyệt câu bị báo.
+  - Chưa làm: dạng câu khác (nghe câu, đọc hiểu), sinh theo yêu cầu khi kho cạn giữa ngày, trang quản trị kho câu.
 
 ## 5. Khảo sát trình độ (onboarding, làm 1 lần)
 
@@ -164,15 +173,17 @@ budget = thời lượng mục tiêu (vd 20 phút ≈ 40 item)
   | Flashcard | `recog` | người học tự chọn 1–4 (Quên / Khó / Được / Dễ) |
   | Trắc nghiệm | `recog` | đúng = 3, sai = 1 |
   | Nghe | `listen` (thẻ riêng) | đúng = 3, sai = 1 |
-  | Sắp xếp câu | chưa gắn SRS | chỉ ghi `attempts` |
+  | Sắp xếp câu | chưa gắn SRS | chỉ ghi `attempts` (`question_id`) |
+  | Điền từ (giai đoạn 7) | `recog` của từ mục tiêu | đúng = 3, sai = 1 |
 
-  `user_items.status` chỉ tăng (new → learning → known → mastered), không bị hạ khi trả lời sai. Sắp xếp câu chấp nhận nhiều thứ tự đúng ngữ pháp (mỗi câu có danh sách đáp án thay thế). Tạm dùng 14 câu mẫu viết tay; giai đoạn 7 thay bằng `question_bank`.
+  `user_items.status` chỉ tăng (new → learning → known → mastered), không bị hạ khi trả lời sai. Sắp xếp câu chấp nhận nhiều thứ tự đúng ngữ pháp (mỗi câu có danh sách đáp án thay thế). Giai đoạn 7: câu sắp xếp / điền từ lấy từ `question_bank`; 14 câu mẫu viết tay được chuyển vào kho (`source='manual'`, giữ id 1–14) làm dự phòng khi kho AI chưa đủ.
 - **Ranh giới ngày** tính theo `Asia/Ho_Chi_Minh`.
 
 - **Đã làm (giai đoạn 6, `services/session-planner.ts`, `routes/today.ts`)**:
   - Ngân sách = thời gian học × 2 câu/phút (20 phút = 40 câu). Ôn tập: thẻ `recog`/`listen` đến hạn, quá hạn lâu nhất trước, tối đa 60% (thẻ nhận diện luân phiên trắc nghiệm 60% / flashcard 40%, thẻ nghe → câu nghe). Ôn tồn quá trần thì quota từ mới giảm một nửa.
   - Từ mới lấy theo thứ tự Unit trong lộ trình (bỏ từ đã có thẻ `recog` hoặc đã `known`/`probably_known`/`mastered`); mỗi từ mới = 1 flashcard + 1 câu nghe. Flashcard từ mới xếp đầu để làm quen, phần còn lại xáo trộn.
-  - Sắp xếp câu ~10% (tối thiểu 2, vẫn dùng 14 câu mẫu cho tới giai đoạn 7). Kỹ năng yếu = dạng bài (trắc nghiệm / nghe / sắp xếp) accuracy thấp nhất 7 ngày qua (cần ≥ 5 lượt và < 90%): thêm ~15% câu loại đó, lấy từ thẻ sắp đến hạn.
+  - Sắp xếp câu ~10% (tối thiểu 2). Giai đoạn 7: lấy từ `question_bank`, cấp ≤ cấp Unit đang học, thứ tự: câu chưa làm trước (câu AI trước câu mẫu, cấp cao trước), rồi câu làm lâu nhất; bỏ câu bị báo lỗi.
+  - Điền từ (giai đoạn 7): thẻ `recog` lẽ ra ra trắc nghiệm (ôn tập hoặc kỹ năng yếu) mà từ đó có câu điền từ trong kho thì ~50% đổi sang điền từ (câu người học làm ít lần nhất). Kế hoạch lưu `{type:'fill_blank', id: wordId, qid}`. Khi chọn kỹ năng yếu, điền từ tính chung với trắc nghiệm. Kỹ năng yếu = dạng bài (trắc nghiệm / nghe / sắp xếp) accuracy thấp nhất 7 ngày qua (cần ≥ 5 lượt và < 90%): thêm ~15% câu loại đó, lấy từ thẻ sắp đến hạn.
   - `GET /api/today` sinh phiên lazily nếu cron chưa chạy (unique `(user_id, date)`, ngày theo giờ VN). Cron 17:00 UTC gọi `generateDaily` cho mọi người đã xong onboarding. `POST /api/practice/attempts` nhận thêm `sessionId`; một câu coi là xong khi có attempt gắn phiên, điểm = số câu đúng ngay lần đầu; làm hết thì `completed`. Chưa có tin Telegram (giai đoạn 9).
 
 ## 8. Theo dõi tiến độ (Dashboard)
@@ -244,8 +255,10 @@ unit_items(unit_id, item_type('word'|'grammar'), item_id, order_no)   -- đã c�
 examples(id, item_type, item_id, order_no, zh, pinyin, vi, source('ai'|'manual'))  -- đã có (3b)
 hanzi(char PK, hsk_level, first_word, word_count)                     -- suy ra từ words (3b)
 
-question_bank(id, type('mcq'|'listening'|'reorder'|...), payload_json,
-              target_item_type, target_item_id, level, quality_flag, created_at)
+question_bank(id, type('reorder'|'fill_blank'), payload_json,
+              target_item_type, target_item_id, level, text_key, source('ai'|'manual'), model,
+              quality_flag('ok'|'reported'|'rejected'), flag_reason, flagged_by, flagged_at, created_at)
+              UNIQUE(type, text_key)                                  -- đã có (giai đoạn 7)
 
 srs_cards(id, user_id, item_type, item_id, skill('recog'|'listen'|'recall'|'grammar'),
           fsrs_state_json, due_at, last_review_at)
@@ -279,14 +292,14 @@ chinese-learning/
 │  ├─ web/                 # React SPA
 │  │  └─ src/
 │  │     ├─ pages/         # Login, Register, Onboarding, Placement, Dashboard, Today, Learn, Review, Progress, Settings, MockTest
-│  │     ├─ features/      # exercises/{flashcard,mcq,listening,reorder}, progress, auth
+│  │     ├─ features/      # exercises/{flashcard,mcq,listening,reorder,fill_blank}, progress, auth
 │  │     ├─ components/
 │  │     └─ lib/           # api client, tts, pinyin utils
 │  └─ worker/              # Cloudflare Worker (Hono)
 │     ├─ src/
 │     │  ├─ routes/        # auth, today, attempts, progress, settings, telegram-link, webhook-telegram
-│     │  ├─ services/      # placement, path-builder, session-planner, srs, question-gen, notifier/{telegram,console}
-│     │  ├─ cron/          # generate-daily, evening-reminder
+│     │  ├─ services/      # placement, path-builder, session-planner, srs, llm, question-gen, question-bank, notifier/{telegram,console}
+│     │  ├─ cron/          # generate-daily, question-gen, evening-reminder
 │     │  └─ db/            # drizzle schema
 │     ├─ migrations/
 │     └─ wrangler.jsonc
@@ -298,7 +311,7 @@ chinese-learning/
 └─ PLAN.md
 ```
 
-Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`...) để trong `wrangler secret` và `.dev.vars` (local, không commit).
+Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `GEMINI_API_KEY`...) để trong `wrangler secret` và `.dev.vars` (local, không commit).
 
 ## 13. Các giai đoạn triển khai
 
@@ -312,7 +325,7 @@ Secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`...
 | 4 | Component 4 dạng bài (flashcard, trắc nghiệm, nghe TTS, sắp xếp câu) + FSRS + attempts | Làm được từng dạng bài ✅ (xong local, trang `/practice`) | 3 ngày |
 | 5 | **Onboarding**: khảo sát phần A + bài kiểm tra thích ứng phần B + màn kết quả + **path builder** | Có lộ trình cá nhân sau khi đăng ký ✅ (xong local, trang `/onboarding`, `/path`) | 3 ngày |
 | 6 | Session planner theo lộ trình + trang "Hôm nay" + cron 00:00 | Có bài tập mỗi ngày ✅ (xong local, trang `/`) | 2 ngày |
-| 7 | AI sinh question bank (batch ban đêm) + validate | Bài tập đa dạng, không lặp | 2 ngày |
+| 7 | AI sinh question bank (batch ban đêm) + validate | Bài tập đa dạng, không lặp ✅ (xong local: Gemini, sắp xếp + điền từ, báo lỗi câu; chưa chạy với key thật) | 2 ngày |
 | 8 | Dashboard tiến độ + hiệu chỉnh lộ trình hằng tuần | Theo dõi tiến độ đầy đủ | 2 ngày |
 | 9 | Thông báo: liên kết Telegram (deep link + webhook), `TelegramNotifier`, cron 20:00, tin hoàn thành, công tắc bật/tắt | Nhận tin Telegram thật | 1,5 ngày |
 | 10 | Bài kiểm tra Unit, đề thi thử, PWA (cài lên điện thoại), audio R2 | Hoàn thiện | 3 ngày |
@@ -322,11 +335,11 @@ Tổng: khoảng **4–5 tuần** làm part-time. Giai đoạn 0 chỉ mất và
 ## 14. Chi phí dự kiến
 
 - Cloudflare Workers / D1 / KV: **miễn phí** ở quy mô 1 người dùng.
-- LLM sinh bài: batch ban đêm bằng model nhỏ, ước tính **dưới 1–2 USD/tháng**. Dùng Workers AI thì gần như miễn phí, nhưng chất lượng tiếng Trung cần thử.
+- LLM sinh bài: Gemini 2.5 Flash, batch ban đêm tối đa 3 lần gọi, thường nằm trong hạn mức miễn phí của Gemini API; nếu trả phí thì ước tính **dưới 1 USD/tháng**.
 - Telegram Bot API: **miễn phí**.
 
 ## 15. Câu hỏi còn mở
 
 1. Đã có tên miền riêng chưa, hay dùng `*.workers.dev`?
-2. LLM: Claude API (cần API key) hay Workers AI?
+2. ~~LLM: Claude API hay Workers AI?~~ Đã chốt 2026-12-05: **Gemini 2.5 Flash** qua Gemini API.
 3. Có cần luyện viết chữ Hán (stroke order, vd `hanzi-writer`) không? Hiện chưa nằm trong phạm vi.

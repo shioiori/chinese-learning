@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import type { PracticeItem, TodayResponse } from "@cl/shared";
 import { api } from "../lib/api";
 import { Flashcard } from "../features/exercises/Flashcard";
-import { Listening, Mcq } from "../features/exercises/Choice";
+import { FillBlank, Listening, Mcq } from "../features/exercises/Choice";
 import { Reorder } from "../features/exercises/Reorder";
 import { PrimaryButton, SessionIdContext } from "../features/exercises/common";
 
@@ -18,6 +18,8 @@ function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: bool
       return <Listening item={item} onNext={onNext} />;
     case "reorder":
       return <Reorder item={item} onNext={onNext} />;
+    case "fill_blank":
+      return <FillBlank item={item} onNext={onNext} />;
   }
 }
 

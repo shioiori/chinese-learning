@@ -1,10 +1,11 @@
 // Giai đoạn 6: sinh bài tập hằng ngày theo lộ trình. PLAN.md mục 7.
 // planItems() là hàm thuần (dễ test); ensureTodaySession() nạp dữ liệu và ghi daily_sessions.
 import type { ExerciseType } from "@cl/shared";
-import { sentencesForLevel } from "./sample-sentences";
 import type { PathJson } from "./path-builder";
+import { pickFillBlankForWords, pickReorderIds } from "./question-bank";
 
-export type PlanItem = { type: ExerciseType; id: number; isNew: boolean };
+/** fill_blank: id = id từ (khoá tiến độ theo từ), qid = id câu trong question_bank. reorder: id = id câu. */
+export type PlanItem = { type: ExerciseType; id: number; isNew: boolean; qid?: number };
 export type PlanJson = { version: 1; items: PlanItem[] };
 
 /** Số câu mỗi phút học (20 phút ≈ 40 câu). */
@@ -12,6 +13,10 @@ export const ITEMS_PER_MINUTE = 2;
 export const REVIEW_SHARE = 0.6;
 export const REORDER_SHARE = 0.1;
 export const WEAK_SHARE = 0.15;
+/** Thẻ nhận diện sắp ra trắc nghiệm mà từ có câu điền từ trong kho: tỉ lệ đổi sang điền từ. */
+export const FILL_BLANK_SHARE = 0.5;
+/** Số câu sắp xếp ứng viên lấy từ kho cho mỗi phiên. */
+const REORDER_CANDIDATES = 30;
 /** Cần ít nhất ngần này lượt trả lời trong 7 ngày mới coi accuracy là đáng tin để chọn kỹ năng yếu. */
 export const MIN_ATTEMPTS_FOR_WEAK = 5;
 
@@ -26,7 +31,10 @@ export type PlanInput = {
   upcoming: { wordId: number; skill: "recog" | "listen" }[];
   /** Dạng bài có accuracy thấp nhất 7 ngày qua (null nếu chưa đủ dữ liệu). */
   weakType: "mcq" | "listening" | "reorder" | null;
+  /** id câu sắp xếp trong question_bank, theo thứ tự ưu tiên. */
   sentenceIds: number[];
+  /** Từ có câu điền từ trong kho: wordId → id câu. */
+  fillBlank?: Map<number, number>;
   /** Nguồn ngẫu nhiên, truyền vào để test. */
   rand: () => number;
 };
@@ -45,12 +53,18 @@ export function planItems(input: PlanInput): PlanItem[] {
   const used = new Set<string>(); // `${type}-${id}` — mỗi dạng chỉ xuất hiện 1 lần cho mỗi từ / câu
   const out: PlanItem[] = [];
   const room = () => budget - out.length;
-  const add = (type: ExerciseType, id: number, isNew: boolean, bucket: PlanItem[]): boolean => {
+  const add = (type: ExerciseType, id: number, isNew: boolean, bucket: PlanItem[], qid?: number): boolean => {
     const key = `${type}-${id}`;
     if (used.has(key) || room() - bucket.length <= 0) return false;
     used.add(key);
-    bucket.push({ type, id, isNew });
+    bucket.push(qid === undefined ? { type, id, isNew } : { type, id, isNew, qid });
     return true;
+  };
+  /** Câu trắc nghiệm cho thẻ nhận diện: từ có câu điền từ thì ~50% đổi sang điền từ (cùng ôn thẻ recog). */
+  const addRecogChoice = (wordId: number, bucket: PlanItem[]): boolean => {
+    const qid = input.fillBlank?.get(wordId);
+    if (qid !== undefined && rand() < FILL_BLANK_SHARE) return add("fill_blank", wordId, false, bucket, qid);
+    return add("mcq", wordId, false, bucket);
   };
 
   // 1. Ôn tập: tối đa 60% budget. Thẻ nhận diện luân phiên mcq (60%) / flashcard (40%); thẻ nghe → nghe.
@@ -59,7 +73,8 @@ export function planItems(input: PlanInput): PlanItem[] {
   for (const d of input.due) {
     if (reviews.length >= reviewCap) break;
     const type: ExerciseType = d.skill === "listen" ? "listening" : rand() < 0.6 ? "mcq" : "flashcard";
-    add(type, d.wordId, false, reviews);
+    if (type === "mcq") addRecogChoice(d.wordId, reviews);
+    else add(type, d.wordId, false, reviews);
   }
   out.push(...reviews);
 
@@ -98,7 +113,8 @@ export function planItems(input: PlanInput): PlanItem[] {
       for (const u of input.upcoming) {
         if (weak.length >= target || taken + weak.length >= room()) break;
         if (u.skill !== skill) continue;
-        add(input.weakType, u.wordId, false, weak);
+        if (input.weakType === "mcq") addRecogChoice(u.wordId, weak);
+        else add(input.weakType, u.wordId, false, weak);
       }
     }
   }
@@ -174,9 +190,10 @@ async function loadNewWords(db: D1Database, userId: number, path: PathJson, limi
 async function loadWeakType(db: D1Database, userId: number, nowSec: number): Promise<PlanInput["weakType"]> {
   const { results } = await db
     .prepare(
-      `SELECT exercise_type AS t, COUNT(*) AS n, SUM(correct) AS ok
-       FROM attempts WHERE user_id = ? AND created_at >= ? AND exercise_type IN ('mcq', 'listening', 'reorder')
-       GROUP BY exercise_type`,
+      // Điền từ cũng ôn thẻ nhận diện nên gộp chung với trắc nghiệm.
+      `SELECT CASE exercise_type WHEN 'fill_blank' THEN 'mcq' ELSE exercise_type END AS t, COUNT(*) AS n, SUM(correct) AS ok
+       FROM attempts WHERE user_id = ? AND created_at >= ? AND exercise_type IN ('mcq', 'fill_blank', 'listening', 'reorder')
+       GROUP BY t`,
     )
     .bind(userId, nowSec - 7 * 86_400)
     .all<{ t: "mcq" | "listening" | "reorder"; n: number; ok: number }>();
@@ -227,21 +244,31 @@ export async function generatePlan(
 
   // Mỗi từ mới tốn 2 câu (flashcard + nghe); lấy dư để planner tự cắt.
   const newWords = await loadNewWords(db, userId, path, Math.min(row.daily_new_quota, Math.floor(budget / 2)));
-  const level = Math.min(5, Math.max(1, overall?.overall_level ?? 1));
-  const sentenceIds = shuffled(sentencesForLevel(level), rand).map((s) => s.id);
+  // Cấp câu sắp xếp: cấp của Unit đang học (theo từ mới đầu tiên), chưa có thì trình độ tổng.
+  const unitId = newWords[0]?.unitId ?? row.current_unit_id;
+  const unitLevel = path.units.find((u) => u.unitId === unitId)?.level;
+  const level = Math.min(5, Math.max(1, unitLevel ?? overall?.overall_level ?? 1));
+  const due = dueRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill }));
+  const upcoming = upcomingRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill }));
+  const recogWords = [...due, ...upcoming].filter((d) => d.skill === "recog").map((d) => d.wordId);
+  const [sentenceIds, fillBlank] = await Promise.all([
+    pickReorderIds(db, userId, level, REORDER_CANDIDATES),
+    pickFillBlankForWords(db, userId, recogWords),
+  ]);
 
   const items = planItems({
     budget,
     newQuota: row.daily_new_quota,
-    due: dueRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill })),
+    due,
     newWordIds: newWords.map((w) => w.wordId),
-    upcoming: upcomingRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill })),
+    upcoming,
     weakType,
     sentenceIds,
+    fillBlank,
     rand,
   });
   // Unit hiện tại = Unit của từ mới đầu tiên; hết từ mới thì giữ nguyên.
-  return { plan: { version: 1, items }, currentUnitId: newWords[0]?.unitId ?? row.current_unit_id };
+  return { plan: { version: 1, items }, currentUnitId: unitId };
 }
 
 /** Lấy phiên của ngày `date` (giờ VN); chưa có thì sinh. null = chưa xong onboarding. */

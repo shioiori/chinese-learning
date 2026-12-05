@@ -2,7 +2,7 @@ import { env } from "cloudflare:test";
 import { attemptResponseSchema, practiceResponseSchema, type PracticeItem } from "@cl/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
-import { SAMPLE_SENTENCES, reorderTokens } from "../src/services/sample-sentences";
+import { getQuestion, parseReorder, reorderTokens } from "../src/services/question-bank";
 
 let seq = 0;
 
@@ -183,13 +183,13 @@ describe("practice", () => {
     expect(items).toHaveLength(3);
     const it0 = items[0]!;
     if (it0.type !== "reorder") throw new Error();
-    const s = SAMPLE_SENTENCES.find((x) => x.id === it0.sentenceId)!;
+    const s = parseReorder((await getQuestion(env.DB, it0.sentenceId))!)!;
     const correct = reorderTokens(s);
     expect([...it0.tokens].sort()).toEqual([...correct].sort());
 
-    const ok = await attempt(cookie, { type: "reorder", sentenceId: s.id, tokens: correct });
+    const ok = await attempt(cookie, { type: "reorder", sentenceId: it0.sentenceId, tokens: correct });
     expect(ok.data).toMatchObject({ correct: true, correctTokens: correct });
-    const bad = await attempt(cookie, { type: "reorder", sentenceId: s.id, tokens: [...correct].reverse() });
+    const bad = await attempt(cookie, { type: "reorder", sentenceId: it0.sentenceId, tokens: [...correct].reverse() });
     expect(bad.data).toMatchObject({ correct: false, correctTokens: correct });
 
     // Thứ tự khác vẫn đúng ngữ pháp (câu 6: 明天我们一起吃饭吧).

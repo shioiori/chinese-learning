@@ -1,9 +1,13 @@
-// Các job định kỳ. Giai đoạn 6: sinh bài ngày mới. Nhắc bài 20:00 (Telegram) làm ở giai đoạn 9.
+// Các job định kỳ. Giai đoạn 6: sinh bài ngày mới. Giai đoạn 7: AI sinh ngân hàng câu hỏi lúc 23:30 VN
+// (trước khi sinh bài 00:00). Nhắc bài 20:00 (Telegram) làm ở giai đoạn 9.
 import { APP_TIMEZONE } from "@cl/shared";
+import { llmFromEnv } from "../services/llm";
+import { runQuestionGen } from "../services/question-gen";
 import { ensureTodaySession } from "../services/session-planner";
 
 export const CRON_GENERATE_DAILY = "0 17 * * *"; // 00:00 VN
 export const CRON_EVENING_REMINDER = "0 13 * * *"; // 20:00 VN
+export const CRON_QUESTION_GEN = "30 16 * * *"; // 23:30 VN
 
 function todayVN(now: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIMEZONE }).format(now);
@@ -34,6 +38,21 @@ export async function runScheduled(cron: string, env: Env): Promise<void> {
     case CRON_GENERATE_DAILY: {
       const r = await generateDaily(env.DB);
       console.log(`[cron] generate-daily: ${r.ok} phiên, ${r.failed} lỗi`);
+      return;
+    }
+    case CRON_QUESTION_GEN: {
+      const llm = llmFromEnv(env);
+      if (!llm) {
+        console.warn("[cron] question-gen: chưa có secret GEMINI_API_KEY, bỏ qua");
+        return;
+      }
+      const r = await runQuestionGen(env.DB, llm);
+      console.log(
+        `[cron] question-gen (${llm.model}): ${r.users} người, ${r.calls} lần gọi, ${r.returned} câu trả về, ${r.inserted} câu mới, ` +
+          `${r.duplicates} trùng, loại ${JSON.stringify(r.rejected)}`,
+      );
+      if (r.samples.length > 0) console.log("[cron] question-gen ví dụ bị loại:", r.samples.join(" | "));
+      for (const e of r.errors) console.error("[cron] question-gen lỗi:", e);
       return;
     }
     case CRON_EVENING_REMINDER:

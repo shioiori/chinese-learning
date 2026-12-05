@@ -1,6 +1,6 @@
 // Dựng PracticeItem (dữ liệu gửi cho trình duyệt) từ id từ / id câu. Dùng chung cho /api/practice và /api/today.
 import type { Option, PracticeItem, Word } from "@cl/shared";
-import { reorderTokens, SAMPLE_SENTENCES } from "./sample-sentences";
+import { fillBlankItem, getQuestions, reorderItem } from "./question-bank";
 
 export type WordDbRow = {
   id: number;
@@ -41,16 +41,13 @@ export function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-/** Xáo các mảnh câu, tránh ra đúng thứ tự gốc. */
-export function shuffledTokens(correct: string[]): string[] {
-  let tokens = shuffle(correct);
-  for (let i = 0; i < 5 && correct.length > 1 && tokens.join("") === correct.join(""); i++) {
-    tokens = shuffle(correct);
-  }
-  return tokens;
-}
+/**
+ * Một câu trong kế hoạch. reorder: id = id câu trong question_bank.
+ * fill_blank: id = id từ (khoá tiến độ theo từ, như mcq), qid = id câu điền từ.
+ */
+export type ItemSpec = { type: PracticeItem["type"]; id: number; isNew: boolean; qid?: number };
 
-export type ItemSpec = { type: PracticeItem["type"]; id: number; isNew: boolean };
+const isWordSpec = (s: ItemSpec) => s.type === "flashcard" || s.type === "mcq" || s.type === "listening";
 
 /** mcq / nghe: phương án nhiễu là từ ngẫu nhiên cùng cấp. */
 function choiceItem(
@@ -90,7 +87,11 @@ const CHUNK = 50; // D1 giới hạn số tham số bind mỗi câu lệnh
 
 /** Dựng item theo đúng thứ tự `specs`; spec trỏ tới từ / câu không tồn tại thì bị bỏ. */
 export async function buildItems(db: D1Database, specs: ItemSpec[]): Promise<PracticeItem[]> {
-  const wordIds = [...new Set(specs.filter((s) => s.type !== "reorder").map((s) => s.id))];
+  const wordIds = [...new Set(specs.filter(isWordSpec).map((s) => s.id))];
+  const questions = await getQuestions(
+    db,
+    specs.flatMap((s) => (s.type === "reorder" ? [s.id] : s.type === "fill_blank" && s.qid !== undefined ? [s.qid] : [])),
+  );
   const rows = new Map<number, WordDbRow>();
   for (let i = 0; i < wordIds.length; i += CHUNK) {
     const part = wordIds.slice(i, i + CHUNK);
@@ -114,17 +115,11 @@ export async function buildItems(db: D1Database, specs: ItemSpec[]): Promise<Pra
 
   const out: PracticeItem[] = [];
   for (const spec of specs) {
-    if (spec.type === "reorder") {
-      const s = SAMPLE_SENTENCES.find((x) => x.id === spec.id);
-      if (!s) continue;
-      out.push({
-        type: "reorder",
-        key: `reorder-${s.id}`,
-        isNew: false,
-        sentenceId: s.id,
-        translation: s.vi,
-        tokens: shuffledTokens(reorderTokens(s)),
-      });
+    // Câu trong kho vẫn được dựng kể cả khi đã bị báo lỗi, để phiên đã lên kế hoạch vẫn hoàn thành được.
+    if (spec.type === "reorder" || spec.type === "fill_blank") {
+      const q = questions.get(spec.type === "reorder" ? spec.id : (spec.qid ?? -1));
+      const item = q && (spec.type === "reorder" ? reorderItem(q) : fillBlankItem(q));
+      if (item) out.push(item);
       continue;
     }
     const row = rows.get(spec.id);

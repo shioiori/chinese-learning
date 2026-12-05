@@ -28,6 +28,7 @@ import {
   type PracticeQuery,
   type PracticeResponse,
   type RegisterRequest,
+  type ReportQuestionRequest,
   type SurveyRequest,
   type TodayResponse,
 } from "@cl/shared";
@@ -103,6 +104,8 @@ export const api = {
   },
   attempt: (b: AttemptRequest): Promise<AttemptResponse> =>
     request("POST", "/api/practice/attempts", attemptResponseSchema, b),
+  reportQuestion: (questionId: number, b: ReportQuestionRequest = {}) =>
+    request("POST", `/api/practice/questions/${questionId}/report`, okSchema, b),
 
   today: (): Promise<TodayResponse> => request("GET", "/api/today", todayResponseSchema),
 
