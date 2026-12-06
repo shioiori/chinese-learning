@@ -12,7 +12,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../lib/api";
-import { ErrorText, PrimaryButton } from "../features/exercises/common";
+import { ErrorText, PrimaryButton, ResultLine } from "../features/exercises/common";
 import { McqQuestion, ReorderQuestion, type AnswerBody } from "../features/onboarding/Placement";
 import { skillChangeText, useInvalidateAfterAssessment } from "../features/assessment/assessment";
 
@@ -225,7 +225,7 @@ function Runner({ d }: { d: AssessmentDetail }) {
       {res && (
         <div className="space-y-3 text-center">
           {!res.skipped && (
-            <p className={`font-semibold ${res.correct ? "text-green-700" : "text-son-600"}`}>{res.correct ? "✅ Chính xác!" : "❌ Chưa đúng"}</p>
+            <ResultLine correct={res.correct} />
           )}
           {res.explain && <p className="text-ink-700">{res.explain}</p>}
           <PrimaryButton autoFocus disabled={finish.isPending} onClick={next}>

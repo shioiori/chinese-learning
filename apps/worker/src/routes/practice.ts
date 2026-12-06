@@ -5,7 +5,6 @@ import {
   practiceQuerySchema,
   reportQuestionRequestSchema,
   type AttemptResponse,
-  type Option,
   type PracticeItem,
   type PracticeResponse,
   type PreviewEntry,
@@ -20,7 +19,7 @@ import { attempts, srsCards, userItems } from "../db/schema-learning";
 import { getDb } from "../lib/db";
 import { apiError, parseBody, validate } from "../lib/http";
 import { requireAuth, type AuthVars } from "../middleware/auth";
-import { WORD_COLS, shortMeaning, shuffle, toWord, type WordDbRow } from "../services/exercise-builder";
+import { WORD_COLS, choiceItem, shortMeaning, toWord, type WordDbRow } from "../services/exercise-builder";
 import {
   fillBlankItem,
   getQuestion,
@@ -180,34 +179,7 @@ practiceRoutes.get("/", async (c) => {
   const distractorResults =
     rows.length > 0 ? await c.env.DB.batch<WordDbRow>(rows.map(({ r }) => distractorStmt.bind(r.hsk_level, r.id))) : [];
 
-  const items: PracticeItem[] = rows.map(({ r, isNew }, i) => {
-    const word = toWord(r);
-    const direction = Math.random() < 0.5 ? "hanzi_to_meaning" : "meaning_to_hanzi";
-    const labelOf = (w: Word) => (type === "mcq" && direction === "hanzi_to_meaning" ? w.meaning : w.hanzi);
-    const seen = new Set([labelOf(word)]);
-    const options: Option[] = [{ id: word.id, label: labelOf(word) }];
-    for (const d of distractorResults[i]?.results ?? []) {
-      if (options.length >= 4) break;
-      const dw = toWord(d);
-      const label = labelOf(dw);
-      if (seen.has(label)) continue;
-      seen.add(label);
-      options.push({ id: dw.id, label });
-    }
-    const shuffled = shuffle(options);
-    if (type === "mcq") {
-      return {
-        type: "mcq",
-        key: `mcq-${word.id}`,
-        isNew,
-        wordId: word.id,
-        direction,
-        prompt: direction === "hanzi_to_meaning" ? word.hanzi : word.meaning,
-        options: shuffled,
-      };
-    }
-    return { type: "listening", key: `listening-${word.id}`, isNew, wordId: word.id, tts: word.hanzi, options: shuffled };
-  });
+  const items: PracticeItem[] = rows.map(({ r, isNew }, i) => choiceItem({ type, isNew }, r, distractorResults[i]?.results ?? []));
   return c.json({ items, preview } satisfies PracticeResponse);
 });
 

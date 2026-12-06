@@ -51,9 +51,9 @@ export type ItemSpec = { type: PracticeItem["type"]; id: number; isNew: boolean;
 
 const isWordSpec = (s: ItemSpec) => s.type === "flashcard" || s.type === "mcq" || s.type === "listening";
 
-/** mcq / nghe: phương án nhiễu là từ ngẫu nhiên cùng cấp. */
-function choiceItem(
-  spec: ItemSpec & { type: "mcq" | "listening" },
+/** mcq / nghe: phương án nhiễu là từ ngẫu nhiên cùng cấp. Bài nghe: mỗi lựa chọn kèm thông tin từ (hiện sau khi trả lời). */
+export function choiceItem(
+  spec: { type: "mcq" | "listening"; isNew: boolean },
   row: WordDbRow,
   distractors: WordDbRow[],
 ): PracticeItem {
@@ -61,14 +61,15 @@ function choiceItem(
   const direction = Math.random() < 0.5 ? "hanzi_to_meaning" : "meaning_to_hanzi";
   const labelOf = (w: Word) => (spec.type === "mcq" && direction === "hanzi_to_meaning" ? w.meaning : w.hanzi);
   const seen = new Set([labelOf(word)]);
-  const options: Option[] = [{ id: word.id, label: labelOf(word) }];
+  const withWord = (w: Word): Option => (spec.type === "listening" ? { id: w.id, label: labelOf(w), word: w } : { id: w.id, label: labelOf(w) });
+  const options: Option[] = [withWord(word)];
   for (const d of distractors) {
     if (options.length >= 4) break;
     const dw = toWord(d);
     const label = labelOf(dw);
     if (seen.has(label)) continue;
     seen.add(label);
-    options.push({ id: dw.id, label });
+    options.push(withWord(dw));
   }
   const shuffled = shuffle(options);
   if (spec.type === "mcq") {
@@ -115,6 +116,21 @@ export async function buildItems(db: D1Database, specs: ItemSpec[]): Promise<Pra
     part.forEach((s, j) => distractors.set(s, res[j]!.results));
   }
 
+  // Unit chứa từ của thẻ flashcard (mỗi từ mới thuộc đúng 1 Unit).
+  const cardIds = [...new Set(specs.filter((s) => s.type === "flashcard" && rows.has(s.id)).map((s) => s.id))];
+  const units = new Map<number, { code: string; title: string }>();
+  for (let i = 0; i < cardIds.length; i += CHUNK) {
+    const part = cardIds.slice(i, i + CHUNK);
+    const { results } = await db
+      .prepare(
+        `SELECT ui.item_id, u.code, u.title FROM unit_items ui JOIN units u ON u.id = ui.unit_id
+         WHERE ui.item_type = 'word' AND ui.item_id IN (${part.map(() => "?").join(",")})`,
+      )
+      .bind(...part)
+      .all<{ item_id: number; code: string; title: string }>();
+    for (const r of results) if (!units.has(r.item_id)) units.set(r.item_id, { code: r.code, title: r.title });
+  }
+
   const out: PracticeItem[] = [];
   for (const spec of specs) {
     // Câu trong kho vẫn được dựng kể cả khi đã bị báo lỗi, để phiên đã lên kế hoạch vẫn hoàn thành được.
@@ -127,7 +143,7 @@ export async function buildItems(db: D1Database, specs: ItemSpec[]): Promise<Pra
     const row = rows.get(spec.id);
     if (!row) continue;
     if (spec.type === "flashcard") {
-      out.push({ type: "flashcard", key: `flashcard-${row.id}`, isNew: spec.isNew, word: toWord(row) });
+      out.push({ type: "flashcard", key: `flashcard-${row.id}`, isNew: spec.isNew, word: toWord(row), unit: units.get(row.id) ?? null });
     } else {
       out.push(choiceItem(spec as ItemSpec & { type: "mcq" | "listening" }, row, distractors.get(spec) ?? []));
     }

@@ -3,7 +3,8 @@ import { SKILL_LABELS, type PlacementAnswerResponse, type PlacementQuestion } fr
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import { speak, stopSpeaking, ttsSupported } from "../../lib/tts";
-import { ErrorText, OptionButton, PrimaryButton } from "../exercises/common";
+import { ErrorText, OptionButton, PrimaryButton, ResultLine } from "../exercises/common";
+import { IconSlow, IconSpeaker } from "../../components/icons";
 
 const PLACEMENT_NEXT_KEY = ["onboarding", "placement", "next"] as const;
 
@@ -62,15 +63,16 @@ export function McqQuestion({
                 onClick={() => speak(q.audio!)}
                 className="btn btn-secondary"
               >
-                🔊 Nghe lại
+                <IconSpeaker /> Nghe lại
               </button>
               <button
                 type="button"
                 onClick={() => speak(q.audio!, 0.6)}
                 className="btn btn-secondary"
                 title="Đọc chậm"
+                aria-label="Đọc chậm"
               >
-                🐢
+                <IconSlow />
               </button>
             </>
           ) : (
@@ -263,9 +265,7 @@ export function Placement({ onFinished }: { onFinished: () => void }) {
       {result && (
         <div className="space-y-3 text-center">
           {!skipped && (
-            <p className={`font-semibold ${result.correct ? "text-green-700" : "text-son-600"}`}>
-              {result.correct ? "✅ Chính xác!" : "❌ Chưa đúng"}
-            </p>
+            <ResultLine correct={result.correct} />
           )}
           <PrimaryButton autoFocus disabled={next.isFetching} onClick={() => next.refetch()}>
             {result.progress.answered >= result.progress.total ? "Xem kết quả →" : "Tiếp →"}

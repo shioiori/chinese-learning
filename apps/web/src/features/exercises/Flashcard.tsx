@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from "react";
 import type { PracticeItem, Rating, Word } from "@cl/shared";
-import { ErrorText, useAttempt, type ExerciseProps } from "./common";
-import { IconSpeaker } from "../../components/icons";
-import { speak, ttsSupported } from "../../lib/tts";
+import { CardSpeak, ErrorText, useAttempt, type ExerciseProps } from "./common";
 import { StrokeHanzi } from "./StrokeHanzi";
+import { WordInfoCard } from "./WordInfoCard";
 
 type Item = Extract<PracticeItem, { type: "flashcard" }>;
 
@@ -42,26 +41,6 @@ export function HanziBox({ text, small }: { text: string; small?: boolean }) {
         </span>
       ))}
     </div>
-  );
-}
-
-/** Nút nghe trong thẻ: chỉ có icon, không viền, nằm cạnh pinyin; bấm không làm lật thẻ. */
-export function CardSpeak({ text }: { text: string }) {
-  if (!ttsSupported()) return null;
-  return (
-    <button
-      type="button"
-      title="Nghe phát âm"
-      aria-label="Nghe phát âm"
-      onClick={(e) => {
-        e.stopPropagation();
-        speak(text);
-      }}
-      onKeyDown={(e) => e.stopPropagation()}
-      className="-m-1 inline-flex rounded-full p-1 text-xl text-ink-500 transition-colors hover:text-son-600 focus-visible:outline-2 focus-visible:outline-son-400"
-    >
-      <IconSpeaker />
-    </button>
   );
 }
 
@@ -118,10 +97,14 @@ export function FlipCard({
   );
 }
 
-/** Flashcard: xem chữ Hán → tự nhớ → lật (có hiệu ứng, lật qua lại được) → tự chấm (FSRS 1–4). */
-export function Flashcard({ item, onNext }: ExerciseProps<Item>) {
+/**
+ * Flashcard: xem chữ Hán → tự nhớ → lật (có hiệu ứng, lật qua lại được) → tự chấm (FSRS 1–4).
+ * `learnNew` (trang Mỗi ngày): từ mới hiện ngay thẻ một mặt đủ thông tin như Sổ từ, không lật, rồi chấm.
+ */
+export function Flashcard({ item, onNext, learnNew }: ExerciseProps<Item> & { learnNew?: boolean }) {
+  const oneSided = !!learnNew && item.isNew;
   const [flipped, setFlipped] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, setRevealed] = useState(oneSided);
   const attempt = useAttempt();
   const { word } = item;
 
@@ -132,7 +115,11 @@ export function Flashcard({ item, onNext }: ExerciseProps<Item>) {
 
   return (
     <div className="space-y-6">
-      <FlipCard word={word} flipped={flipped} onFlip={flip} autoFocus />
+      {oneSided ? (
+        <WordInfoCard word={word} chips={<span className="chip bg-amber-100 text-amber-800">Từ mới</span>} unit={item.unit} />
+      ) : (
+        <FlipCard word={word} flipped={flipped} onFlip={flip} autoFocus />
+      )}
 
       {revealed && (
         <>

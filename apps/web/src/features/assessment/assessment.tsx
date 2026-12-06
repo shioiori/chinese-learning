@@ -11,6 +11,7 @@ import {
 } from "@cl/shared";
 import { useNavigate } from "react-router";
 import { api } from "../../lib/api";
+import { IconClipboard, IconRepeat } from "../../components/icons";
 
 export const ASSESSMENTS_KEY = ["assessments"] as const;
 
@@ -93,8 +94,8 @@ export function AvailableTests({ compact = false }: { compact?: boolean }) {
             className="flex flex-col gap-2 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 sm:flex-row sm:items-center"
           >
             <div className="flex-1 space-y-0.5">
-              <p className="font-medium">
-                📝 {d.title}
+              <p className="flex flex-wrap items-center gap-1.5 font-medium">
+                <IconClipboard className="text-base" /> {d.title}
                 {a.assessmentId && <span className="ml-2 chip bg-amber-100 text-amber-800">đang làm dở</span>}
               </p>
               <p className="opacity-80">{d.detail}</p>
@@ -135,8 +136,8 @@ export function ReviewUnitsList() {
     <div className="space-y-2">
       {q.data.reviewUnits.map((r) => (
         <div key={r.id} className="space-y-1 rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-950">
-          <p className="font-medium">
-            🔁 Unit ôn tập: {r.unit.code} · {r.unit.title}
+          <p className="flex items-center gap-1.5 font-medium">
+            <IconRepeat className="shrink-0" /> Unit ôn tập: {r.unit.code} · {r.unit.title}
           </p>
           <p>
             Đã ôn xong {r.cleared}/{r.words} từ (mỗi từ cần đúng 1 câu trắc nghiệm / điền từ và 1 câu nghe). Bài hằng ngày tự thêm các

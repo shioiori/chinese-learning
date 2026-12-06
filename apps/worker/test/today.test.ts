@@ -318,6 +318,21 @@ describe("GET /api/today", () => {
     expect(row).toMatchObject({ status: "in_progress", completed_at: null });
   });
 
+  it("thẻ từ có Unit; lựa chọn bài nghe kèm thông tin từ", async () => {
+    const { cookie, userId } = await register();
+    await onboard(userId);
+    const t = await today(cookie);
+    const card = t.items.find((i) => i.type === "flashcard");
+    if (card?.type !== "flashcard") throw new Error("cần flashcard");
+    expect(card.unit).toEqual({ code: "D-U1", title: "Unit thử" });
+    const listen = t.items.find((i) => i.type === "listening");
+    if (listen?.type !== "listening") throw new Error("cần câu nghe");
+    for (const o of listen.options) {
+      expect(o.word?.id).toBe(o.id);
+      expect(o.word?.hanzi).toBe(o.label);
+    }
+  });
+
   it("không ghi attempt vào phiên của người khác", async () => {
     const a = await register();
     await onboard(a.userId);

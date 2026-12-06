@@ -4,8 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import type { LearnedStatus, LearnedWordsResponse } from "@cl/shared";
 import { api } from "../lib/api";
 import { speak } from "../lib/tts";
-import { CardSpeak } from "../features/exercises/Flashcard";
-import { StrokeHanzi } from "../features/exercises/StrokeHanzi";
+import { WordInfoCard } from "../features/exercises/WordInfoCard";
 import { ErrorText } from "../features/exercises/common";
 
 type Entry = LearnedWordsResponse["words"][number];
@@ -85,16 +84,6 @@ function WordList({ entries, showLevel }: { entries: Entry[]; showLevel: boolean
 
 type Unit = LearnedWordsResponse["units"][number];
 
-/** Nghĩa đầy đủ (không cắt ngắn): nghĩa Việt; từ chưa có nghĩa Việt thì dùng nghĩa ngắn sẵn có. */
-function fullMeaning(e: Entry): string[] {
-  const src = e.word.meaningVi?.trim();
-  if (!src) return [e.word.meaning];
-  return src
-    .split(";")
-    .map((m) => m.trim())
-    .filter(Boolean);
-}
-
 /**
  * Dạng thẻ: một mặt, không lật. Bên trái chữ Hán (tự viết từng nét khi hiện thẻ), bên phải mọi thông tin còn lại.
  * Màn hẹp thì chữ ở trên, thông tin ở dưới. Không chấm điểm, không đổi lịch ôn.
@@ -132,36 +121,7 @@ function WordCards({ entries, units }: { entries: Entry[]; units: Map<number, Un
         Thẻ <b className="text-ink-900">{idx + 1}</b> / {total}
       </p>
 
-      <div className="card flex min-h-64 flex-col overflow-hidden sm:flex-row">
-        <div className="flex items-center justify-center p-6 pb-0 sm:w-3/5 sm:p-4">
-          <StrokeHanzi key={word.id} text={word.hanzi} large />
-        </div>
-        <div className="flex flex-col justify-center gap-3 p-6 sm:w-2/5 sm:pl-2">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl font-medium text-son-700">{word.pinyin}</span>
-            <CardSpeak text={word.hanzi} />
-          </div>
-          {word.hanviet && (
-            <p className="text-ink-600">
-              Hán Việt: <span className="font-medium uppercase tracking-wide text-ink-900">{word.hanviet}</span>
-            </p>
-          )}
-          <ul className="space-y-1 text-ink-800">
-            {fullMeaning(entry).map((m, i) => (
-              <li key={i}>{m}</li>
-            ))}
-          </ul>
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="chip bg-son-50 text-son-700">HSK {word.hskLevel}</span>
-            <StatusChip status={status} />
-          </div>
-          {unit && (
-            <p className="text-sm text-ink-500">
-              {unit.code} · {unit.title}
-            </p>
-          )}
-        </div>
-      </div>
+      <WordInfoCard word={word} chips={<StatusChip status={status} />} unit={unit} />
 
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className="btn btn-secondary" onClick={() => go(-1)}>

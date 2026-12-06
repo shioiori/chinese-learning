@@ -144,13 +144,20 @@ export const wordSchema = z.object({
 });
 export type Word = z.infer<typeof wordSchema>;
 
-export const optionSchema = z.object({ id: z.number(), label: z.string() });
+/** word: chỉ có ở bài nghe (id lựa chọn = id từ), để hiện pinyin / Hán Việt / nghĩa của mọi đáp án sau khi trả lời. */
+export const optionSchema = z.object({ id: z.number(), label: z.string(), word: wordSchema.optional() });
 export type Option = z.infer<typeof optionSchema>;
 
 const itemBase = { key: z.string(), isNew: z.boolean() };
 
 export const practiceItemSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("flashcard"), ...itemBase, word: wordSchema }),
+  z.object({
+    type: z.literal("flashcard"),
+    ...itemBase,
+    word: wordSchema,
+    /** Unit chứa từ (thẻ từ mới ở trang Mỗi ngày hiện như thẻ Sổ từ). */
+    unit: z.object({ code: z.string(), title: z.string() }).nullable().optional(),
+  }),
   z.object({
     type: z.literal("mcq"),
     ...itemBase,

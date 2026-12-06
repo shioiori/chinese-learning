@@ -95,3 +95,49 @@ export const IconCheck = (p: IconProps) => (
     <path d="m8.5 12.5 2.5 2.5 4.5-5" />
   </Svg>
 );
+
+export const IconX = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="m9.5 9.5 5 5M14.5 9.5l-5 5" />
+  </Svg>
+);
+
+/** Đọc chậm: đồng hồ tốc độ, kim chỉ mức thấp. */
+export const IconSlow = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4.5 17a8.5 8.5 0 1 1 15 0" />
+    <path d="m12 14-4-3" />
+    <circle cx="12" cy="14" r="1" />
+  </Svg>
+);
+
+export const IconFlag = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 21V4" />
+    <path d="M5 4h11l-2 4 2 4H5" />
+  </Svg>
+);
+
+export const IconRepeat = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19" />
+    <path d="m16 3 3 3-3 3" />
+    <path d="M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5" />
+    <path d="m8 21-3-3 3-3" />
+  </Svg>
+);
+
+export const IconClipboard = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="5" y="4.5" width="14" height="16.5" rx="2.5" />
+    <path d="M9 4.5V3.5h6v1M9 10h6M9 13.5h6M9 17h3.5" />
+  </Svg>
+);
+
+export const IconAlert = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M10.3 4.2 2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0Z" />
+    <path d="M12 9.5v4M12 17h.01" />
+  </Svg>
+);

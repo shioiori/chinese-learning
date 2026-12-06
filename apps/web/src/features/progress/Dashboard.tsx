@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SKILL_LABELS, type Calibration, type ProgressResponse } from "@cl/shared";
 import type { ReactNode } from "react";
 import { api } from "../../lib/api";
+import { IconFlame } from "../../components/icons";
 import { NotifyIssueNotice } from "../notifications/Notifications";
 import { ONBOARDING_RESULT_KEY } from "../onboarding/onboarding";
 
@@ -123,7 +124,9 @@ export function StreakHeatmap({ p }: { p: ProgressResponse }) {
     <Section title="Chuỗi ngày học" aside={<span className="text-xs text-ink-500">{weeks.length} tuần gần nhất</span>}>
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-lg bg-ink-50 p-3">
-          <div className="text-2xl font-semibold text-son-700">{p.streak.current} 🔥</div>
+          <div className="flex items-center justify-center gap-1 text-2xl font-semibold text-son-700">
+            {p.streak.current} <IconFlame className="text-xl" />
+          </div>
           <div className="text-xs text-ink-500">chuỗi hiện tại{!p.streak.todayDone && p.streak.current > 0 && " (làm bài hôm nay để giữ)"}</div>
         </div>
         <div className="rounded-lg bg-ink-50 p-3">

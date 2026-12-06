@@ -1,8 +1,23 @@
 import { useEffect, useState } from "react";
-import type { Option, PracticeItem } from "@cl/shared";
+import type { Option, PracticeItem, Word } from "@cl/shared";
 import { ErrorText, Feedback, OptionButton, ReportButton, SpeakButton, useAttempt, type ExerciseProps } from "./common";
 import { HanziBox } from "./Flashcard";
+import { fullMeaning } from "./WordInfoCard";
+import { IconSlow } from "../../components/icons";
 import { speak, stopSpeaking } from "../../lib/tts";
+
+/** Pinyin, Hán Việt, nghĩa Việt (tối đa 3 nghĩa) của một đáp án, hiện sau khi trả lời bài nghe. */
+function OptionDetail({ word }: { word: Word }) {
+  return (
+    <span className="mt-1 block space-y-0.5 text-sm">
+      <span className="block">
+        <span className="font-medium text-son-700">{word.pinyin}</span>
+        {word.hanviet && <span className="ml-2 uppercase tracking-wide text-ink-500">{word.hanviet}</span>}
+      </span>
+      <span className="block text-ink-700">{fullMeaning(word).slice(0, 3).join("; ")}</span>
+    </span>
+  );
+}
 
 type McqItem = Extract<PracticeItem, { type: "mcq" }>;
 type ListeningItem = Extract<PracticeItem, { type: "listening" }>;
@@ -23,6 +38,7 @@ function Options({
   big?: boolean;
   onChoose: (id: number) => void;
 }) {
+  const answered = correctId !== undefined;
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {options.map((o) => {
@@ -42,6 +58,7 @@ function Options({
             state={state}
             disabled={disabled || correctId !== undefined}
             onClick={() => onChoose(o.id)}
+            detail={answered && o.word ? <OptionDetail word={o.word} /> : undefined}
           />
         );
       })}
@@ -99,13 +116,13 @@ export function Listening({ item, onNext }: ExerciseProps<ListeningItem>) {
       <div className="space-y-3 text-center">
         <p className="text-sm text-ink-500">Nghe và chọn từ đúng</p>
         <div className="flex justify-center gap-2">
-          <SpeakButton text={item.tts} label="🔊 Nghe lại" />
+          <SpeakButton text={item.tts} label="Nghe lại" />
           <button
             type="button"
             onClick={() => speak(item.tts, 0.6)}
-            className="btn btn-secondary btn-sm"
+            className="btn btn-secondary btn-sm gap-1.5"
           >
-            🐢 Chậm
+            <IconSlow /> Chậm
           </button>
         </div>
       </div>
@@ -121,7 +138,8 @@ export function Listening({ item, onNext }: ExerciseProps<ListeningItem>) {
         }}
       />
       <ErrorText error={attempt.error} />
-      {res && <Feedback res={res} onNext={() => onNext(res.correct)} />}
+      {/* Đáp án đã hiện trong 4 lựa chọn (kèm pinyin / Hán Việt / nghĩa); nút nghe ở trên vẫn dùng được. */}
+      {res && <Feedback res={res} onNext={() => onNext(res.correct)} showWord={false} showDue={false} />}
     </div>
   );
 }

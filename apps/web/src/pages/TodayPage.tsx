@@ -12,7 +12,7 @@ import { AvailableTests, ReviewUnitsList } from "../features/assessment/assessme
 function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: boolean) => void }) {
   switch (item.type) {
     case "flashcard":
-      return <Flashcard item={item} onNext={onNext} />;
+      return <Flashcard item={item} onNext={onNext} learnNew />;
     case "mcq":
       return <Mcq item={item} onNext={onNext} />;
     case "listening":

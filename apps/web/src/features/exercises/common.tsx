@@ -3,6 +3,7 @@ import { createContext, useContext, useRef, useState } from "react";
 import type { AttemptRequest, AttemptResponse, Word } from "@cl/shared";
 import { api } from "../../lib/api";
 import { speak, ttsSupported } from "../../lib/tts";
+import { IconCheck, IconFlag, IconSpeaker, IconX } from "../../components/icons";
 
 /** Trang "Mỗi ngày" bọc các bài tập trong provider này để mọi câu trả lời gắn với phiên hằng ngày. */
 export const SessionIdContext = createContext<number | undefined>(undefined);
@@ -23,15 +24,20 @@ export function ReportButton({ questionId }: { questionId: number }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const m = useMutation({ mutationFn: () => api.reportQuestion(questionId, reason.trim() ? { reason: reason.trim() } : {}) });
-  if (m.isSuccess) return <span className="px-3 py-1 text-sm text-ink-500">✓ Đã báo lỗi, cảm ơn bạn</span>;
+  if (m.isSuccess)
+    return (
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-sm text-ink-500">
+        <IconCheck /> Đã báo lỗi, cảm ơn bạn
+      </span>
+    );
   if (!open) {
     return (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn btn-secondary btn-sm text-ink-500"
+        className="btn btn-secondary btn-sm gap-1.5 text-ink-500"
       >
-        ⚑ Báo lỗi câu
+        <IconFlag /> Báo lỗi câu
       </button>
     );
   }
@@ -72,16 +78,46 @@ export type ExerciseProps<T> = {
   onNext: (correct: boolean) => void;
 };
 
-export function SpeakButton({ text, label = "🔊 Nghe" }: { text: string; label?: string }) {
+export function SpeakButton({ text, label = "Nghe" }: { text: string; label?: string }) {
   if (!ttsSupported()) return <span className="text-xs text-ink-400">(Trình duyệt không hỗ trợ đọc)</span>;
   return (
     <button
       type="button"
       onClick={() => speak(text)}
-      className="btn btn-secondary btn-sm"
+      className="btn btn-secondary btn-sm gap-1.5"
     >
-      {label}
+      <IconSpeaker /> {label}
     </button>
+  );
+}
+
+/** Nút nghe trong thẻ: chỉ có icon, không viền, nằm cạnh pinyin; bấm không làm lật thẻ. */
+export function CardSpeak({ text }: { text: string }) {
+  if (!ttsSupported()) return null;
+  return (
+    <button
+      type="button"
+      title="Nghe phát âm"
+      aria-label="Nghe phát âm"
+      onClick={(e) => {
+        e.stopPropagation();
+        speak(text);
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+      className="-m-1 inline-flex rounded-full p-1 text-xl text-ink-500 transition-colors hover:text-son-600 focus-visible:outline-2 focus-visible:outline-son-400"
+    >
+      <IconSpeaker />
+    </button>
+  );
+}
+
+/** Dòng kết quả đúng / sai (icon nét). */
+export function ResultLine({ correct, className = "" }: { correct: boolean; className?: string }) {
+  return (
+    <p className={`flex items-center justify-center gap-1.5 font-semibold ${correct ? "text-green-700" : "text-son-600"} ${className}`}>
+      {correct ? <IconCheck /> : <IconX />}
+      {correct ? "Chính xác!" : "Chưa đúng"}
+    </p>
   );
 }
 
@@ -105,19 +141,26 @@ export function Feedback({
   res,
   onNext,
   children,
+  showResult = true,
+  showWord = true,
+  showDue = true,
 }: {
   res: AttemptResponse;
   onNext: () => void;
   children?: React.ReactNode;
+  /** Dòng "Chính xác / Chưa đúng" (bỏ khi màu nền đã cho biết kết quả). */
+  showResult?: boolean;
+  /** Khối từ đáp án (chữ, pinyin, nghĩa, nút nghe). */
+  showWord?: boolean;
+  /** Dòng "Ôn lại: …". */
+  showDue?: boolean;
 }) {
   return (
     <div className="space-y-3">
-      <p className={`text-center font-semibold ${res.correct ? "text-green-700" : "text-son-600"}`}>
-        {res.correct ? "✅ Chính xác!" : "❌ Chưa đúng"}
-      </p>
+      {showResult && <ResultLine correct={res.correct} />}
       {children}
-      {res.word && <WordReveal word={res.word} />}
-      {res.nextDueAt && (
+      {showWord && res.word && <WordReveal word={res.word} />}
+      {showDue && res.nextDueAt && (
         <p className="text-center text-xs text-ink-400">Ôn lại: {new Date(res.nextDueAt).toLocaleString("vi-VN")}</p>
       )}
       <div className="text-center">
@@ -151,12 +194,15 @@ export function OptionButton({
   disabled,
   onClick,
   big,
+  detail,
 }: {
   label: string;
   state: "idle" | "correct" | "wrong" | "dim";
   disabled: boolean;
   onClick: () => void;
   big?: boolean;
+  /** Thông tin thêm dưới nhãn (vd pinyin / Hán Việt / nghĩa sau khi trả lời bài nghe). */
+  detail?: React.ReactNode;
 }) {
   const cls = {
     idle: "border-ink-200 bg-surface hover:border-ink-400 hover:bg-ink-50",
@@ -169,9 +215,10 @@ export function OptionButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-12 w-full rounded-xl border px-4 py-3 text-left transition-colors ${big ? "text-2xl" : ""} ${cls}`}
+      className={`min-h-12 w-full rounded-xl border px-4 py-3 text-left transition-colors ${cls}`}
     >
-      {label}
+      <span className={big ? "text-2xl" : ""}>{label}</span>
+      {detail}
     </button>
   );
 }

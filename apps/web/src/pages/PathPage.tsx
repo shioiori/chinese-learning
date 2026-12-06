@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { useOnboardingResult } from "../features/onboarding/onboarding";
 import { AvailableTests, MockHistory, ReviewUnitsList, unitBadge, useAssessments } from "../features/assessment/assessment";
 import { useProgress } from "../features/progress/Dashboard";
+import { IconAlert, IconRepeat } from "../components/icons";
 import {
   CalibrationBanner,
   NotifyIssueBanner,
@@ -112,7 +113,9 @@ function PathSummary({ p }: { p: LearningPath }) {
         </p>
       </div>
       {p.quota.warning && (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">⚠️ {p.quota.warning}</p>
+        <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+          <IconAlert className="mt-0.5 shrink-0" /> {p.quota.warning}
+        </p>
       )}
       <div className="text-sm">
         <span className="text-ink-500">Trọng số kỹ năng trong bài hằng ngày: </span>
@@ -140,7 +143,9 @@ function PathSummary({ p }: { p: LearningPath }) {
             </li>,
             review && (
               <li key={`review-${review.id}`} className="ml-8 flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-2 py-1.5">
-                <span className="flex-1">🔁 Unit ôn tập {u.code}</span>
+                <span className="flex flex-1 items-center gap-1.5">
+                  <IconRepeat className="shrink-0" /> Unit ôn tập {u.code}
+                </span>
                 <span className="shrink-0 text-xs text-orange-800">
                   ôn xong {review.cleared}/{review.words} từ
                 </span>
