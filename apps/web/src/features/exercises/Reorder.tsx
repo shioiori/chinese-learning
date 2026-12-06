@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { PracticeItem } from "@cl/shared";
 import { ErrorText, Feedback, PrimaryButton, ReportButton, SpeakButton, useAttempt, type ExerciseProps } from "./common";
 import { speak, stopSpeaking } from "../../lib/tts";
+import { GrammarHint } from "./Grammar";
 
 type Item = Extract<PracticeItem, { type: "reorder" }>;
 
@@ -108,6 +109,7 @@ export function Reorder({ item, onNext }: ExerciseProps<Item>) {
               </div>
             </div>
           )}
+          {res.grammar && <GrammarHint grammar={res.grammar} />}
         </Feedback>
       )}
     </div>

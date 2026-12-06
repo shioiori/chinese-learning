@@ -52,7 +52,8 @@ export const userItems = sqliteTable(
   (t) => [primaryKey({ columns: [t.userId, t.itemType, t.itemId] })],
 );
 
-export const EXERCISE_TYPES = ["flashcard", "mcq", "listening", "reorder", "fill_blank"] as const;
+/** "grammar" = đã đọc thẻ giới thiệu điểm ngữ pháp mới (item_type "grammar"). */
+export const EXERCISE_TYPES = ["flashcard", "mcq", "listening", "reorder", "fill_blank", "grammar"] as const;
 
 export const attempts = sqliteTable(
   "attempts",

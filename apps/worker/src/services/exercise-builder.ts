@@ -1,6 +1,7 @@
 // Dựng PracticeItem (dữ liệu gửi cho trình duyệt) từ id từ / id câu. Dùng chung cho /api/practice và /api/today.
 import type { Option, PracticeItem, Word } from "@cl/shared";
 import { fillBlankItem, getQuestions, reorderItem } from "./question-bank";
+import { loadGrammarInfo, loadGrammarUnits } from "./grammar";
 
 export type WordDbRow = {
   id: number;
@@ -131,8 +132,19 @@ export async function buildItems(db: D1Database, specs: ItemSpec[]): Promise<Pra
     for (const r of results) if (!units.has(r.item_id)) units.set(r.item_id, { code: r.code, title: r.title });
   }
 
+  // Thẻ giới thiệu điểm ngữ pháp (bài hằng ngày).
+  const grammarIds = specs.filter((s) => s.type === "grammar").map((s) => s.id);
+  const [grammarInfo, grammarUnits] = grammarIds.length
+    ? await Promise.all([loadGrammarInfo(db, grammarIds), loadGrammarUnits(db, grammarIds)])
+    : [new Map(), new Map()];
+
   const out: PracticeItem[] = [];
   for (const spec of specs) {
+    if (spec.type === "grammar") {
+      const g = grammarInfo.get(spec.id);
+      if (g) out.push({ type: "grammar", key: `grammar-${g.id}`, isNew: true, grammar: g, unit: grammarUnits.get(g.id) ?? null });
+      continue;
+    }
     // Câu trong kho vẫn được dựng kể cả khi đã bị báo lỗi, để phiên đã lên kế hoạch vẫn hoàn thành được.
     if (spec.type === "reorder" || spec.type === "fill_blank") {
       const q = questions.get(spec.type === "reorder" ? spec.id : (spec.qid ?? -1));

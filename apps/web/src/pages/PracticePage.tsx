@@ -13,6 +13,7 @@ import { api } from "../lib/api";
 import { Flashcard } from "../features/exercises/Flashcard";
 import { FillBlank, Listening, Mcq } from "../features/exercises/Choice";
 import { Reorder } from "../features/exercises/Reorder";
+import { GrammarIntro } from "../features/exercises/Grammar";
 import { PrimaryButton } from "../features/exercises/common";
 import { speak } from "../lib/tts";
 
@@ -37,6 +38,8 @@ function ItemView({ item, onNext }: { item: PracticeItem; onNext: (correct: bool
       return <Reorder item={item} onNext={onNext} />;
     case "fill_blank":
       return <FillBlank item={item} onNext={onNext} />;
+    case "grammar":
+      return <GrammarIntro item={item} onNext={onNext} />;
   }
 }
 

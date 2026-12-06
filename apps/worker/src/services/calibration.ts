@@ -96,8 +96,8 @@ export async function collectStats(
     db
       .prepare(
         `SELECT COUNT(DISTINCT date(created_at + 25200, 'unixepoch')) AS days,
-                COALESCE(SUM(exercise_type != 'flashcard'), 0) AS answered,
-                COALESCE(SUM(exercise_type != 'flashcard' AND correct = 1), 0) AS correct
+                COALESCE(SUM(exercise_type NOT IN ('flashcard', 'grammar')), 0) AS answered,
+                COALESCE(SUM(exercise_type NOT IN ('flashcard', 'grammar') AND correct = 1), 0) AS correct
          FROM attempts WHERE user_id = ? AND created_at >= ? AND created_at < ?`,
       )
       .bind(userId, from, to),

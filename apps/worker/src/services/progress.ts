@@ -85,7 +85,7 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
     db
       .prepare(
         `SELECT exercise_type AS type, created_at >= ? AS recent, COUNT(*) AS answered, SUM(correct) AS correct
-         FROM attempts WHERE user_id = ? AND created_at >= ? AND exercise_type != 'flashcard'
+         FROM attempts WHERE user_id = ? AND created_at >= ? AND exercise_type NOT IN ('flashcard', 'grammar')
          GROUP BY exercise_type, recent`,
       )
       .bind(d7, userId, d30),

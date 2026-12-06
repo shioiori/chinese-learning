@@ -1,15 +1,17 @@
 // Giai đoạn 6: sinh bài tập hằng ngày theo lộ trình. PLAN.md mục 7.
 // planItems() là hàm thuần (dễ test); ensureTodaySession() nạp dữ liệu và ghi daily_sessions.
-import { MAKEUP_FREE_DAYS_PER_WEEK, type ExerciseType } from "@cl/shared";
+import { MAKEUP_FREE_DAYS_PER_WEEK, type ExerciseType, type PlanItemType } from "@cl/shared";
 import type { PathJson } from "./path-builder";
 import { pickFillBlankForWords, pickReorderIds } from "./question-bank";
 import { reviewFocusWords } from "./review-units";
+import { dueGrammar, ensureGrammarQuestions, newGrammarForToday, pickGrammarQuestions } from "./grammar";
 
 /**
  * fill_blank: id = id từ (khoá tiến độ theo từ), qid = id câu trong question_bank. reorder: id = id câu.
+ * grammar: id = id điểm ngữ pháp (thẻ giới thiệu điểm mới).
  * carry = câu làm bù cho những ngày bỏ bài (PLAN.md mục 7, "Làm bù").
  */
-export type PlanItem = { type: ExerciseType; id: number; isNew: boolean; qid?: number; carry?: true };
+export type PlanItem = { type: PlanItemType; id: number; isNew: boolean; qid?: number; carry?: true };
 export type PlanJson = { version: 1; items: PlanItem[] };
 
 /** Số câu mỗi phút học (20 phút ≈ 40 câu). */
@@ -45,6 +47,8 @@ export type PlanInput = {
   focusWordIds?: number[];
   /** Nợ làm bù cần xếp vào bài này (đã chia theo giới hạn mỗi ngày, xem makeupAllocation). */
   makeup?: { newWords: number; items: number };
+  /** Thẻ ngữ pháp đến hạn → câu sắp xếp (id câu) của điểm đó, quá hạn lâu nhất trước. Tính vào phần ôn tập. */
+  grammarDue?: number[];
   /** Nguồn ngẫu nhiên, truyền vào để test. */
   rand: () => number;
 };
@@ -92,6 +96,11 @@ export function planItems(input: PlanInput): PlanItem[] {
   // 1. Ôn tập: tối đa 60% budget. Thẻ nhận diện luân phiên mcq (60%) / flashcard (40%); thẻ nghe → nghe.
   const reviewCap = Math.floor(budget * REVIEW_SHARE);
   const reviews: PlanItem[] = [];
+  // Ngữ pháp đến hạn trước (ít thẻ hơn từ), tối đa một nửa phần ôn tập.
+  for (const qid of input.grammarDue ?? []) {
+    if (reviews.length >= Math.ceil(reviewCap / 2)) break;
+    add("reorder", qid, false, reviews);
+  }
   for (const d of input.due) {
     if (reviews.length >= reviewCap) break;
     const type: ExerciseType = d.skill === "listen" ? "listening" : rand() < 0.6 ? "mcq" : "flashcard";
@@ -201,6 +210,42 @@ export function planItems(input: PlanInput): PlanItem[] {
     ...shuffled([...reviews, ...focus, ...listens, ...reorders, ...weak, ...carryRest], rand),
   ];
 }
+
+/** Điểm ngữ pháp mới cần giới thiệu + câu sắp xếp luyện ngay (id câu). */
+export type GrammarBlock = { grammarId: number; qids: number[] };
+
+/**
+ * Chèn thẻ giới thiệu điểm ngữ pháp mới, mỗi thẻ kèm ngay các câu sắp xếp của điểm đó, sau nhóm flashcard từ mới
+ * ở đầu bài. Thêm ngoài budget (không giới hạn số điểm / ngày). Câu đã nằm chỗ khác trong bài thì chuyển về ngay
+ * sau thẻ (không lặp câu).
+ */
+export function withGrammarBlocks(items: PlanItem[], blocks: GrammarBlock[]): PlanItem[] {
+  if (blocks.length === 0) return items;
+  const used = new Set(items.map(planKey));
+  const moved = new Set<string>();
+  const extra: PlanItem[] = [];
+  for (const b of blocks) {
+    const gk = `grammar-${b.grammarId}`;
+    if (used.has(gk)) continue;
+    used.add(gk);
+    extra.push({ type: "grammar", id: b.grammarId, isNew: true });
+    for (const q of b.qids) {
+      const k = `reorder-${q}`;
+      if (moved.has(k)) continue;
+      if (used.has(k)) moved.add(k);
+      used.add(k);
+      moved.add(k);
+      extra.push({ type: "reorder", id: q, isNew: false });
+    }
+  }
+  const rest = items.filter((i) => !(i.type === "reorder" && moved.has(planKey(i))));
+  let lead = 0;
+  while (lead < rest.length && rest[lead]!.type === "flashcard" && rest[lead]!.isNew) lead++;
+  return [...rest.slice(0, lead), ...extra, ...rest.slice(lead)];
+}
+
+/** Số câu sắp xếp luyện ngay sau thẻ giới thiệu một điểm ngữ pháp mới. */
+export const GRAMMAR_INTRO_REORDERS = 2;
 
 // ───────────────────────── Nạp dữ liệu + lưu ─────────────────────────
 
@@ -346,6 +391,9 @@ export async function generatePlan(
   const upcoming = upcomingRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill }));
   const recogWords = [...due, ...upcoming].filter((d) => d.skill === "recog").map((d) => d.wordId);
   const focusWordIds = await reviewFocusWords(db, userId);
+  const dueGrammarIds = await dueGrammar(db, userId, nowSec, Math.ceil(reviewCap / 2));
+  await ensureGrammarQuestions(db, dueGrammarIds);
+  const dueGrammarQ = await pickGrammarQuestions(db, userId, dueGrammarIds, 1);
   const [sentenceIds, fillBlank] = await Promise.all([
     pickReorderIds(db, userId, level, REORDER_CANDIDATES + extra),
     pickFillBlankForWords(db, userId, [...recogWords, ...focusWordIds]),
@@ -362,8 +410,19 @@ export async function generatePlan(
     fillBlank,
     focusWordIds,
     makeup: alloc,
+    grammarDue: dueGrammarIds.flatMap((g) => dueGrammarQ.get(g) ?? []),
     rand,
   });
+
+  // Ngữ pháp mới theo tiến độ Unit, tính theo các từ mới thật sự có trong bài hôm nay (kể cả phần bù).
+  const plannedNew = new Set(items.filter((i) => i.type === "flashcard" && i.isNew).map((i) => i.id));
+  const grammarIds = await newGrammarForToday(db, userId, path, newWords.filter((w) => plannedNew.has(w.wordId)));
+  await ensureGrammarQuestions(db, grammarIds);
+  const introQ = await pickGrammarQuestions(db, userId, grammarIds, GRAMMAR_INTRO_REORDERS);
+  const planned = withGrammarBlocks(
+    items,
+    grammarIds.map((g) => ({ grammarId: g, qids: introQ.get(g) ?? [] })),
+  );
 
   let makeup: MakeupState | null = null;
   if (debt) {
@@ -379,7 +438,7 @@ export async function generatePlan(
     };
   }
   // Unit hiện tại = Unit của từ mới đầu tiên; hết từ mới thì giữ nguyên.
-  return { plan: { version: 1, items }, currentUnitId: unitId, makeup };
+  return { plan: { version: 1, items: planned }, currentUnitId: unitId, makeup };
 }
 
 // ───────────────────────── Làm bù khi bỏ bài (PLAN.md mục 7) ─────────────────────────
@@ -445,7 +504,8 @@ export async function missedThisWeek(db: D1Database, userId: number, date: strin
 
 /** Phần chưa qua của một phiên: số từ mới (đếm theo từ) và số câu khác. carry = phần bù hay phần thường. */
 export function unpaidPart(plan: PlanJson, passed: Set<string>, carry: boolean): { newWords: number; items: number } {
-  const left = plan.items.filter((i) => !!i.carry === carry && !passed.has(planKey(i)));
+  // Thẻ giới thiệu ngữ pháp không thành nợ: điểm chưa giới thiệu tự được xếp lại vào bài sau.
+  const left = plan.items.filter((i) => !!i.carry === carry && i.type !== "grammar" && !passed.has(planKey(i)));
   return {
     newWords: new Set(left.filter((i) => i.isNew).map((i) => i.id)).size,
     items: left.filter((i) => !i.isNew).length,

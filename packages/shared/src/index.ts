@@ -120,6 +120,9 @@ export type AuthConfigResponse = z.infer<typeof authConfigResponseSchema>;
 /** Bốn dạng bài (PLAN.md mục 1) + điền từ vào chỗ trống (giai đoạn 7, câu lấy từ question_bank). */
 export const EXERCISE_TYPES = ["flashcard", "mcq", "listening", "reorder", "fill_blank"] as const;
 export type ExerciseType = (typeof EXERCISE_TYPES)[number];
+/** Mục trong bài hằng ngày: các dạng bài + thẻ giới thiệu điểm ngữ pháp mới (PLAN.md mục 7, "Ngữ pháp"). */
+export const PLAN_ITEM_TYPES = [...EXERCISE_TYPES, "grammar"] as const;
+export type PlanItemType = (typeof PLAN_ITEM_TYPES)[number];
 
 /** Đánh giá FSRS: 1 = Quên, 2 = Khó, 3 = Được, 4 = Dễ. */
 export const RATINGS = [1, 2, 3, 4] as const;
@@ -144,6 +147,18 @@ export const wordSchema = z.object({
 });
 export type Word = z.infer<typeof wordSchema>;
 
+/** Điểm ngữ pháp kèm câu ví dụ (thẻ ngữ pháp, giải thích sau câu sắp xếp, Lộ trình, Sổ tay). */
+export const grammarInfoSchema = z.object({
+  id: z.number(),
+  code: z.string(),
+  level: z.number(),
+  title: z.string(),
+  structure: z.string(),
+  explanationVi: z.string(),
+  examples: z.array(z.object({ zh: z.string(), pinyin: z.string(), vi: z.string() })),
+});
+export type GrammarInfo = z.infer<typeof grammarInfoSchema>;
+
 /** word: chỉ có ở bài nghe (id lựa chọn = id từ), để hiện pinyin / Hán Việt / nghĩa của mọi đáp án sau khi trả lời. */
 export const optionSchema = z.object({ id: z.number(), label: z.string(), word: wordSchema.optional() });
 export type Option = z.infer<typeof optionSchema>;
@@ -157,6 +172,13 @@ export const practiceItemSchema = z.discriminatedUnion("type", [
     word: wordSchema,
     /** Unit chứa từ (thẻ từ mới ở trang Mỗi ngày hiện như thẻ Sổ từ). */
     unit: z.object({ code: z.string(), title: z.string() }).nullable().optional(),
+  }),
+  /** Thẻ giới thiệu điểm ngữ pháp mới (chỉ ở bài hằng ngày); bấm "Đã hiểu" là xong. */
+  z.object({
+    type: z.literal("grammar"),
+    ...itemBase,
+    grammar: grammarInfoSchema,
+    unit: z.object({ code: z.string(), title: z.string() }).nullable(),
   }),
   z.object({
     type: z.literal("mcq"),
@@ -263,6 +285,8 @@ export const attemptRequestSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("listening"), wordId: z.number().int(), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
   z.object({ type: z.literal("reorder"), sentenceId: z.number().int(), tokens: z.array(z.string().max(50)).max(40), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
   z.object({ type: z.literal("fill_blank"), questionId: z.number().int(), chosenId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
+  /** Đã đọc thẻ giới thiệu điểm ngữ pháp: tạo thẻ ôn `grammar`. */
+  z.object({ type: z.literal("grammar"), grammarId: z.number().int(), timeMs: z.number().int().min(0).max(3_600_000).optional(), sessionId: z.number().int().optional() }),
 ]);
 export type AttemptRequest = z.infer<typeof attemptRequestSchema>;
 
@@ -277,6 +301,8 @@ export const attemptResponseSchema = z.object({
   word: wordSchema.optional(),
   /** Lịch ôn kế tiếp (ISO). Không có nếu bài không cập nhật SRS. */
   nextDueAt: z.string().optional(),
+  /** Với reorder có mục tiêu là điểm ngữ pháp: điểm đó (tên, cấu trúc, giải thích, ví dụ). */
+  grammar: grammarInfoSchema.optional(),
 });
 export type AttemptResponse = z.infer<typeof attemptResponseSchema>;
 

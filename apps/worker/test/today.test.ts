@@ -5,11 +5,14 @@ import { app } from "../src/app";
 import { generateDaily } from "../src/cron";
 import { getQuestion, parseReorder, reorderTokens } from "../src/services/question-bank";
 import { todayVN } from "../src/routes/today";
+import { exampleToReorder, grammarQuota } from "../src/services/grammar";
+import { buildDict } from "../src/services/question-gen";
 import {
   ensureTodaySession,
   itemState,
   makeupAllocation,
   mondayOf,
+  withGrammarBlocks,
   planItems,
   planKey,
   type MakeupState,
@@ -144,13 +147,18 @@ describe("itemState (luyện lại câu sai)", () => {
 const WORDS = ids(9500, 12).map((id, i) => [id, `日${i}`] as const);
 const UNIT_ID = 9600;
 
-async function onboard(userId: number, minutes = 10, quota = 5) {
+async function onboard(
+  userId: number,
+  minutes = 10,
+  quota = 5,
+  unit: { id: number; code: string; words: number; grammar: number } = { id: UNIT_ID, code: "D-U1", words: WORDS.length, grammar: 0 },
+) {
   const path = {
     version: 1,
-    units: [{ unitId: UNIT_ID, code: "D-U1", level: 1, title: "Unit thử", kind: "main", newWords: WORDS.length, grammar: 0 }],
+    units: [{ unitId: unit.id, code: unit.code, level: 1, title: "Unit thử", kind: "main", newWords: unit.words, grammar: unit.grammar }],
     skillWeights: { vocab: 1, listening: 1, grammar: 1, reading: 1 },
     quota: { required: null, used: quota, cap: 12, warning: null },
-    totalNewWords: WORDS.length,
+    totalNewWords: unit.words,
     estFinishDate: null,
   };
   await env.DB.batch([
@@ -437,6 +445,117 @@ describe("làm bù khi bỏ bài (1 ngày nghỉ / tuần)", () => {
     // Hôm qua bỏ bài; hôm nay là thứ Hai thì hôm qua thuộc tuần trước.
     expect(t.missedThisWeek).toBe(mondayOf(todayDate) === todayDate ? 0 : 1);
     expect(t.makeup).toBeNull();
+  });
+});
+
+describe("ngữ pháp trong bài hằng ngày", () => {
+  // Unit riêng: 6 từ 月0..月5, 2 điểm ngữ pháp, mỗi điểm 2 câu ví dụ cắt được thành câu sắp xếp.
+  const G_UNIT = 9601;
+  const G_WORDS = ids(9520, 6).map((id, i) => [id, `月${i}`] as const);
+  const G_IDS = [9700, 9701];
+
+  beforeAll(async () => {
+    await env.DB.batch([
+      ...G_WORDS.map(([id, hanzi], i) =>
+        env.DB
+          .prepare(
+            `INSERT OR IGNORE INTO words (id, hanzi, traditional, pinyin, pinyin_numbered, meaning_en, meaning_vi, hsk_level, frequency)
+             VALUES (?, ?, ?, 'yuè', 'yue4', 'moon', ?, 1, ?)`,
+          )
+          .bind(id, hanzi, hanzi, `trăng ${i}`, id),
+      ),
+      env.DB
+        .prepare("INSERT OR IGNORE INTO units (id, code, level, order_no, title, topic) VALUES (?, 'G-U1', 1, 2, 'Unit ngữ pháp', 'test')")
+        .bind(G_UNIT),
+      ...G_WORDS.map(([id], i) =>
+        env.DB.prepare("INSERT OR IGNORE INTO unit_items (unit_id, item_type, item_id, order_no) VALUES (?, 'word', ?, ?)").bind(G_UNIT, id, i + 1),
+      ),
+      ...G_IDS.flatMap((gid, i) => [
+        env.DB
+          .prepare(
+            `INSERT OR IGNORE INTO grammar_points (id, code, hsk_level, order_no, category, title, structure, explanation_vi)
+             VALUES (?, ?, 1, ?, 'test', ?, 'S + V', 'Giải thích thử')`,
+          )
+          .bind(gid, `GT-${i}`, i + 1, `Điểm thử ${i}`),
+        env.DB.prepare("INSERT OR IGNORE INTO unit_items (unit_id, item_type, item_id, order_no) VALUES (?, 'grammar', ?, ?)").bind(G_UNIT, gid, i + 1),
+        env.DB
+          .prepare("INSERT OR IGNORE INTO examples (item_type, item_id, order_no, zh, pinyin, vi, source) VALUES ('grammar', ?, 1, ?, 'p', ?, 'manual')")
+          .bind(gid, `月${i}月${i + 1}月${i + 2}。`, `Câu ${i}a`),
+        env.DB
+          .prepare("INSERT OR IGNORE INTO examples (item_type, item_id, order_no, zh, pinyin, vi, source) VALUES ('grammar', ?, 2, ?, 'p', ?, 'manual')")
+          .bind(gid, `月${i + 3}月${i + 2}月${i + 1}。`, `Câu ${i}b`),
+      ]),
+    ]);
+  });
+
+  it("số điểm đến lượt theo tỉ lệ từ đã học", () => {
+    expect(grammarQuota(4, 29, 0)).toBe(0);
+    expect(grammarQuota(4, 29, 13)).toBe(2);
+    expect(grammarQuota(4, 29, 29)).toBe(4);
+    expect(grammarQuota(3, 0, 0)).toBe(3);
+    expect(grammarQuota(0, 10, 5)).toBe(0);
+  });
+
+  it("chèn thẻ ngữ pháp + câu luyện ngay sau nhóm flashcard từ mới", () => {
+    const items = withGrammarBlocks(
+      [
+        { type: "flashcard", id: 1, isNew: true },
+        { type: "mcq", id: 2, isNew: false },
+        { type: "reorder", id: 50, isNew: false },
+      ],
+      [{ grammarId: 7, qids: [50, 51] }],
+    );
+    // reorder-50 đã có ở chỗ khác trong bài: chuyển về ngay sau thẻ ngữ pháp, không lặp.
+    expect(items.map((i) => `${i.type}-${i.id}`)).toEqual(["flashcard-1", "grammar-7", "reorder-50", "reorder-51", "mcq-2"]);
+  });
+
+  it("cắt câu ví dụ thành câu sắp xếp", () => {
+    const dict = buildDict(G_WORDS.map(([id, hanzi]) => ({ id, hanzi, level: 1 })));
+    expect(exampleToReorder("月0月1月2。", "Câu", dict, 1)).toEqual({ tokens: ["月0", "月1", "月2", "。"], vi: "Câu", alts: [] });
+    // Dấu câu giữa câu thành mảnh riêng; ký tự lạ hoặc từ ngoài từ điển thì bỏ.
+    expect(exampleToReorder("月0，月1月2！", "Câu", dict, 1)).toEqual({ tokens: ["月0", "，", "月1", "月2", "！"], vi: "Câu", alts: [] });
+    expect(exampleToReorder("月0：月1月2。", "Câu", dict, 1)).toBeNull();
+    expect(exampleToReorder("玛丽月1月2。", "Câu", dict, 1)).toBeNull();
+  });
+
+  it("giới thiệu điểm mới theo tiến độ Unit, câu sắp xếp chấm thẻ ngữ pháp", async () => {
+    const { cookie, userId } = await register();
+    // 3 từ mới / ngày trên 6 từ của Unit → 50% → 1 trong 2 điểm ngữ pháp.
+    await onboard(userId, 10, 3, { id: G_UNIT, code: "G-U1", words: G_WORDS.length, grammar: G_IDS.length });
+    const t = await today(cookie);
+    const keys = t.items.map((i) => i.key);
+    const gi = keys.indexOf(`grammar-${G_IDS[0]}`);
+    expect(gi).toBeGreaterThan(0);
+    expect(keys).not.toContain(`grammar-${G_IDS[1]}`);
+    const card = t.items[gi]!;
+    if (card.type !== "grammar") throw new Error("cần thẻ ngữ pháp");
+    expect(card.grammar.examples).toHaveLength(2);
+    expect(card.unit).toEqual({ code: "G-U1", title: "Unit ngữ pháp" });
+    // Ngay sau thẻ là 2 câu sắp xếp cắt từ câu ví dụ của điểm đó.
+    const next = t.items.slice(gi + 1, gi + 3);
+    expect(next.map((i) => i.type)).toEqual(["reorder", "reorder"]);
+
+    const sid = t.session.id;
+    const intro = await call("POST", "/api/practice/attempts", { type: "grammar", grammarId: G_IDS[0], sessionId: sid }, cookie);
+    expect(intro.status).toBe(200);
+    const cardRow = () =>
+      env.DB
+        .prepare("SELECT due_at, last_review_at FROM srs_cards WHERE user_id = ? AND item_type = 'grammar' AND item_id = ?")
+        .bind(userId, G_IDS[0])
+        .first<{ due_at: number; last_review_at: number | null }>();
+    expect((await cardRow())!.last_review_at).toBeNull();
+
+    const q = next[0]!;
+    if (q.type !== "reorder") throw new Error("cần câu sắp xếp");
+    const row = await env.DB.prepare("SELECT payload_json FROM question_bank WHERE id = ?").bind(q.sentenceId).first<{ payload_json: string }>();
+    const tokens = (JSON.parse(row!.payload_json) as { tokens: string[] }).tokens.filter((x) => x !== "。");
+    const res = await call("POST", "/api/practice/attempts", { type: "reorder", sentenceId: q.sentenceId, tokens, sessionId: sid }, cookie);
+    const body = (await res.json()) as { correct: boolean; grammar?: { id: number; title: string } };
+    expect(body.correct).toBe(true);
+    expect(body.grammar).toMatchObject({ id: G_IDS[0], title: "Điểm thử 0" });
+    const after = (await cardRow())!;
+    expect(after.last_review_at).not.toBeNull();
+    expect(after.due_at).toBeGreaterThan(Math.floor(Date.now() / 1000));
   });
 });
 

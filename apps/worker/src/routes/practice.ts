@@ -39,6 +39,7 @@ import type { PathJson } from "../services/path-builder";
 import { appUrl, notifierFromEnv } from "../services/notifier";
 import { notifyCompleted } from "../services/notify";
 import { runInBackground } from "../lib/background";
+import { introduceGrammar, loadGrammarInfo, reviewGrammar } from "../services/grammar";
 import { itemStatusFromCard, newCard, parseCard, review, serializeCard } from "../services/srs";
 
 type Skill = "recog" | "listen";
@@ -339,6 +340,28 @@ practiceRoutes.post("/attempts", async (c) => {
     }
   };
 
+  // Thẻ giới thiệu điểm ngữ pháp mới: đã đọc → tạo thẻ ôn `grammar` (câu sắp xếp ngay sau sẽ chấm thẻ này).
+  if (body.type === "grammar") {
+    const info = (await loadGrammarInfo(c.env.DB, [body.grammarId])).get(body.grammarId);
+    if (!info) return c.json(apiError("not_found", "Không có điểm ngữ pháp này"), 404);
+    const cardId = await introduceGrammar(c.env.DB, user.id, info.id, now);
+    await db.insert(attempts).values({
+      userId: user.id,
+      sessionId,
+      srsCardId: cardId,
+      exerciseType: "grammar",
+      itemType: "grammar",
+      itemId: info.id,
+      correct: true,
+      rating: null,
+      answerJson: null,
+      timeMs: body.timeMs ?? null,
+      createdAt: now,
+    });
+    await afterAttempt();
+    return c.json({ correct: true, grammar: info } satisfies AttemptResponse);
+  }
+
   if (body.type === "reorder") {
     const q = await getQuestion(c.env.DB, body.sentenceId);
     const s = q && parseReorder(q);
@@ -346,21 +369,28 @@ practiceRoutes.post("/attempts", async (c) => {
     const correct = isCorrectOrder(s, body.tokens);
     // Đúng theo thứ tự khác thì hiển thị lại đúng câu người học đã xếp.
     const correctTokens = correct ? body.tokens : reorderTokens(s);
+    // Câu có mục tiêu là điểm ngữ pháp: chấm thẻ ngữ pháp (nếu đã giới thiệu) và trả điểm đó để hiện sau đáp án.
+    const grammarId = q.target_item_type === "grammar" ? q.target_item_id : null;
+    const graded = grammarId !== null ? await reviewGrammar(c.env.DB, user.id, grammarId, correct ? 3 : 1, now) : null;
+    const grammar = grammarId !== null ? (await loadGrammarInfo(c.env.DB, [grammarId])).get(grammarId) : undefined;
     await db.insert(attempts).values({
       userId: user.id,
       sessionId,
       questionId: q.id,
+      srsCardId: graded?.cardId ?? null,
       exerciseType: "reorder",
       itemType: "question",
       itemId: q.id,
       correct,
-      rating: null,
+      rating: graded ? (correct ? 3 : 1) : null,
       answerJson: JSON.stringify({ tokens: body.tokens }),
       timeMs: body.timeMs ?? null,
       createdAt: now,
     });
     await afterAttempt();
-    return c.json({ correct, correctTokens, translation: s.vi } satisfies AttemptResponse);
+    const res: AttemptResponse = { correct, correctTokens, translation: s.vi };
+    if (grammar) res.grammar = grammar;
+    return c.json(res);
   }
 
   // Điền từ: câu trong kho, đáp án là từ mục tiêu → chấm như trắc nghiệm, ôn thẻ recog của từ đó.
