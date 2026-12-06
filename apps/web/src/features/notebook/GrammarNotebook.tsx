@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { HSK_LEVELS, type LearnedGrammarResponse } from "@cl/shared";
+import { HSK_LEVELS, type GrammarInfo, type LearnedGrammarResponse } from "@cl/shared";
+import type { ReactNode } from "react";
 import { api } from "../../lib/api";
 import { ErrorText } from "../exercises/common";
 import { GrammarBody } from "../exercises/Grammar";
@@ -25,9 +26,9 @@ function matches(p: Point, q: string): boolean {
   return [g.title, g.structure, g.explanationVi, g.code, ...g.examples.map((e) => e.zh)].some((s) => fold(s).includes(needle));
 }
 
-function GrammarRow({ p, unit }: { p: Point; unit?: { code: string; title: string } }) {
+/** Một dòng điểm ngữ pháp: tên + cấu trúc, bấm để mở giải thích + ví dụ. */
+export function GrammarRow({ grammar: g, aside }: { grammar: GrammarInfo; aside?: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const g = p.grammar;
   return (
     <li>
       <button
@@ -43,8 +44,7 @@ function GrammarRow({ p, unit }: { p: Point; unit?: { code: string; title: strin
           </span>
         </span>
         <span className="flex shrink-0 flex-wrap items-center gap-1.5 text-xs">
-          <span className="chip bg-son-50 text-son-700">HSK {g.level}</span>
-          {unit && <span className="text-ink-500">{unit.code}</span>}
+          {aside}
         </span>
       </button>
       {open && (
@@ -154,9 +154,21 @@ export function GrammarNotebook() {
         <p className="card p-6 text-center text-ink-500">Không có điểm ngữ pháp nào khớp bộ lọc.</p>
       ) : (
         <ul className="card divide-y divide-ink-200">
-          {listed.map((p) => (
-            <GrammarRow key={p.grammar.id} p={p} unit={p.unitId == null ? undefined : unitMap.get(p.unitId)} />
-          ))}
+          {listed.map((p) => {
+            const unit = p.unitId == null ? undefined : unitMap.get(p.unitId);
+            return (
+              <GrammarRow
+                key={p.grammar.id}
+                grammar={p.grammar}
+                aside={
+                  <>
+                    <span className="chip bg-son-50 text-son-700">HSK {p.grammar.level}</span>
+                    {unit && <span className="text-ink-500">{unit.code}</span>}
+                  </>
+                }
+              />
+            );
+          })}
         </ul>
       )}
     </div>

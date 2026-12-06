@@ -118,7 +118,7 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
         <Link to="/" className="btn btn-primary">
           Về trang Mỗi ngày
         </Link>
-        <Link to="/path?tab=tests" className="btn btn-secondary">
+        <Link to="/progress?tab=tests" className="btn btn-secondary">
           Xem kết quả kiểm tra
         </Link>
       </div>

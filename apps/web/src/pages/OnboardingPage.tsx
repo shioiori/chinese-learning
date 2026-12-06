@@ -19,10 +19,10 @@ export function OnboardingPage() {
       <Placement
         onFinished={async () => {
           await refresh();
-          navigate("/path", { replace: true });
+          navigate("/progress?tab=placement", { replace: true });
         }}
       />
     );
   }
-  return <Navigate to="/path" replace />;
+  return <Navigate to="/progress?tab=placement" replace />;
 }

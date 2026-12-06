@@ -1,5 +1,12 @@
 import { env } from "cloudflare:test";
-import { learnedGrammarResponseSchema, pathWordsResponseSchema, todayResponseSchema, type PracticeItem } from "@cl/shared";
+import {
+  learnedGrammarResponseSchema,
+  pathWordsResponseSchema,
+  todayResponseSchema,
+  unitDetailResponseSchema,
+  unitListResponseSchema,
+  type PracticeItem,
+} from "@cl/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { generateDaily } from "../src/cron";
@@ -562,6 +569,24 @@ describe("ngữ pháp trong bài hằng ngày", () => {
     expect(nb.points.map((p) => p.grammar.id)).toEqual([G_IDS[0]]);
     expect(nb.points[0]!.unitId).toBe(G_UNIT);
     expect(nb.units).toEqual([{ id: G_UNIT, code: "G-U1", level: 1, title: "Unit ngữ pháp" }]);
+
+    // Trang Lộ trình: mục lục có mọi Unit, kèm số đã học; Unit trong lộ trình là Unit đang học.
+    const list = unitListResponseSchema.parse(await (await call("GET", "/api/units", undefined, cookie)).json());
+    const gu = list.units.find((u) => u.id === G_UNIT)!;
+    expect(gu).toMatchObject({ code: "G-U1", words: G_WORDS.length, grammar: G_IDS.length, learnedGrammar: 1, inPath: true, pathIndex: 1 });
+    expect(list.units.some((u) => !u.inPath)).toBe(true);
+    expect(list.currentUnitId).toBe(G_UNIT);
+    // Chi tiết bài: từ theo thứ tự trong Unit kèm trạng thái, ngữ pháp kèm giải thích + ví dụ + đã học chưa.
+    const detail = unitDetailResponseSchema.parse(await (await call("GET", `/api/units/${G_UNIT}`, undefined, cookie)).json());
+    expect(detail.unit).toMatchObject({ id: G_UNIT, code: "G-U1" });
+    expect(detail.words.map((w) => w.word.id)).toEqual(G_WORDS.map(([id]) => id));
+    expect(detail.words.filter((w) => w.status !== "new").length).toBe(gu.learnedWords);
+    expect(detail.grammar.map((g) => [g.grammar.id, g.learned])).toEqual([
+      [G_IDS[0], true],
+      [G_IDS[1], false],
+    ]);
+    expect(detail.grammar[0]!.grammar.examples).toHaveLength(2);
+    expect((await call("GET", "/api/units/999999", undefined, cookie)).status).toBe(404);
   });
 });
 

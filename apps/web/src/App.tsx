@@ -6,13 +6,14 @@ import { isOnboarded, RequireOnboarded, useOnboardingStatus } from "./features/o
 import { useProgress } from "./features/progress/Dashboard";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { APP_NAME, LOGO_TEXT, Seal } from "./components/form";
-import { IconBook, IconCheck, IconFlame, IconLogout, IconPath, IconPractice, IconSettings, IconTarget, IconToday } from "./components/icons";
+import { IconBook, IconChart, IconCheck, IconFlame, IconLogout, IconPath, IconPractice, IconSettings, IconTarget, IconToday } from "./components/icons";
 import { api } from "./lib/api";
 import { AssessmentPage } from "./pages/AssessmentPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { PathPage } from "./pages/PathPage";
 import { PracticePage } from "./pages/PracticePage";
+import { ProgressPage } from "./pages/ProgressPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { NoticePage } from "./pages/NoticePage";
@@ -24,6 +25,7 @@ type NavItem = { to: string; label: string; icon: ComponentType<SVGProps<SVGSVGE
 const NAV: NavItem[] = [
   { to: "/", label: "Mỗi ngày", icon: IconToday, end: true },
   { to: "/path", label: "Lộ trình", icon: IconPath },
+  { to: "/progress", label: "Tiến độ", icon: IconChart },
   { to: "/practice", label: "Luyện tập", icon: IconPractice },
   { to: "/words", label: "Sổ tay", icon: IconBook },
   { to: "/settings", label: "Cài đặt", icon: IconSettings },
@@ -165,6 +167,7 @@ export function App() {
               <Route path="/register" element={<RequireGuest><RegisterPage /></RequireGuest>} />
               <Route path="/onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
               <Route path="/path" element={<RequireAuth><RequireOnboarded><PathPage /></RequireOnboarded></RequireAuth>} />
+              <Route path="/progress" element={<RequireAuth><RequireOnboarded><ProgressPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/" element={<RequireAuth><RequireOnboarded><TodayPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/practice" element={<RequireAuth><RequireOnboarded><PracticePage /></RequireOnboarded></RequireAuth>} />
               <Route path="/words" element={<RequireAuth><RequireOnboarded><WordsPage /></RequireOnboarded></RequireAuth>} />

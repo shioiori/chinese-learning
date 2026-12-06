@@ -1,21 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { HSK_LEVELS, type LearnedStatus, type LearnedWordsResponse } from "@cl/shared";
+import { HSK_LEVELS, type LearnedWordsResponse } from "@cl/shared";
 import { api } from "../lib/api";
 import { speak } from "../lib/tts";
 import { WordInfoCard } from "../features/exercises/WordInfoCard";
 import { GrammarNotebook } from "../features/notebook/GrammarNotebook";
 import { ErrorText } from "../features/exercises/common";
+import { StatusChip } from "../features/notebook/wordStatus";
 
 type Entry = LearnedWordsResponse["words"][number];
-
-const STATUS: Record<LearnedStatus, { label: string; cls: string }> = {
-  learning: { label: "Đang học", cls: "bg-amber-100 text-amber-800" },
-  probably_known: { label: "Chắc đã biết", cls: "bg-ink-100 text-ink-600" },
-  known: { label: "Đã biết", cls: "bg-sky-100 text-sky-800" },
-  mastered: { label: "Thành thạo", cls: "bg-green-100 text-green-800" },
-};
 
 const PAGE = 100;
 
@@ -35,11 +29,6 @@ function matches(e: Entry, q: string): boolean {
   if (hanzi.includes(q.trim())) return true;
   const needle = fold(q).replace(/\s+/g, "");
   return [pinyin, meaning].some((s) => fold(s).replace(/\s+/g, "").includes(needle));
-}
-
-function StatusChip({ status }: { status: LearnedStatus }) {
-  const s = STATUS[status];
-  return <span className={`chip ${s.cls}`}>{s.label}</span>;
 }
 
 /** Dạng danh sách: chữ Hán (bấm để nghe), pinyin, nghĩa, trạng thái. Hiện dần mỗi lần 100 từ. */

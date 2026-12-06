@@ -37,6 +37,15 @@ export const IconPath = (p: IconProps) => (
   </Svg>
 );
 
+export const IconChart = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3.5 20.5h17" />
+    <rect x="5" y="12" width="3.2" height="5.5" rx="1" />
+    <rect x="10.4" y="8" width="3.2" height="9.5" rx="1" />
+    <rect x="15.8" y="4" width="3.2" height="13.5" rx="1" />
+  </Svg>
+);
+
 export const IconPractice = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="7" width="13" height="14" rx="2.5" />

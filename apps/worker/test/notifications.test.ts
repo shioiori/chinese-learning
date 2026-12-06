@@ -505,7 +505,7 @@ describe("sự kiện gửi tin", () => {
       title: "🎉 Xong bài hôm nay!",
       body: "Đúng 32/40 · +8 từ mới · chuỗi 12 ngày 🔥",
       tag: "completed",
-      click: "https://hoc.example/path",
+      click: "https://hoc.example/progress",
     });
     expect(completedMessage({ correct: 5, total: 5, newWords: 0, streak: 0 }, null).body).toBe("Đúng 5/5");
     expect(reminderMessage({ remaining: 18, done: 22, total: 40 }, null)).toMatchObject({

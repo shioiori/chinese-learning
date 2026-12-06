@@ -16,6 +16,7 @@ import { requireAuth, type AuthVars } from "../middleware/auth";
 import type { DailyMinutes } from "../services/path-builder";
 import {
   knownWordIds,
+  ensureFullPath,
   latestPath,
   loadSurvey,
   pathStatements,
@@ -300,6 +301,8 @@ onboardingRoutes.post("/placement/finish", async (c) => {
 onboardingRoutes.get("/result", async (c) => {
   const user = c.get("user");
   const db = c.env.DB;
+  // Lộ trình cũ (dừng ở cấp đích) được dựng lại tới cấp cao nhất trước khi hiện (PLAN.md mục 6.1).
+  await ensureFullPath(db, user.id);
   const [res, path, survey, perLevel] = await Promise.all([
     db
       .prepare("SELECT overall_level, skill_levels_json, est_known_words_json FROM placement_results WHERE user_id = ?")

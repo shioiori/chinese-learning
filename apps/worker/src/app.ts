@@ -9,6 +9,7 @@ import { practiceRoutes } from "./routes/practice";
 import { notificationRoutes } from "./routes/notifications";
 import { progressRoutes } from "./routes/progress";
 import { todayRoutes } from "./routes/today";
+import { unitRoutes } from "./routes/units";
 import { wordRoutes } from "./routes/words";
 
 export type AppEnv = { Bindings: Env };
@@ -38,6 +39,7 @@ app.route("/api/notifications", notificationRoutes);
 app.route("/api/assessments", assessmentRoutes);
 app.route("/api/audio", audioRoutes);
 app.route("/api/words", wordRoutes);
+app.route("/api/units", unitRoutes);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

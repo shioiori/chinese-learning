@@ -286,6 +286,41 @@ export const learnedGrammarResponseSchema = z.object({
   units: z.array(z.object({ id: z.number(), code: z.string(), level: z.number(), title: z.string() })),
 });
 export type LearnedGrammarResponse = z.infer<typeof learnedGrammarResponseSchema>;
+
+/** GET /api/units — trang Lộ trình: mọi Unit của web như mục lục sách, kèm tiến độ của người học. */
+export const unitListResponseSchema = z.object({
+  units: z.array(
+    z.object({
+      id: z.number(),
+      code: z.string(),
+      level: z.number(),
+      orderNo: z.number(),
+      title: z.string(),
+      topic: z.string(),
+      /** Số từ mới / điểm ngữ pháp của Unit. */
+      words: z.number(),
+      grammar: z.number(),
+      /** Số từ đã có trạng thái (khác `new`) hoặc thẻ nhận diện; số điểm ngữ pháp đã giới thiệu. */
+      learnedWords: z.number(),
+      learnedGrammar: z.number(),
+      /** Có trong lộ trình hiện tại không (không có = đã biết từ khảo sát / nhảy cóc). */
+      inPath: z.boolean(),
+      kind: z.enum(["gap", "main"]).nullable(),
+      /** Thứ tự trong lộ trình (1-based), null nếu không nằm trong lộ trình. */
+      pathIndex: z.number().nullable(),
+    }),
+  ),
+  currentUnitId: z.number().nullable(),
+});
+export type UnitListResponse = z.infer<typeof unitListResponseSchema>;
+
+/** GET /api/units/:id — chi tiết một bài: các từ và điểm ngữ pháp sẽ học. */
+export const unitDetailResponseSchema = z.object({
+  unit: z.object({ id: z.number(), code: z.string(), level: z.number(), title: z.string(), topic: z.string() }),
+  words: z.array(z.object({ word: wordSchema, status: z.enum(["new", ...LEARNED_STATUSES]) })),
+  grammar: z.array(z.object({ grammar: grammarInfoSchema, learned: z.boolean() })),
+});
+export type UnitDetailResponse = z.infer<typeof unitDetailResponseSchema>;
 export type PracticeResponse = z.infer<typeof practiceResponseSchema>;
 
 export const attemptRequestSchema = z.discriminatedUnion("type", [

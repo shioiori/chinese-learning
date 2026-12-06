@@ -81,7 +81,7 @@ export function completedMessage(
     title: "🎉 Xong bài hôm nay!",
     body: parts.join(" · "),
     tag: "completed",
-    click: baseUrl ? `${baseUrl}/path` : undefined,
+    click: baseUrl ? `${baseUrl}/progress` : undefined,
   };
 }
 

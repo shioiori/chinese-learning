@@ -21,6 +21,8 @@ import {
   pathWordsResponseSchema,
   learnedWordsResponseSchema,
   learnedGrammarResponseSchema,
+  unitListResponseSchema,
+  unitDetailResponseSchema,
   type AssessmentAnswerRequest,
   type AssessmentAnswerResponse,
   type AssessmentDetail,
@@ -57,6 +59,8 @@ import {
   type PathWordsResponse,
   type LearnedWordsResponse,
   type LearnedGrammarResponse,
+  type UnitListResponse,
+  type UnitDetailResponse,
 } from "@cl/shared";
 
 /** Bất kỳ schema nào có parse() (Zod) — tránh phụ thuộc trực tiếp vào zod ở web. */
@@ -140,6 +144,8 @@ export const api = {
   },
   learnedWords: (): Promise<LearnedWordsResponse> => request("GET", "/api/words/learned", learnedWordsResponseSchema),
   learnedGrammar: (): Promise<LearnedGrammarResponse> => request("GET", "/api/words/grammar", learnedGrammarResponseSchema),
+  units: (): Promise<UnitListResponse> => request("GET", "/api/units", unitListResponseSchema),
+  unit: (id: number): Promise<UnitDetailResponse> => request("GET", `/api/units/${id}`, unitDetailResponseSchema),
   markWordKnown: (wordId: number) => request("POST", `/api/practice/words/${wordId}/known`, okSchema, {}),
   notificationStatus: (): Promise<NotificationStatus> => request("GET", "/api/notifications", notificationStatusSchema),
   subscribePush: (b: PushSubscribeRequest): Promise<NotificationStatus> =>
