@@ -137,6 +137,7 @@ export const wordSchema = z.object({
   meaningEn: z.string(),
   meaningVi: z.string().nullable(),
   hskLevel: z.number(),
+  hanviet: z.string().nullable(), // âm Hán Việt, vd "học tập"; null nếu không tra được
 });
 export type Word = z.infer<typeof wordSchema>;
 
@@ -209,10 +210,16 @@ export type UpcomingResponse = z.infer<typeof upcomingResponseSchema>;
 /** GET /api/practice/path-words: từ mới còn phải học theo thứ tự lộ trình (bài hằng ngày lấy từ mới theo đúng thứ tự này). */
 export const pathWordsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(30),
+  /** Lọc theo cấp HSK của Unit. */
+  level: z.coerce.number().int().min(1).max(5).optional(),
+  /** Lọc theo Unit (bài học). */
+  unit: z.coerce.number().int().positive().optional(),
 });
 export const pathWordsResponseSchema = z.object({
-  /** Tổng số từ mới còn phải học trong lộ trình. */
+  /** Tổng số từ mới còn phải học trong lộ trình, sau khi lọc. */
   total: z.number(),
+  /** Mọi Unit trong lộ trình còn từ mới (không theo bộ lọc), theo thứ tự lộ trình, kèm số từ còn lại — để dựng bộ lọc. */
+  units: z.array(z.object({ id: z.number(), code: z.string(), title: z.string(), level: z.number(), count: z.number() })),
   words: z.array(
     z.object({
       word: wordSchema,

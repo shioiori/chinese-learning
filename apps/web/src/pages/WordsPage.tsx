@@ -97,7 +97,7 @@ function fullMeaning(e: Entry): string[] {
 
 /**
  * Dạng thẻ: một mặt, không lật. Bên trái chữ Hán (tự viết từng nét khi hiện thẻ), bên phải mọi thông tin còn lại.
- * Màn hẹp thì chữ ở trên, thông tin ở dưới. Chỉ xem lại: không chấm điểm, không đổi lịch ôn.
+ * Màn hẹp thì chữ ở trên, thông tin ở dưới. Không chấm điểm, không đổi lịch ôn.
  */
 function WordCards({ entries, units }: { entries: Entry[]; units: Map<number, Unit> }) {
   const [idx, setIdx] = useState(0);
@@ -141,6 +141,11 @@ function WordCards({ entries, units }: { entries: Entry[]; units: Map<number, Un
             <span className="text-2xl font-medium text-son-700">{word.pinyin}</span>
             <CardSpeak text={word.hanzi} />
           </div>
+          {word.hanviet && (
+            <p className="text-ink-600">
+              Hán Việt: <span className="font-medium uppercase tracking-wide text-ink-900">{word.hanviet}</span>
+            </p>
+          )}
           <ul className="space-y-1 text-ink-800">
             {fullMeaning(entry).map((m, i) => (
               <li key={i}>{m}</li>
@@ -223,7 +228,7 @@ export function WordsPage() {
         <div>
           <h1 className="text-2xl font-semibold">Sổ từ</h1>
           <p className="text-sm text-ink-500">
-            {words ? `${words.length} từ đã học` : "Xem lại các từ đã học"} · chỉ xem lại, không đổi lịch ôn
+            {words ? `${words.length} từ đã học` : "Xem lại các từ đã học"}
           </p>
         </div>
         <div className="seg" role="group" aria-label="Cách xem">

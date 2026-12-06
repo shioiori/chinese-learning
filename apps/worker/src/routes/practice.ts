@@ -255,20 +255,27 @@ practiceRoutes.get("/upcoming", async (c) => {
 });
 
 /**
- * GET /api/practice/path-words?limit=
+ * GET /api/practice/path-words?limit=&level=&unit=
  * Từ mới còn phải học theo thứ tự lộ trình — đúng thứ tự bài hằng ngày lấy từ mới (loadNewWords),
  * nên đánh dấu "đã học" ở đây thì bài các ngày sau bỏ qua từ đó. Chưa xong onboarding thì danh sách rỗng.
+ * Lọc được theo cấp HSK của Unit và theo Unit; `units` luôn là mọi Unit còn từ mới (để dựng bộ lọc).
  */
 practiceRoutes.get("/path-words", async (c) => {
   const q = validate(c.req.query(), pathWordsQuerySchema);
   if (!q.ok) return c.json(q.body, q.status);
   const user = c.get("user");
   const row = await loadPath(c.env.DB, user.id);
-  if (!row) return c.json({ total: 0, words: [] } satisfies PathWordsResponse);
+  if (!row) return c.json({ total: 0, units: [], words: [] } satisfies PathWordsResponse);
   const path = JSON.parse(row.path_json) as PathJson;
   const all = await loadNewWords(c.env.DB, user.id, path, Number.MAX_SAFE_INTEGER);
-  const page = all.slice(0, q.data.limit);
   const units = new Map(path.units.map((u) => [u.unitId, u]));
+  const counts = new Map<number, number>();
+  for (const w of all) counts.set(w.unitId, (counts.get(w.unitId) ?? 0) + 1);
+  const { level, unit: unitFilter } = q.data;
+  const filtered = all.filter(
+    (w) => (!level || units.get(w.unitId)?.level === level) && (!unitFilter || w.unitId === unitFilter),
+  );
+  const page = filtered.slice(0, q.data.limit);
   const words = new Map<number, Word>();
   // D1 giới hạn số tham số mỗi câu lệnh: lấy từ theo lô.
   for (let i = 0; i < page.length; i += 90) {
@@ -281,7 +288,11 @@ practiceRoutes.get("/path-words", async (c) => {
     for (const r of results) words.set(r.id, toWord(r));
   }
   return c.json({
-    total: all.length,
+    total: filtered.length,
+    units: path.units.flatMap((u) => {
+      const count = counts.get(u.unitId);
+      return count ? [{ id: u.unitId, code: u.code, title: u.title, level: u.level, count }] : [];
+    }),
     words: page.flatMap(({ wordId, unitId }) => {
       const word = words.get(wordId);
       const unit = units.get(unitId);

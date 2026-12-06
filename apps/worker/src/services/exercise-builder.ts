@@ -9,9 +9,10 @@ export type WordDbRow = {
   meaning_en: string;
   meaning_vi: string | null;
   hsk_level: number;
+  hanviet?: string | null;
 };
 
-export const WORD_COLS = "w.id, w.hanzi, w.pinyin, w.meaning_en, w.meaning_vi, w.hsk_level";
+export const WORD_COLS = "w.id, w.hanzi, w.pinyin, w.meaning_en, w.meaning_vi, w.hsk_level, w.hanviet";
 
 /** Nghĩa ngắn để hiển thị: nghĩa đầu tiên, ưu tiên tiếng Việt. */
 export function shortMeaning(vi: string | null, en: string): string {
@@ -29,6 +30,7 @@ export function toWord(r: WordDbRow): Word {
     meaningEn: r.meaning_en,
     meaningVi: r.meaning_vi,
     hskLevel: r.hsk_level,
+    hanviet: r.hanviet ?? null,
   };
 }
 

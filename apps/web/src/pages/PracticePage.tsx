@@ -130,10 +130,16 @@ const PATH_WORDS_MAX = 200;
  */
 function PathWords() {
   const qc = useQueryClient();
-  const [limit, setLimit] = useState(PATH_WORDS_PAGE);
+  const [params, setParams] = useSearchParams();
+  const level = Number(params.get("level")) || 0;
+  const unit = Number(params.get("unit")) || 0;
+  const filterKey = `${level}-${unit}`;
+  // Số từ đã tải; đổi bộ lọc thì về lại trang đầu.
+  const [more, setMore] = useState({ key: filterKey, limit: PATH_WORDS_PAGE });
+  const limit = more.key === filterKey ? more.limit : PATH_WORDS_PAGE;
   const q = useQuery({
-    queryKey: ["path-words", limit],
-    queryFn: () => api.pathWords(limit),
+    queryKey: ["path-words", limit, level, unit],
+    queryFn: () => api.pathWords(limit, { level, unit }),
     placeholderData: keepPreviousData,
   });
   const mark = useMutation({
@@ -143,6 +149,24 @@ function PathWords() {
       void qc.invalidateQueries({ queryKey: ["progress"] });
     },
   });
+
+  function setFilter(key: "level" | "unit", value: number) {
+    setParams(
+      (p) => {
+        const n = new URLSearchParams(p);
+        if (value) n.set(key, String(value));
+        else n.delete(key);
+        if (key === "level") n.delete("unit");
+        return n;
+      },
+      { replace: true },
+    );
+  }
+
+  const allUnits = q.data?.units ?? [];
+  const levelCounts = new Map<number, number>();
+  for (const u of allUnits) levelCounts.set(u.level, (levelCounts.get(u.level) ?? 0) + u.count);
+  const unitOptions = allUnits.filter((u) => !level || u.level === level);
 
   // Gom từ liền nhau cùng Unit thành một nhóm (danh sách đã theo thứ tự lộ trình).
   const groups: { unit: { id: number; title: string; level: number }; words: Word[] }[] = [];
@@ -159,15 +183,56 @@ function PathWords() {
         <b>Đánh dấu là từ đã học</b>: từ đó được bỏ qua từ bài ngày mai (bài hôm nay giữ nguyên) và chỉ thỉnh thoảng được
         ôn lại; từ kế tiếp được đưa lên thay.
       </p>
+      {allUnits.length > 0 && (
+        <div className="card space-y-3 p-4">
+          <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">
+            <div className="seg" role="group" aria-label="Cấp HSK">
+              <button type="button" aria-pressed={!level} onClick={() => setFilter("level", 0)} className="seg-item">
+                Tất cả
+              </button>
+              {HSK_LEVELS.filter((l) => levelCounts.has(l)).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  aria-pressed={l === level}
+                  onClick={() => setFilter("level", l)}
+                  className="seg-item whitespace-nowrap"
+                >
+                  HSK {l} <span className="opacity-70">({levelCounts.get(l)})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className="block">
+            <span className="sr-only">Bài học</span>
+            <select
+              value={unit || ""}
+              onChange={(e) => setFilter("unit", Number(e.target.value) || 0)}
+              className="w-full border-0 border-b-2 border-ink-300 bg-transparent px-0.5 py-2 text-base outline-none hover:border-ink-400 focus:border-son-600"
+            >
+              <option value="">Mọi bài học</option>
+              {unitOptions.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.code} · {u.title} ({u.count})
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
       {q.isPending ? (
         <p className="text-sm text-ink-500">Đang tải…</p>
       ) : q.isError ? (
         <p className="text-sm text-son-600">{q.error.message}</p>
-      ) : q.data.words.length === 0 ? (
+      ) : allUnits.length === 0 ? (
         <p className="text-sm text-ink-500">Không còn từ mới nào cần học trong lộ trình.</p>
+      ) : q.data.words.length === 0 ? (
+        <p className="text-sm text-ink-500">Không có từ nào khớp bộ lọc.</p>
       ) : (
         <>
-          <p className="text-sm text-ink-500">Còn {q.data.total} từ mới trong lộ trình.</p>
+          <p className="text-sm text-ink-500">
+            {level || unit ? `${q.data.total} từ mới khớp bộ lọc.` : `Còn ${q.data.total} từ mới trong lộ trình.`}
+          </p>
           {groups.map((g, i) => (
             <div key={`${g.unit.id}-${i}`} className="space-y-2">
               <h3 className="text-sm font-semibold text-ink-700">
@@ -207,7 +272,7 @@ function PathWords() {
               <button
                 type="button"
                 disabled={q.isFetching}
-                onClick={() => setLimit((l) => Math.min(l + PATH_WORDS_PAGE, PATH_WORDS_MAX))}
+                onClick={() => setMore({ key: filterKey, limit: Math.min(limit + PATH_WORDS_PAGE, PATH_WORDS_MAX) })}
                 className="btn btn-secondary"
               >
                 {q.isFetching ? "Đang tải…" : "Xem thêm"}

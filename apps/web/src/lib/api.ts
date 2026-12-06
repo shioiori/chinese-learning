@@ -130,8 +130,12 @@ export const api = {
   },
   attempt: (b: AttemptRequest): Promise<AttemptResponse> =>
     request("POST", "/api/practice/attempts", attemptResponseSchema, b),
-  pathWords: (limit = 30): Promise<PathWordsResponse> =>
-    request("GET", `/api/practice/path-words?limit=${limit}`, pathWordsResponseSchema),
+  pathWords: (limit = 30, filter: { level?: number; unit?: number } = {}): Promise<PathWordsResponse> => {
+    const p = new URLSearchParams({ limit: String(limit) });
+    if (filter.level) p.set("level", String(filter.level));
+    if (filter.unit) p.set("unit", String(filter.unit));
+    return request("GET", `/api/practice/path-words?${p}`, pathWordsResponseSchema);
+  },
   learnedWords: (): Promise<LearnedWordsResponse> => request("GET", "/api/words/learned", learnedWordsResponseSchema),
   markWordKnown: (wordId: number) => request("POST", `/api/practice/words/${wordId}/known`, okSchema, {}),
   notificationStatus: (): Promise<NotificationStatus> => request("GET", "/api/notifications", notificationStatusSchema),

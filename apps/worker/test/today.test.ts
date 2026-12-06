@@ -411,19 +411,29 @@ describe("cron generate-daily", () => {
 describe("GET /api/practice/path-words", () => {
   it("liệt kê từ mới theo thứ tự lộ trình; đánh dấu đã học thì từ rời danh sách", async () => {
     const { cookie, userId } = await register();
-    const words = async (limit: number) => {
-      const res = await call("GET", `/api/practice/path-words?limit=${limit}`, undefined, cookie);
+    const words = async (limit: number, filter = "") => {
+      const res = await call("GET", `/api/practice/path-words?limit=${limit}${filter}`, undefined, cookie);
       expect(res.status).toBe(200);
       return pathWordsResponseSchema.parse(await res.json());
     };
     // Chưa có lộ trình: rỗng.
-    expect(await words(5)).toEqual({ total: 0, words: [] });
+    expect(await words(5)).toEqual({ total: 0, units: [], words: [] });
 
     await onboard(userId);
     const first = await words(3);
     expect(first.total).toBe(WORDS.length);
     expect(first.words.map((w) => w.word.id)).toEqual([WORDS[0]![0], WORDS[1]![0], WORDS[2]![0]]);
     expect(first.words[0]!.unit).toEqual({ id: UNIT_ID, title: "Unit thử", level: 1 });
+    expect(first.units).toEqual([{ id: UNIT_ID, code: "D-U1", title: "Unit thử", level: 1, count: WORDS.length }]);
+
+    // Lọc theo cấp / Unit: không khớp thì rỗng nhưng `units` vẫn đủ để dựng bộ lọc.
+    expect((await words(3, "&level=1")).total).toBe(WORDS.length);
+    expect((await words(3, `&unit=${UNIT_ID}`)).words).toHaveLength(3);
+    const none = await words(3, "&level=2");
+    expect(none.total).toBe(0);
+    expect(none.words).toEqual([]);
+    expect(none.units).toHaveLength(1);
+    expect((await words(3, `&unit=${UNIT_ID + 1}`)).total).toBe(0);
 
     expect((await call("POST", `/api/practice/words/${WORDS[1]![0]}/known`, {}, cookie)).status).toBe(200);
     const after = await words(3);
