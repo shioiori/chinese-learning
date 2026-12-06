@@ -208,10 +208,48 @@ const POINTER_RE = new RegExp(String.raw`^(?:biến thể(?: cũ| er hoá)? củ
 const POINTER_PREFIX_RE = new RegExp(String.raw`^biến thể(?: cũ| er hoá)? của ${REF},\s*`, "u");
 const POINTER_PAREN_RE = new RegExp(String.raw`\s*\(biến thể(?: cũ| er hoá)? của ${REF}\)\s*`, "gu");
 
+const VOWELS = { a: "āáǎà", e: "ēéěè", i: "īíǐì", o: "ōóǒò", u: "ūúǔù", ü: "ǖǘǚǜ" };
+/** "lu:4" / "lv4" → "lǜ", "jian1" → "jiān"; thanh 5 / không số thì bỏ số. Giữ chữ hoa đầu (tên riêng). */
+function markSyllable(syl) {
+  const m = /^([A-Za-z:üÜ]+?)([1-5])?$/.exec(syl);
+  if (!m) return syl;
+  let base = m[1].replace(/u:|v/g, "ü").replace(/U:|V/g, "Ü");
+  const tone = Number(m[2] ?? 5);
+  if (tone === 5) return base;
+  const lower = base.toLowerCase();
+  // Quy tắc đặt dấu: a / e trước; "ou" đặt ở o; còn lại nguyên âm cuối.
+  let idx = lower.search(/[ae]/);
+  if (idx < 0) idx = lower.indexOf("ou");
+  if (idx < 0) for (let i = lower.length - 1; i >= 0; i--) if ("iouü".includes(lower[i])) { idx = i; break; }
+  if (idx < 0) return base;
+  const v = lower[idx];
+  let marked = VOWELS[v][tone - 1];
+  if (base[idx] !== v) marked = marked.toUpperCase();
+  return base.slice(0, idx) + marked + base.slice(idx + 1);
+}
+const markPinyin = (s) => s.trim().split(/\s+/).map(markSyllable).join(" ");
+
+// "安於|安于[an1 yu2]" / "把[ba3]" / "宋朝|宋朝" → chữ giản thể, bỏ pinyin số.
+const REF_ANY_RE = /(\p{Script=Han}+)(?:\|(\p{Script=Han}+))?\[[^\]]*\]|(\p{Script=Han}+)\|(\p{Script=Han}+)/gu;
+// "[cha1]", "[wai4 mian5]" đứng riêng (ghi chú cách đọc) → pinyin có dấu.
+const BARE_PINYIN_RE = /\[((?:[A-Za-z:ü]+[1-5]?\s*)+)\]/g;
+
+/**
+ * Bỏ ký hiệu kiểu CC-CEDICT còn sót trong nghĩa: "LT:個|个[ge4],隻|只[zhi1]" → "lượng từ: 个, 只",
+ * "khác với 您[nin2]" → "khác với 您", "(cũng phát âm [wai4 mian5] …)" → "(cũng phát âm wài mian …)".
+ */
+function tidyRefs(m) {
+  return m
+    .replace(/(^|[\s(;])LT:\s*/g, "$1lượng từ: ")
+    .replace(REF_ANY_RE, (_, a, b, c, d) => b ?? a ?? d ?? c)
+    .replace(/(\p{Script=Han}),\s*(?=\p{Script=Han})/gu, "$1, ")
+    .replace(BARE_PINYIN_RE, (_, py) => markPinyin(py));
+}
+
 /** Bỏ nghĩa "họ …", thay "biến thể của X" bằng nghĩa của X, bỏ chú thích "(biến thể của X)"; giữ nguyên nếu lọc xong không còn gì. */
 function cleanVi(cv, meanings) {
   if (!meanings?.length) return null;
-  const strip = (m) => m.replace(POINTER_PREFIX_RE, "").replace(POINTER_PAREN_RE, " ").trim();
+  const strip = (m) => tidyRefs(m.replace(POINTER_PREFIX_RE, "").replace(POINTER_PAREN_RE, " ").trim());
   const out = [];
   for (const m of meanings) {
     if (SURNAME_RE.test(m)) continue;
@@ -224,7 +262,7 @@ function cleanVi(cv, meanings) {
     }
   }
   const uniq = [...new Set(out)];
-  return (uniq.length ? uniq : meanings).join("; ");
+  return (uniq.length ? uniq : meanings.map(tidyRefs)).join("; ");
 }
 
 // ---------------------------------------------------------------- Hán Việt
