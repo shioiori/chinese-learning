@@ -25,7 +25,7 @@ const NAV: NavItem[] = [
   { to: "/", label: "Mỗi ngày", icon: IconToday, end: true },
   { to: "/path", label: "Lộ trình", icon: IconPath },
   { to: "/practice", label: "Luyện tập", icon: IconPractice },
-  { to: "/words", label: "Sổ từ", icon: IconBook },
+  { to: "/words", label: "Sổ tay", icon: IconBook },
   { to: "/settings", label: "Cài đặt", icon: IconSettings },
 ];
 

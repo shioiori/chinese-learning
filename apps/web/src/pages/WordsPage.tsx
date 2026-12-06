@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import type { LearnedStatus, LearnedWordsResponse } from "@cl/shared";
+import { HSK_LEVELS, type LearnedStatus, type LearnedWordsResponse } from "@cl/shared";
 import { api } from "../lib/api";
 import { speak } from "../lib/tts";
 import { WordInfoCard } from "../features/exercises/WordInfoCard";
+import { GrammarNotebook } from "../features/notebook/GrammarNotebook";
 import { ErrorText } from "../features/exercises/common";
 
 type Entry = LearnedWordsResponse["words"][number];
@@ -135,10 +136,46 @@ function WordCards({ entries, units }: { entries: Entry[]; units: Map<number, Un
   );
 }
 
-const LEVELS = [1, 2, 3, 4, 5];
+const LEVELS: readonly number[] = HSK_LEVELS;
 
-/** Sổ từ: xem lại mọi từ đã học, dạng danh sách hoặc thẻ một mặt; lọc theo cấp, Unit, tìm kiếm (danh sách). */
+/** Sổ tay (PLAN.md mục 8.1): tab Từ vựng (từ đã học) và tab Ngữ pháp (điểm ngữ pháp đã học), `?tab=grammar`. */
 export function WordsPage() {
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "grammar" ? "grammar" : "words";
+  return (
+    <div className="space-y-5">
+      <div className="space-y-3">
+        <h1 className="text-2xl font-semibold">Sổ tay</h1>
+        <div className="seg" role="tablist" aria-label="Phần của Sổ tay">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "words"}
+            aria-pressed={tab === "words"}
+            onClick={() => setParams({}, { replace: true })}
+            className="seg-item px-4"
+          >
+            Từ vựng
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "grammar"}
+            aria-pressed={tab === "grammar"}
+            onClick={() => setParams({ tab: "grammar" }, { replace: true })}
+            className="seg-item px-4"
+          >
+            Ngữ pháp
+          </button>
+        </div>
+      </div>
+      {tab === "grammar" ? <GrammarNotebook /> : <WordsNotebook />}
+    </div>
+  );
+}
+
+/** Phần từ vựng: xem lại mọi từ đã học, dạng danh sách hoặc thẻ một mặt; lọc theo cấp, Unit, tìm kiếm (danh sách). */
+function WordsNotebook() {
   const q = useQuery({ queryKey: ["learned-words"], queryFn: api.learnedWords });
   const [params, setParams] = useSearchParams();
   const view = params.get("view") === "cards" ? "cards" : "list";
@@ -185,12 +222,7 @@ export function WordsPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Sổ từ</h1>
-          <p className="text-sm text-ink-500">
-            {words ? `${words.length} từ đã học` : "Xem lại các từ đã học"}
-          </p>
-        </div>
+        <p className="text-sm text-ink-500">{words ? `${words.length} từ đã học` : "Xem lại các từ đã học"}</p>
         <div className="seg" role="group" aria-label="Cách xem">
           <button type="button" aria-pressed={view === "list"} onClick={() => setParam("view", null)} className="seg-item px-4">
             Danh sách

@@ -279,6 +279,13 @@ export const learnedWordsResponseSchema = z.object({
   units: z.array(z.object({ id: z.number(), code: z.string(), level: z.number(), title: z.string() })),
 });
 export type LearnedWordsResponse = z.infer<typeof learnedWordsResponseSchema>;
+
+/** GET /api/words/grammar — Sổ tay: điểm ngữ pháp đã học (đã có thẻ ôn `grammar`), theo cấp → thứ tự Unit. */
+export const learnedGrammarResponseSchema = z.object({
+  points: z.array(z.object({ grammar: grammarInfoSchema, unitId: z.number().nullable() })),
+  units: z.array(z.object({ id: z.number(), code: z.string(), level: z.number(), title: z.string() })),
+});
+export type LearnedGrammarResponse = z.infer<typeof learnedGrammarResponseSchema>;
 export type PracticeResponse = z.infer<typeof practiceResponseSchema>;
 
 export const attemptRequestSchema = z.discriminatedUnion("type", [

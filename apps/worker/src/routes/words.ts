@@ -1,8 +1,9 @@
 import { Hono } from "hono";
-import type { LearnedStatus, LearnedWordsResponse } from "@cl/shared";
+import type { LearnedGrammarResponse, LearnedStatus, LearnedWordsResponse } from "@cl/shared";
 import type { AppEnv } from "../app";
 import { requireAuth, type AuthVars } from "../middleware/auth";
 import { WORD_COLS, toWord, type WordDbRow } from "../services/exercise-builder";
+import { loadGrammarInfo } from "../services/grammar";
 
 export const wordRoutes = new Hono<AppEnv & { Variables: AuthVars }>();
 wordRoutes.use("*", requireAuth);
@@ -47,4 +48,36 @@ wordRoutes.get("/learned", async (c) => {
     words: results.map((r) => ({ word: toWord(r), status: r.status, unitId: r.unit_id })),
     units: units.map(({ id, code, level, title }) => ({ id, code, level, title })),
   } satisfies LearnedWordsResponse);
+});
+
+/**
+ * GET /api/words/grammar
+ * Sổ tay: điểm ngữ pháp đã học = đã có thẻ ôn `grammar` (đã bấm "Đã hiểu" ở thẻ giới thiệu trong bài hằng ngày).
+ * Sắp theo cấp → thứ tự Unit → thứ tự trong Unit. Chỉ đọc.
+ */
+wordRoutes.get("/grammar", async (c) => {
+  const user = c.get("user");
+  const { results } = await c.env.DB.prepare(
+    `SELECT g.id, u.id AS unit_id, u.code, u.level, u.title
+     FROM srs_cards sc
+     JOIN grammar_points g ON g.id = sc.item_id
+     LEFT JOIN unit_items uit ON uit.item_type = 'grammar' AND uit.item_id = g.id
+     LEFT JOIN units u ON u.id = uit.unit_id
+     WHERE sc.user_id = ? AND sc.item_type = 'grammar' AND sc.skill = 'grammar'
+     ORDER BY g.hsk_level, u.order_no IS NULL, u.order_no, uit.order_no, g.order_no`,
+  )
+    .bind(user.id)
+    .all<{ id: number; unit_id: number | null; code: string | null; level: number | null; title: string | null }>();
+  const info = await loadGrammarInfo(c.env.DB, results.map((r) => r.id));
+  const units = new Map<number, { id: number; code: string; level: number; title: string }>();
+  for (const r of results) {
+    if (r.unit_id != null && !units.has(r.unit_id)) units.set(r.unit_id, { id: r.unit_id, code: r.code!, level: r.level!, title: r.title! });
+  }
+  return c.json({
+    points: results.flatMap((r) => {
+      const g = info.get(r.id);
+      return g ? [{ grammar: g, unitId: r.unit_id }] : [];
+    }),
+    units: [...units.values()],
+  } satisfies LearnedGrammarResponse);
 });

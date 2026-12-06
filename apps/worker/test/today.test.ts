@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { pathWordsResponseSchema, todayResponseSchema, type PracticeItem } from "@cl/shared";
+import { learnedGrammarResponseSchema, pathWordsResponseSchema, todayResponseSchema, type PracticeItem } from "@cl/shared";
 import { beforeAll, describe, expect, it } from "vitest";
 import { app } from "../src/app";
 import { generateDaily } from "../src/cron";
@@ -556,6 +556,12 @@ describe("ngữ pháp trong bài hằng ngày", () => {
     const after = (await cardRow())!;
     expect(after.last_review_at).not.toBeNull();
     expect(after.due_at).toBeGreaterThan(Math.floor(Date.now() / 1000));
+
+    // Sổ tay: điểm đã giới thiệu hiện trong phần ngữ pháp đã học, kèm Unit.
+    const nb = learnedGrammarResponseSchema.parse(await (await call("GET", "/api/words/grammar", undefined, cookie)).json());
+    expect(nb.points.map((p) => p.grammar.id)).toEqual([G_IDS[0]]);
+    expect(nb.points[0]!.unitId).toBe(G_UNIT);
+    expect(nb.units).toEqual([{ id: G_UNIT, code: "G-U1", level: 1, title: "Unit ngữ pháp" }]);
   });
 });
 
