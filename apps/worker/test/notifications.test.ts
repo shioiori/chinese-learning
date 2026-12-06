@@ -195,6 +195,7 @@ describe("Web Push", () => {
     expect(calls[0]!.url).toBe("https://fcm.googleapis.com/fcm/send/xyz");
     expect(h["content-encoding"]).toBe("aes128gcm");
     expect(h.ttl).toBe(String(12 * 3600));
+    expect(h.urgency).toBe("high");
     expect(h.topic).toBe("reminder");
     expect(h.authorization).toMatch(new RegExp(`^vapid t=[\\w-]+\\.[\\w-]+\\.[\\w-]+, k=${v.publicKey}$`));
     const payload = JSON.parse(await decrypt(calls[0]!.body, b.privateKey, b.sub.keys.p256dh, b.sub.keys.auth));

@@ -173,7 +173,10 @@ export class WebPushApi {
       "content-type": "application/octet-stream",
       "content-encoding": "aes128gcm",
       ttl: String(PUSH_TTL_SEC),
-      urgency: "normal",
+      // high: dịch vụ push (FCM) đánh thức máy để giao ngay. Với "normal", Android đang nghỉ (Doze) có thể giữ tin
+      // tới lần máy thức sau (2026-12-06: tin hoàn thành không hiện trên điện thoại dù FCM đã nhận).
+      // Mọi tin của app đều hiện thông báo thấy được nên dùng high không bị Android hạ ưu tiên.
+      urgency: "high",
       authorization: `vapid t=${await vapidJwt(this.vapid, target.endpoint)}, k=${this.vapid.publicKey}`,
     };
     // Topic: tin chưa tới máy sẽ bị tin mới cùng topic thay thế (chỉ ký tự base64url, ≤ 32).
