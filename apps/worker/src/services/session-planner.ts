@@ -1,6 +1,6 @@
 // Giai đoạn 6: sinh bài tập hằng ngày theo lộ trình. PLAN.md mục 7.
 // planItems() là hàm thuần (dễ test); ensureTodaySession() nạp dữ liệu và ghi daily_sessions.
-import type { ExerciseType } from "@cl/shared";
+import { MAKEUP_FREE_DAYS_PER_WEEK, type ExerciseType } from "@cl/shared";
 import type { PathJson } from "./path-builder";
 import { pickFillBlankForWords, pickReorderIds } from "./question-bank";
 import { reviewFocusWords } from "./review-units";
@@ -371,7 +371,7 @@ export async function generatePlan(
     const carriedItems = items.filter((i) => i.carry && !i.isNew).length;
     // Không đủ từ / câu để bù (vd hết lộ trình, chưa có thẻ nào) thì xoá phần nợ đó thay vì để treo mãi.
     makeup = {
-      missedBefore: debt.missedBefore,
+      missedWeek: debt.missedWeek,
       debtNew: carriedNew < alloc.newWords ? 0 : debt.debtNew - carriedNew,
       debtItems: carriedItems < alloc.items ? 0 : debt.debtItems - carriedItems,
       carriedNew,
@@ -384,17 +384,13 @@ export async function generatePlan(
 
 // ───────────────────────── Làm bù khi bỏ bài (PLAN.md mục 7) ─────────────────────────
 
-/** Bỏ bài (bài chưa xong) từ ngần này ngày liền trở lên thì phần chưa làm của các ngày đó thành nợ. */
-export const MAKEUP_MIN_MISSED = 2;
 /** Nợ tối đa = ngần này ngày bài (số từ mới / ngày và số câu / ngày). */
 export const MAKEUP_MAX_DAYS = 7;
-/** Số phiên gần nhất đọc lại khi tính chuỗi bỏ bài; xa hơn thì dùng missedBefore đã lưu. */
-const MAKEUP_LOOKBACK = MAKEUP_MAX_DAYS + 1;
 
 /** Lưu trong daily_sessions.makeup_json. debt* là nợ CÒN LẠI sau khi đã xếp phần bù vào phiên này. */
 export type MakeupState = {
-  /** Số ngày liền ngay trước ngày của phiên mà bài chưa xong. */
-  missedBefore: number;
+  /** Số ngày bỏ bài trong tuần (từ thứ Hai) trước ngày của phiên, lúc sinh phiên. */
+  missedWeek: number;
   debtNew: number;
   debtItems: number;
   /** Phần bù đã xếp vào phiên này. */
@@ -406,6 +402,45 @@ function addDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
+}
+
+/** Thứ Hai của tuần chứa `date` (YYYY-MM-DD). */
+export function mondayOf(date: string): string {
+  const dow = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = Chủ nhật
+  return addDays(date, -((dow + 6) % 7));
+}
+
+/**
+ * Đọc DB một lần, trả hàm đếm số ngày bỏ bài trong [start, end) với start ≥ `from`, end ≤ `to`.
+ * Ngày bỏ bài = ngày không có phiên đã xong (kể cả ngày không có phiên). Không tính trước phiên đầu tiên.
+ */
+async function missedCounter(
+  db: D1Database,
+  userId: number,
+  from: string,
+  to: string,
+): Promise<(start: string, end: string) => number> {
+  const [first, done] = await Promise.all([
+    db.prepare("SELECT MIN(date) AS d FROM daily_sessions WHERE user_id = ?").bind(userId).first<{ d: string | null }>(),
+    db
+      .prepare("SELECT date FROM daily_sessions WHERE user_id = ? AND date >= ? AND date < ? AND status = 'completed'")
+      .bind(userId, from, to)
+      .all<{ date: string }>(),
+  ]);
+  const firstDate = first?.d;
+  const completed = new Set(done.results.map((r) => r.date));
+  return (start, end) => {
+    if (!firstDate) return 0;
+    let n = 0;
+    for (let d = start < firstDate ? firstDate : start; d < end; d = addDays(d, 1)) if (!completed.has(d)) n++;
+    return n;
+  };
+}
+
+/** Số ngày bỏ bài trong tuần chứa `date`, từ thứ Hai đến trước `date`. */
+export async function missedThisWeek(db: D1Database, userId: number, date: string): Promise<number> {
+  const monday = mondayOf(date);
+  return (await missedCounter(db, userId, monday, date))(monday, date);
 }
 
 /** Phần chưa qua của một phiên: số từ mới (đếm theo từ) và số câu khác. carry = phần bù hay phần thường. */
@@ -420,76 +455,46 @@ export function unpaidPart(plan: PlanJson, passed: Set<string>, carry: boolean):
 type HistoryRow = { id: number; date: string; status: string; plan_json: string; makeup_json: string | null };
 
 /**
- * Nợ làm bù trước khi xếp bài ngày `date`:
- * - nợ còn lại của phiên gần nhất, cộng phần bù của phiên đó chưa làm (nếu nó chưa xong);
- * - khi chuỗi bỏ bài ngay trước `date` dài ≥ MAKEUP_MIN_MISSED: phần thường chưa làm của các phiên trong chuỗi
- *   (mỗi phiên chỉ tính một lần, ở lần sinh bài đầu tiên mà chuỗi đủ dài);
- * - trần MAKEUP_MAX_DAYS ngày bài. Chỉ tính phiên đã có makeup_json (sinh sau khi có tính năng này).
+ * Nợ làm bù trước khi xếp bài ngày `date`. Chỉ xét phiên gần nhất trước `date`: mỗi phiên là "phiên gần nhất"
+ * ở đúng một lần sinh bài (phiên sinh theo thứ tự ngày), nên phần chưa làm của nó chỉ tính một lần.
+ * - nợ còn lại của phiên đó;
+ * - phiên đó chưa xong: phần bù chưa làm trả lại vào nợ; phần thường chưa làm thành nợ nếu ngày đó đã quá số ngày
+ *   nghỉ của tuần (ngày bỏ thứ MAKEUP_FREE_DAYS_PER_WEEK + 1 trở đi, tuần từ thứ Hai). Ngày nghỉ được miễn;
+ * - trần MAKEUP_MAX_DAYS ngày bài. Phiên sinh trước khi có làm bù (không có makeup_json) không tạo nợ.
  */
 export async function makeupDebt(
   db: D1Database,
   userId: number,
   date: string,
   dayWorth: { newWords: number; items: number },
-): Promise<{ missedBefore: number; debtNew: number; debtItems: number }> {
-  const { results: rows } = await db
+): Promise<{ missedWeek: number; debtNew: number; debtItems: number }> {
+  const latest = await db
     .prepare(
       `SELECT id, date, status, plan_json, makeup_json FROM daily_sessions
-       WHERE user_id = ? AND date < ? ORDER BY date DESC LIMIT ?`,
+       WHERE user_id = ? AND date < ? ORDER BY date DESC LIMIT 1`,
     )
-    .bind(userId, date, MAKEUP_LOOKBACK)
-    .all<HistoryRow>();
-  if (rows.length === 0) return { missedBefore: 0, debtNew: 0, debtItems: 0 };
-  const state = (r: HistoryRow) => (r.makeup_json ? (JSON.parse(r.makeup_json) as MakeupState) : null);
+    .bind(userId, date)
+    .first<HistoryRow>();
+  if (!latest) return { missedWeek: 0, debtNew: 0, debtItems: 0 };
 
-  // Chuỗi bỏ bài ngay trước `date`. Ngày không có phiên (cron không chạy, cũng không mở app) tính là bỏ bài.
-  let missedBefore = 0;
-  let streakRows = 0; // rows[0 .. streakRows-1] là các phiên bỏ dở trong chuỗi
-  let day = addDays(date, -1);
-  for (;;) {
-    const r = rows[streakRows];
-    if (!r) {
-      // Hết số phiên đã đọc: còn phiên cũ hơn thì nối missedBefore đã lưu của phiên cuối.
-      if (rows.length === MAKEUP_LOOKBACK) missedBefore += state(rows[rows.length - 1]!)?.missedBefore ?? 0;
-      break;
-    }
-    if (r.date === day) {
-      if (r.status === "completed") break;
-      streakRows++;
-    }
-    missedBefore++;
-    day = addDays(day, -1);
-  }
-
-  const latest = rows[0]!;
-  const latestState = state(latest);
+  const missed = await missedCounter(db, userId, mondayOf(latest.date), date);
+  const missedWeek = missed(mondayOf(date), date);
+  const latestState = latest.makeup_json ? (JSON.parse(latest.makeup_json) as Partial<MakeupState>) : null;
   let debtNew = latestState?.debtNew ?? 0;
   let debtItems = latestState?.debtItems ?? 0;
-  const add = async (r: HistoryRow, carry: boolean) => {
-    const plan = JSON.parse(r.plan_json) as PlanJson;
-    const p = await sessionProgress(db, r.id, plan);
-    const u = unpaidPart(plan, p.passedKeys, carry);
-    debtNew += u.newWords;
-    debtItems += u.items;
-  };
-  // Phiên gần nhất chưa xong: phần bù chưa làm trả lại vào nợ (bất kể chuỗi dài bao nhiêu). Mỗi phiên chỉ là
-  // "phiên gần nhất" ở đúng một lần sinh bài, nên không trả trùng.
-  if (latest.status !== "completed" && latestState) await add(latest, true);
-  if (missedBefore >= MAKEUP_MIN_MISSED) {
-    const daysBetween = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
-    for (let j = 0; j < streakRows; j++) {
-      const r = rows[j]!;
-      if (!state(r)) continue;
-      // r đã được tính nếu một phiên sau nó (trong cùng chuỗi) lúc sinh đã có chuỗi đủ dài và chuỗi đó phủ tới r.
-      const counted = rows.slice(0, j).some((k) => {
-        const s = state(k);
-        return !!s && s.missedBefore >= Math.max(MAKEUP_MIN_MISSED, daysBetween(k.date, r.date));
-      });
-      if (!counted) await add(r, false);
+  if (latest.status !== "completed" && latestState) {
+    const plan = JSON.parse(latest.plan_json) as PlanJson;
+    const p = await sessionProgress(db, latest.id, plan);
+    const parts = [unpaidPart(plan, p.passedKeys, true)];
+    // Trước ngày đó trong cùng tuần đã bỏ đủ số ngày nghỉ thì ngày đó không còn là ngày nghỉ.
+    if (missed(mondayOf(latest.date), latest.date) >= MAKEUP_FREE_DAYS_PER_WEEK) parts.push(unpaidPart(plan, p.passedKeys, false));
+    for (const u of parts) {
+      debtNew += u.newWords;
+      debtItems += u.items;
     }
   }
   return {
-    missedBefore,
+    missedWeek,
     debtNew: Math.min(debtNew, MAKEUP_MAX_DAYS * dayWorth.newWords),
     debtItems: Math.min(debtItems, MAKEUP_MAX_DAYS * dayWorth.items),
   };

@@ -9,6 +9,7 @@ import {
   ensureTodaySession,
   itemState,
   makeupAllocation,
+  mondayOf,
   planItems,
   planKey,
   type MakeupState,
@@ -332,64 +333,95 @@ describe("GET /api/today", () => {
   });
 });
 
-describe("làm bù khi bỏ bài", () => {
-  const todayDate = todayVN(new Date());
-  const day = (n: number) => {
-    const d = new Date(`${todayDate}T00:00:00Z`);
-    d.setUTCDate(d.getUTCDate() - n);
-    return d.toISOString().slice(0, 10);
-  };
+describe("làm bù khi bỏ bài (1 ngày nghỉ / tuần)", () => {
+  // Ngày cố định để không phụ thuộc hôm nay là thứ mấy. 2026-11-30 là thứ Hai.
   const state = async (userId: number, date: string) => {
     const r = await env.DB
-      .prepare("SELECT makeup_json FROM daily_sessions WHERE user_id = ? AND date = ?")
+      .prepare("SELECT plan_json, makeup_json FROM daily_sessions WHERE user_id = ? AND date = ?")
       .bind(userId, date)
-      .first<{ makeup_json: string }>();
-    return JSON.parse(r!.makeup_json) as MakeupState;
+      .first<{ plan_json: string; makeup_json: string }>();
+    const plan = JSON.parse(r!.plan_json) as { items: { type: string; id: number; isNew: boolean; carry?: true }[] };
+    const fresh = plan.items.filter((i) => i.type === "flashcard" && i.isNew).map((i) => i.id);
+    return { ...(JSON.parse(r!.makeup_json) as MakeupState), fresh };
   };
+  const gen = async (userId: number, dates: string[]) => {
+    for (const d of dates) await ensureTodaySession(env.DB, userId, d);
+  };
+  const complete = (userId: number, date: string) =>
+    env.DB.prepare("UPDATE daily_sessions SET status = 'completed' WHERE user_id = ? AND date = ?").bind(userId, date).run();
 
-  it("bỏ 1 ngày thì không bù", async () => {
-    const { cookie, userId } = await register();
-    await onboard(userId, 10, 3);
-    await ensureTodaySession(env.DB, userId, day(1));
-    const t = await today(cookie);
-    expect(t.makeup).toBeNull();
-    expect(t.session.newWords).toBe(3);
-    expect(await state(userId, todayDate)).toMatchObject({ missedBefore: 1, carriedNew: 0, carriedItems: 0, debtNew: 0 });
+  it("mondayOf", () => {
+    expect(mondayOf("2026-12-06")).toBe("2026-11-30");
+    expect(mondayOf("2026-11-30")).toBe("2026-11-30");
+    expect(mondayOf("2026-12-07")).toBe("2026-12-07");
   });
 
-  it("bỏ 2 ngày liền: phần chưa làm của cả hai ngày cộng vào bài hôm nay", async () => {
-    const { cookie, userId } = await register();
+  it("bỏ 1 ngày trong tuần là ngày nghỉ: không bù", async () => {
+    const { userId } = await register();
     await onboard(userId, 10, 3);
-    await ensureTodaySession(env.DB, userId, day(2));
-    await ensureTodaySession(env.DB, userId, day(1));
-    const t = await today(cookie);
-    // Mỗi ngày bỏ 3 từ mới → bù 6 từ, là 6 từ kế tiếp sau 3 từ thường của hôm nay.
-    expect(t.makeup).toMatchObject({ missedBefore: 2, carriedNew: 6, debtNew: 0 });
-    expect(t.session.newWords).toBe(9);
-    const fresh = t.items.flatMap((i) => (i.type === "flashcard" ? [i.word.id] : []));
-    expect(fresh).toEqual(WORDS.slice(0, 9).map(([id]) => id));
-    expect(t.session.total).toBeGreaterThan(20); // vượt budget 10 phút × 2
+    await gen(userId, ["2026-12-01", "2026-12-02"]);
+    // Thứ Hai 30/11 trước phiên đầu tiên nên không tính.
+    expect(await state(userId, "2026-12-02")).toMatchObject({ missedWeek: 1, carriedNew: 0, carriedItems: 0, debtNew: 0, debtItems: 0 });
   });
 
-  it("bỏ 3 ngày liền: mỗi ngày chỉ tính nợ một lần, phần bù chưa làm của hôm qua được trả lại", async () => {
-    const { cookie, userId } = await register();
+  it("bỏ ngày thứ 2 trong tuần: chỉ phần chưa làm của ngày đó thành nợ, ngày nghỉ được miễn", async () => {
+    const { userId } = await register();
     await onboard(userId, 10, 3);
-    for (const n of [3, 2, 1]) await ensureTodaySession(env.DB, userId, day(n));
-    expect(await state(userId, day(1))).toMatchObject({ missedBefore: 2, carriedNew: 6 });
-    const t = await today(cookie);
-    expect(t.makeup!.missedBefore).toBe(3);
-    // Nợ từ mới = 3 ngày × 3 từ; trần mỗi ngày 20 câu nên có thể còn dồn sang mai.
-    expect(t.makeup!.carriedNew + t.makeup!.debtNew).toBe(9);
-    expect(t.makeup!.carriedNew).toBeGreaterThan(0);
+    await gen(userId, ["2026-12-01", "2026-12-02", "2026-12-03"]);
+    const s = await state(userId, "2026-12-03");
+    expect(s).toMatchObject({ missedWeek: 2, carriedNew: 3, debtNew: 0 });
+    // 3 từ thường + 3 từ bù kế tiếp trong lộ trình.
+    expect(s.fresh).toEqual(WORDS.slice(0, 6).map(([id]) => id));
+  });
+
+  it("hai ngày bỏ không liền nhau trong cùng tuần vẫn bị dồn", async () => {
+    const { userId } = await register();
+    await onboard(userId, 10, 3);
+    await gen(userId, ["2026-12-01", "2026-12-02"]);
+    await complete(userId, "2026-12-02");
+    await gen(userId, ["2026-12-03", "2026-12-04"]);
+    expect(await state(userId, "2026-12-04")).toMatchObject({ missedWeek: 2, carriedNew: 3 });
+  });
+
+  it("sang tuần mới có lại ngày nghỉ; phần bù chưa làm vẫn được trả lại vào nợ", async () => {
+    const { userId } = await register();
+    await onboard(userId, 10, 3);
+    await gen(userId, ["2026-12-04", "2026-12-05"]);
+    await complete(userId, "2026-12-05");
+    await gen(userId, ["2026-12-06", "2026-12-07"]);
+    // CN 06/12 là ngày bỏ thứ 2 của tuần (sau T6 04/12) → bù vào thứ Hai; tuần mới chưa bỏ ngày nào.
+    expect(await state(userId, "2026-12-07")).toMatchObject({ missedWeek: 0, carriedNew: 3 });
+    await gen(userId, ["2026-12-08"]);
+    // Thứ Hai 07/12 là ngày nghỉ của tuần mới: phần thường được miễn, nhưng 3 từ bù chưa làm thì quay lại nợ.
+    const s = await state(userId, "2026-12-08");
+    expect(s.missedWeek).toBe(1);
+    expect(s.carriedNew + s.debtNew).toBe(3);
   });
 
   it("phiên sinh trước khi có tính năng (không có makeup_json) không tạo nợ", async () => {
+    const { userId } = await register();
+    await onboard(userId, 10, 3);
+    await gen(userId, ["2026-12-01", "2026-12-02"]);
+    await env.DB.prepare("UPDATE daily_sessions SET makeup_json = NULL WHERE user_id = ?").bind(userId).run();
+    await gen(userId, ["2026-12-03"]);
+    expect(await state(userId, "2026-12-03")).toMatchObject({ missedWeek: 2, carriedNew: 0, debtNew: 0 });
+  });
+
+  it("GET /api/today trả số ngày bỏ bài trong tuần", async () => {
     const { cookie, userId } = await register();
     await onboard(userId, 10, 3);
-    await ensureTodaySession(env.DB, userId, day(2));
-    await ensureTodaySession(env.DB, userId, day(1));
-    await env.DB.prepare("UPDATE daily_sessions SET makeup_json = NULL WHERE user_id = ?").bind(userId).run();
-    expect((await today(cookie)).makeup).toBeNull();
+    const todayDate = todayVN(new Date());
+    expect((await today(cookie)).missedThisWeek).toBe(0);
+
+    const b = await register();
+    await onboard(b.userId, 10, 3);
+    const d = new Date(`${todayDate}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 1);
+    await ensureTodaySession(env.DB, b.userId, d.toISOString().slice(0, 10));
+    const t = await today(b.cookie);
+    // Hôm qua bỏ bài; hôm nay là thứ Hai thì hôm qua thuộc tuần trước.
+    expect(t.missedThisWeek).toBe(mondayOf(todayDate) === todayDate ? 0 : 1);
+    expect(t.makeup).toBeNull();
   });
 });
 

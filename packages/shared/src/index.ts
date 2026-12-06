@@ -5,6 +5,9 @@ export const APP_TIMEZONE = "Asia/Ho_Chi_Minh";
 
 /** Các cấp HSK (chuẩn 3.0) mà app hỗ trợ. */
 export const HSK_LEVELS = [1, 2, 3, 4, 5] as const;
+
+/** Mỗi tuần (thứ Hai–Chủ nhật, giờ VN) được bỏ bài ngần này ngày mà không bị dồn bài (PLAN.md mục 7). */
+export const MAKEUP_FREE_DAYS_PER_WEEK = 1;
 export type HskLevel = (typeof HSK_LEVELS)[number];
 
 /** Cấp mục tiêu mặc định khi người dùng không chọn. */
@@ -364,12 +367,16 @@ export const todayResponseSchema = z.object({
   /** Câu đang luyện lại: key → số lần đúng liên tiếp còn cần. Câu không có ở đây là câu chưa làm. */
   retries: z.record(z.string(), z.number()),
   /**
-   * Làm bù khi bỏ bài từ 2 ngày liền (PLAN.md mục 7). null = bài hôm nay không có phần bù và không còn nợ.
+   * Số ngày bỏ bài (bài chưa xong) trong tuần này trước hôm nay, tuần tính từ thứ Hai (PLAN.md mục 7).
+   * ≥ MAKEUP_FREE_DAYS_PER_WEEK = đã dùng hết ngày nghỉ: bỏ thêm ngày nào trong tuần thì ngày đó bị dồn bài.
+   */
+  missedThisWeek: z.number(),
+  /**
+   * Làm bù khi bỏ bài quá số ngày nghỉ trong tuần (PLAN.md mục 7). null = bài hôm nay không có phần bù và không còn nợ.
    * carried* = phần bù đã cộng vào bài hôm nay; debt* = nợ còn lại, bù tiếp vào các ngày sau.
    */
   makeup: z
     .object({
-      missedBefore: z.number(),
       carriedNew: z.number(),
       carriedItems: z.number(),
       debtNew: z.number(),

@@ -5,7 +5,7 @@ import type { AppEnv } from "../app";
 import { apiError } from "../lib/http";
 import { requireAuth, type AuthVars } from "../middleware/auth";
 import { buildItems } from "../services/exercise-builder";
-import { ensureTodaySession, planKey, sessionProgress, type MakeupState, type PlanJson } from "../services/session-planner";
+import { ensureTodaySession, missedThisWeek, planKey, sessionProgress, type MakeupState, type PlanJson } from "../services/session-planner";
 
 export function todayVN(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIMEZONE }).format(now);
@@ -36,7 +36,6 @@ todayRoutes.get("/", async (c) => {
   const makeup =
     mk && mk.carriedNew + mk.carriedItems + mk.debtNew + mk.debtItems > 0
       ? {
-          missedBefore: mk.missedBefore,
           carriedNew: mk.carriedNew,
           carriedItems: mk.carriedItems,
           debtNew: mk.debtNew,
@@ -65,6 +64,8 @@ todayRoutes.get("/", async (c) => {
         return [[i.type === "fill_blank" && i.qid !== undefined ? `fill_blank-${i.qid}` : planKey(i), need]];
       }),
     ),
+    // Tính lại mỗi lần (không đọc từ makeup_json) để đúng cả với phiên sinh trước khi có luật ngày nghỉ.
+    missedThisWeek: await missedThisWeek(db, user.id, session.date),
     makeup,
   };
   return c.json(body);

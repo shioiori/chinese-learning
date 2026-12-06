@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import type { PracticeItem, TodayResponse } from "@cl/shared";
+import { MAKEUP_FREE_DAYS_PER_WEEK, type PracticeItem, type TodayResponse } from "@cl/shared";
 import { api } from "../lib/api";
 import { Flashcard } from "../features/exercises/Flashcard";
 import { FillBlank, Listening, Mcq } from "../features/exercises/Choice";
@@ -37,17 +37,22 @@ function debtText(newWords: number, items: number): string {
   return parts.join(" và ");
 }
 
-/** Làm bù khi bỏ bài từ 2 ngày liền (PLAN.md mục 7). */
-function MakeupNotice({ makeup }: { makeup: NonNullable<TodayResponse["makeup"]> }) {
-  const carried = debtText(makeup.carriedNew, makeup.carriedItems);
-  const debt = debtText(makeup.debtNew, makeup.debtItems);
+/** Ngày nghỉ trong tuần + làm bù khi bỏ bài quá số ngày nghỉ (PLAN.md mục 7). */
+function MakeupNotice({ data }: { data: TodayResponse }) {
+  const { makeup, missedThisWeek } = data;
+  // Đã dùng hết ngày nghỉ của tuần mà bài hôm nay chưa xong: bỏ hôm nay thì bị dồn bài.
+  const restUsed = missedThisWeek >= MAKEUP_FREE_DAYS_PER_WEEK && data.session.status !== "completed";
+  const carried = makeup ? debtText(makeup.carriedNew, makeup.carriedItems) : "";
+  const debt = makeup ? debtText(makeup.debtNew, makeup.debtItems) : "";
+  if (!restUsed && !carried && !debt) return null;
   return (
     <div className="space-y-1 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      {restUsed && <p>Bạn đã sử dụng hết ngày nghỉ trong tuần, hãy làm bài để tránh bị dồn bài tập nhé.</p>}
       {carried && (
         <p>
-          {makeup.missedBefore >= 2 ? (
+          {missedThisWeek > MAKEUP_FREE_DAYS_PER_WEEK ? (
             <>
-              Bạn đã bỏ bài <b>{makeup.missedBefore} ngày liền</b>, nên bài hôm nay có thêm <b>{carried}</b> làm bù.
+              Tuần này bạn đã bỏ bài <b>{missedThisWeek} ngày</b>, nên bài hôm nay có thêm <b>{carried}</b> làm bù.
             </>
           ) : (
             <>
@@ -75,7 +80,7 @@ function Summary({ data, onStart }: { data: TodayResponse; onStart: () => void }
       </div>
       <AvailableTests compact />
       <ReviewUnitsList />
-      {data.makeup && <MakeupNotice makeup={data.makeup} />}
+      <MakeupNotice data={data} />
       <div className="space-y-4 card p-5 sm:p-6">
         {finished ? (
           <div className="space-y-2 text-center">
