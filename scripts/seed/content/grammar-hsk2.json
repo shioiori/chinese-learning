@@ -2002,6 +2002,102 @@
         "唱歌",
         "慢慢"
       ]
+    },
+    {
+      "code": "G2-084",
+      "category": "Trợ từ",
+      "title": "Cụm chữ 的 (的字短语)",
+      "structure": "Danh từ / đại từ / tính từ / động từ + 的 (thay cho danh từ đã biết)",
+      "explanation_vi": "Khi danh từ đã rõ trong ngữ cảnh, có thể bỏ nó đi, chỉ giữ “định ngữ + 的”: 红色的 (cái màu đỏ), 我的 (cái của tôi), 新的 (cái mới), 卖水果的 (người bán hoa quả). Cụm chữ 的 dùng như một danh từ, làm chủ ngữ hoặc tân ngữ.",
+      "examples": [
+        {
+          "zh": "这件衣服太小了，有大一点儿的吗？",
+          "pinyin": "Zhè jiàn yīfu tài xiǎo le, yǒu dà yìdiǎnr de ma?",
+          "vi": "Bộ quần áo này nhỏ quá, có bộ nào to hơn một chút không?"
+        },
+        {
+          "zh": "这个手机不是我的，是小红的。",
+          "pinyin": "Zhège shǒujī bú shì wǒ de, shì Xiǎohóng de.",
+          "vi": "Cái điện thoại này không phải của tôi, là của Tiểu Hồng."
+        },
+        {
+          "zh": "我不要红色的，我想要黑色的。",
+          "pinyin": "Wǒ bú yào hóngsè de, wǒ xiǎng yào hēisè de.",
+          "vi": "Tôi không lấy cái màu đỏ, tôi muốn cái màu đen."
+        }
+      ]
+    },
+    {
+      "code": "G2-085",
+      "category": "Trợ từ",
+      "title": "什么的 (vân vân, … các thứ)",
+      "structure": "A、B (、C) + 什么的",
+      "explanation_vi": "Đặt sau một hoặc vài thứ được liệt kê, nghĩa là “vân vân, các thứ, này nọ”: còn nữa nhưng không kể hết. Dùng nhiều trong khẩu ngữ, đứng sau danh từ hoặc cụm động từ.",
+      "examples": [
+        {
+          "zh": "我去商店买了苹果、牛奶什么的。",
+          "pinyin": "Wǒ qù shāngdiàn mǎi le píngguǒ, niúnǎi shénmede.",
+          "vi": "Tôi ra cửa hàng mua táo, sữa các thứ."
+        },
+        {
+          "zh": "晚上我喜欢看电视、看书什么的。",
+          "pinyin": "Wǎnshang wǒ xǐhuan kàn diànshì, kàn shū shénmede.",
+          "vi": "Buổi tối tôi thích xem ti vi, đọc sách các kiểu."
+        },
+        {
+          "zh": "桌子上有书、笔、本子什么的。",
+          "pinyin": "Zhuōzi shang yǒu shū, bǐ, běnzi shénmede.",
+          "vi": "Trên bàn có sách, bút, vở này nọ."
+        }
+      ]
+    },
+    {
+      "code": "G2-086",
+      "category": "Phó từ",
+      "title": "都……了 (đã … rồi)",
+      "structure": "都 + thời gian / số lượng / tính từ + 了",
+      "explanation_vi": "都 ở đây nghĩa là “đã”, đi với 了 cuối câu để nhấn mạnh đã muộn, đã nhiều hoặc đã đến mức cao, thường kèm ý ngạc nhiên, sốt ruột hay nhắc nhở: 都十点了 (đã mười giờ rồi). Khác 都 “đều” chỉ phạm vi (G1-020).",
+      "examples": [
+        {
+          "zh": "都十一点了，你怎么还不睡觉？",
+          "pinyin": "Dōu shíyī diǎn le, nǐ zěnme hái bú shuìjiào?",
+          "vi": "Đã mười một giờ rồi, sao bạn còn chưa ngủ?"
+        },
+        {
+          "zh": "我都等了你一个小时了。",
+          "pinyin": "Wǒ dōu děng le nǐ yí ge xiǎoshí le.",
+          "vi": "Tôi đợi bạn cả tiếng đồng hồ rồi đấy."
+        },
+        {
+          "zh": "他都二十岁了，还不会做饭。",
+          "pinyin": "Tā dōu èrshí suì le, hái bú huì zuò fàn.",
+          "vi": "Cậu ấy đã hai mươi tuổi rồi mà vẫn chưa biết nấu cơm."
+        }
+      ]
+    },
+    {
+      "code": "G2-087",
+      "category": "Trợ từ",
+      "title": "Cụm động từ / cụm chủ vị làm định ngữ",
+      "structure": "(Chủ ngữ +) V (+ O) + 的 + N",
+      "explanation_vi": "Một cụm động từ hoặc một cụm “chủ ngữ + động từ” có thể đứng trước danh từ để bổ nghĩa, giữa có 的: 我买的书 (sách tôi mua), 去北京的火车 (tàu đi Bắc Kinh), 妈妈做的菜 (món mẹ nấu). Thứ tự ngược với tiếng Việt: phần bổ nghĩa đứng trước, danh từ chính đứng sau.",
+      "examples": [
+        {
+          "zh": "妈妈做的菜非常好吃。",
+          "pinyin": "Māma zuò de cài fēicháng hǎochī.",
+          "vi": "Món mẹ nấu ngon lắm."
+        },
+        {
+          "zh": "去机场的车几点开？",
+          "pinyin": "Qù jīchǎng de chē jǐ diǎn kāi?",
+          "vi": "Xe đi sân bay mấy giờ chạy?"
+        },
+        {
+          "zh": "昨天我们看的电影很有意思。",
+          "pinyin": "Zuótiān wǒmen kàn de diànyǐng hěn yǒu yìsi.",
+          "vi": "Bộ phim hôm qua chúng tôi xem rất hay."
+        }
+      ]
     }
   ]
 }

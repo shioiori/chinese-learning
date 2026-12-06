@@ -3,7 +3,7 @@ import { HSK_LEVELS, ACCURACY_TYPES, SKILL_KEYS, type ProgressResponse } from "@
 import { recentCalibration, vnDayStart, weekdayOf } from "./calibration";
 import { notifyIssue } from "./notify";
 import { addDays, daysBetween, type PathJson } from "./path-builder";
-import { currentSkillLevels, latestPath, todayVN } from "./path-store";
+import { currentSkillLevels, ensureFullPath, latestPath, todayVN } from "./path-store";
 import { mockHistory } from "./assessment";
 import type { SkillLevels } from "./placement";
 
@@ -54,6 +54,7 @@ export function vocabLevel(known: Record<number, number>, total: Record<number, 
 export async function buildProgress(db: D1Database, userId: number, now = new Date()): Promise<ProgressResponse | null> {
   const today = todayVN(now);
   const nowSec = Math.floor(now.getTime() / 1000);
+  await ensureFullPath(db, userId);
   const path = await latestPath(db, userId);
   if (!path) return null;
   const pathJson = JSON.parse(path.path_json) as PathJson;

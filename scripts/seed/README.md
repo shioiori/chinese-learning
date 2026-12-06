@@ -33,6 +33,8 @@ Nội dung soạn tay (Claude soạn, người dùng duyệt) nằm trong `scrip
 - Câu tiếng Trung được tách từ (max-match) và đối chiếu từ điển: từ trên cấp cho phép là **warning** (`--verbose` để xem hết), lỗi cấu trúc là **error** và chặn sinh SQL. `--level N` chỉ kiểm tra một cấp.
 - **Danh sách chữ Hán theo cấp được suy ra từ từ vựng** (cấp của chữ = cấp thấp nhất của từ chứa nó), vì dataset không có danh sách chữ Hán chính thức của chuẩn 3.0.
 - Phải nạp `words.sql` trước `content.sql` (unit_items tra id từ theo `hanzi`). Chạy lại được: UPSERT theo `code`, ví dụ ngữ pháp nguồn `ai` và `unit_items` được dựng lại.
+- Nạp `content.sql` buộc lộ trình mới nhất của mỗi người dựng lại (bỏ `fullTo`), vì nội dung bài có thể đã đổi.
+- Bài bị xoá khỏi file `units-hsk{L}.json` mà còn bài kiểm tra / Unit ôn tập trỏ tới thì nạp sẽ lỗi khoá ngoại: phải có migration xử lý dữ liệu người học trước (vd `apps/worker/migrations/0016_resplit_units.sql` khi chia lại bài theo sách 2026-12-06). Thứ tự trên production: `npm run db:migrate:remote` (trong `apps/worker`) → nạp `words.sql` → nạp `content.sql` → deploy.
 
 ## Nguồn & giấy phép
 

@@ -1086,6 +1086,54 @@
           "vi": "Xin hỏi, hiệu sách ở đâu?"
         }
       ]
+    },
+    {
+      "code": "G1-049",
+      "category": "Câu",
+      "title": "Trật tự câu cơ bản: chủ ngữ + động từ + tân ngữ",
+      "structure": "chủ ngữ + động từ + tân ngữ；định ngữ (+ 的) + danh từ；chủ ngữ + trạng ngữ + động từ",
+      "explanation_vi": "Câu tiếng Trung cơ bản xếp theo thứ tự chủ ngữ + động từ + tân ngữ, giống tiếng Việt (我喝茶). Khác tiếng Việt ở hai điểm: phần bổ nghĩa cho danh từ (định ngữ) đứng trước danh từ (我的书 = sách của tôi), còn thời gian, nơi chốn (trạng ngữ) đứng trước động từ chứ không đứng cuối câu.",
+      "examples": [
+        {
+          "zh": "我爸爸喝茶，我喝牛奶。",
+          "pinyin": "Wǒ bàba hē chá, wǒ hē niúnǎi.",
+          "vi": "Bố tôi uống trà, tôi uống sữa."
+        },
+        {
+          "zh": "他买了一本很好的汉语书。",
+          "pinyin": "Tā mǎi le yì běn hěn hǎo de Hànyǔ shū.",
+          "vi": "Anh ấy đã mua một quyển sách tiếng Trung rất hay."
+        },
+        {
+          "zh": "我们明天在学校看电影。",
+          "pinyin": "Wǒmen míngtiān zài xuéxiào kàn diànyǐng.",
+          "vi": "Ngày mai chúng tôi xem phim ở trường."
+        }
+      ]
+    },
+    {
+      "code": "G1-050",
+      "category": "Động từ",
+      "title": "Từ ly hợp (1): 睡觉 / 上课 / 下班 / 起床 …",
+      "structure": "từ ly hợp (động từ + tân ngữ)；和 / 给 + người + từ ly hợp；động từ + 了 / 好 + tân ngữ",
+      "explanation_vi": "Một số động từ hai chữ thực ra là “động từ + tân ngữ” gộp lại: 睡觉 (ngủ), 上课 (vào học), 下班 (tan làm), 起床 (thức dậy), 说话 (nói chuyện), 见面 (gặp mặt). Vì bên trong đã có tân ngữ nên phía sau không thêm tân ngữ nữa: không nói 见面他 mà nói 跟他见面. Có thể chen thành phần khác vào giữa hai chữ: 睡了觉, 下了班, 睡好觉.",
+      "examples": [
+        {
+          "zh": "我想和王老师说话。",
+          "pinyin": "Wǒ xiǎng hé Wáng lǎoshī shuōhuà.",
+          "vi": "Tôi muốn nói chuyện với thầy Vương."
+        },
+        {
+          "zh": "我下了课去商店买水果。",
+          "pinyin": "Wǒ xià le kè qù shāngdiàn mǎi shuǐguǒ.",
+          "vi": "Tan học xong tôi ra cửa hàng mua hoa quả."
+        },
+        {
+          "zh": "我们今天上了四个小时的课。",
+          "pinyin": "Wǒmen jīntiān shàng le sì ge xiǎoshí de kè.",
+          "vi": "Hôm nay chúng tôi học bốn tiếng đồng hồ."
+        }
+      ]
     }
   ]
 }

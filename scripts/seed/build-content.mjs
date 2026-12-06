@@ -306,6 +306,10 @@ function buildSql({ grammar, units, placement, hanzi }) {
   if (units.length) {
     const levels = units.map((d) => d.level).join(", ");
     const codes = uRows.map((r) => sql(r[0])).join(", ");
+    // Bài bị bỏ: gỡ "bài hiện tại" trỏ tới nó trước (khoá ngoại; lộ trình dựng lại sẽ đặt lại).
+    // Bài kiểm tra / Unit ôn tập trỏ tới bài bị bỏ thì phải xử lý bằng migration trước khi nạp (xem 0016_resplit_units.sql).
+    const gone = `SELECT id FROM units WHERE level IN (${levels}) AND code NOT IN (${codes})`;
+    parts.push(`UPDATE user_progress SET current_unit_id = NULL WHERE current_unit_id IN (${gone});`);
     parts.push(`DELETE FROM units WHERE level IN (${levels}) AND code NOT IN (${codes});`);
     parts.push(`DELETE FROM unit_items WHERE unit_id IN (SELECT id FROM units WHERE level IN (${levels}));`);
   }
@@ -316,6 +320,12 @@ function buildSql({ grammar, units, placement, hanzi }) {
     ]),
   );
   for (const c of chunks(uiRows, 100)) parts.push(`INSERT INTO unit_items (unit_id, item_type, item_id, order_no) VALUES\n${c.join(",\n")};`);
+  // Nội dung bài có thể đã đổi: bỏ fullTo ở lộ trình mới nhất của mỗi người để ensureFullPath dựng lại
+  // (giữ mục tiêu, ngày thi, thời gian học, cách tính số từ mới / ngày) trước lần sinh bài kế tiếp.
+  if (units.length)
+    parts.push(
+      `UPDATE learning_paths SET path_json = json_remove(path_json, '$.fullTo')\nWHERE id IN (SELECT id FROM learning_paths p WHERE version = (SELECT MAX(version) FROM learning_paths q WHERE q.user_id = p.user_id));`,
+    );
 
   // Chữ Hán: dữ liệu suy ra, dựng lại toàn bộ.
   parts.push(`DELETE FROM hanzi;`);

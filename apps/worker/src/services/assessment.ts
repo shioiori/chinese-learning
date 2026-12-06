@@ -25,7 +25,7 @@ import {
 } from "@cl/shared";
 import { WORD_COLS, toWord, type WordDbRow } from "./exercise-builder";
 import type { PathJson, PathUnit } from "./path-builder";
-import { currentSkillLevels, latestPath, rebuildCurrentPathStatements, todayVN } from "./path-store";
+import { currentSkillLevels, ensureFullPath, latestPath, rebuildCurrentPathStatements, todayVN } from "./path-store";
 import { PROBABLY_STABILITY, seedStatements, seededCard, spreadDue, type SeedRow, type SkillLevels } from "./placement";
 import { Q_COLS, parseFillBlank, parseReorder, reorderTokens, type QuestionRow } from "./question-bank";
 import { loadDict, segment, type Dict } from "./question-gen";
@@ -611,6 +611,7 @@ export async function mockHistory(db: D1Database, userId: number, limit = 12): P
 type Available = AssessmentsOverview["available"][number];
 
 export async function buildOverview(db: D1Database, userId: number): Promise<AssessmentsOverview | null> {
+  await ensureFullPath(db, userId);
   const path = await latestPath(db, userId);
   if (!path) return null;
   const pathUnits = (JSON.parse(path.path_json) as PathJson).units;

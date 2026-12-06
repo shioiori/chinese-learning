@@ -209,8 +209,9 @@ export async function rebuildCurrentPathStatements(db: D1Database, userId: numbe
 }
 
 /**
- * Lộ trình dựng trước khi "cấp đích chỉ để tham khảo" (dừng ở cấp đích) hoặc trước khi web thêm cấp mới: dựng lại
- * để luôn học tới cấp cao nhất (giữ mục tiêu, ngày thi, thời gian học, cách tính số từ mới / ngày). Gọi trước khi sinh bài.
+ * Lộ trình dựng trước khi "cấp đích chỉ để tham khảo" (dừng ở cấp đích), trước khi web thêm cấp mới, hoặc trước lần
+ * nạp lại nội dung bài gần nhất (content.sql bỏ fullTo để buộc dựng lại): dựng lại để luôn học tới cấp cao nhất
+ * theo bài hiện có (giữ mục tiêu, ngày thi, thời gian học, cách tính số từ mới / ngày). Gọi trước khi sinh bài.
  */
 export async function ensureFullPath(db: D1Database, userId: number): Promise<void> {
   const last = await latestPath(db, userId);

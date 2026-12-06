@@ -1664,6 +1664,523 @@
           "vi": "Trời trở lạnh rồi, mặc thêm áo vào."
         }
       ]
+    },
+    {
+      "code": "G3-082",
+      "category": "Cụm từ",
+      "title": "看上去 / 看起来 (trông có vẻ)",
+      "structure": "S + 看上去 / 看起来 + tính từ / mệnh đề",
+      "explanation_vi": "Nêu nhận xét dựa vào những gì nhìn thấy: “trông, trông có vẻ”. Hai từ gần như nhau; 看起来 dùng rộng hơn, còn chỉ nhận định chung (“xem ra”), gần với 看来 (G3-070).",
+      "examples": [
+        {
+          "zh": "他看上去有点儿累，昨天可能没睡好。",
+          "pinyin": "Tā kàn shàngqu yǒudiǎnr lèi, zuótiān kěnéng méi shuì hǎo.",
+          "vi": "Trông anh ấy hơi mệt, chắc hôm qua ngủ không ngon."
+        },
+        {
+          "zh": "这家饭店看起来很小，但是菜很好吃。",
+          "pinyin": "Zhè jiā fàndiàn kàn qǐlai hěn xiǎo, dànshì cài hěn hǎochī.",
+          "vi": "Quán này trông nhỏ nhưng đồ ăn rất ngon."
+        },
+        {
+          "zh": "王老师看上去很年轻。",
+          "pinyin": "Wáng lǎoshī kàn shàngqu hěn niánqīng.",
+          "vi": "Thầy Vương trông rất trẻ."
+        }
+      ],
+      "allow": [
+        "看上去",
+        "看起来"
+      ]
+    },
+    {
+      "code": "G3-083",
+      "category": "Đại từ",
+      "title": "Đại từ nghi vấn hô ứng: 什么 … 什么 / 谁 … 谁 / 哪儿 … 哪儿",
+      "structure": "想 + V + 什么 + 就 + V + 什么; 谁 + V, 谁 + 就 + V; 哪儿 + …, 就 + V + 哪儿",
+      "explanation_vi": "Cùng một đại từ nghi vấn xuất hiện ở hai vế, lần sau chỉ đúng người / vật / nơi chốn của lần trước, câu không còn là câu hỏi: 想吃什么就吃什么 (muốn ăn gì thì ăn nấy), 谁 … 谁 … (ai … thì người đó …). Vế sau thường có 就.",
+      "examples": [
+        {
+          "zh": "你想买什么就买什么，我给你钱。",
+          "pinyin": "Nǐ xiǎng mǎi shénme jiù mǎi shénme, wǒ gěi nǐ qián.",
+          "vi": "Con muốn mua gì thì mua nấy, mẹ đưa tiền cho."
+        },
+        {
+          "zh": "谁先做完，谁就可以先走。",
+          "pinyin": "Shéi xiān zuò wán, shéi jiù kěyǐ xiān zǒu.",
+          "vi": "Ai làm xong trước thì người đó được về trước."
+        },
+        {
+          "zh": "你想去哪儿，我们就去哪儿。",
+          "pinyin": "Nǐ xiǎng qù nǎr, wǒmen jiù qù nǎr.",
+          "vi": "Bạn muốn đi đâu thì chúng ta đi đó."
+        }
+      ]
+    },
+    {
+      "code": "G3-084",
+      "category": "Cụm từ",
+      "title": "Nhiều định ngữ: thứ tự trước danh từ",
+      "structure": "sở hữu (+ 的) + 这 / 那 + số từ + lượng từ + tính chất (+ 的) + N",
+      "explanation_vi": "Khi có nhiều định ngữ, thứ tự thường là: người sở hữu → chỉ thị / số lượng → tính chất → danh từ, vd 我的那两本新书 (hai quyển sách mới kia của tôi). Tính từ một chữ gắn thẳng vào danh từ (新书), cụm tính từ dài hơn thì thêm 的 (很漂亮的…). Tiếng Việt xếp gần như ngược lại.",
+      "examples": [
+        {
+          "zh": "小王的那件红色的衬衫很漂亮。",
+          "pinyin": "Xiǎo Wáng de nà jiàn hóngsè de chènshān hěn piàoliang.",
+          "vi": "Chiếc áo sơ mi màu đỏ đó của Tiểu Vương rất đẹp."
+        },
+        {
+          "zh": "我们学校有两个很大的图书馆。",
+          "pinyin": "Wǒmen xuéxiào yǒu liǎng ge hěn dà de túshūguǎn.",
+          "vi": "Trường chúng tôi có hai thư viện rất lớn."
+        },
+        {
+          "zh": "妈妈给我买的这两件新衣服都很好看。",
+          "pinyin": "Māma gěi wǒ mǎi de zhè liǎng jiàn xīn yīfu dōu hěn hǎokàn.",
+          "vi": "Hai bộ quần áo mới mẹ mua cho tôi này đều rất đẹp."
+        }
+      ]
+    },
+    {
+      "code": "G3-085",
+      "category": "Bổ ngữ",
+      "title": "Bổ ngữ mức độ: 得很 / 死了 / 坏了",
+      "structure": "Tính từ / động từ tâm lý + 得很; tính từ / động từ tâm lý + 死了 / 坏了",
+      "explanation_vi": "Đặt sau tính từ hoặc động từ tâm lý để chỉ mức độ rất cao. 得很 (rất, lắm) dùng được cho cả nghĩa tốt lẫn xấu; 死了 (… chết đi được) và 坏了 (… quá chừng) là khẩu ngữ, mang ý cường điệu, hay đi với cảm giác như 累, 饿, 热, 急 (坏了 còn dùng với 高兴). Cùng nhóm với 极了 (G3-021).",
+      "examples": [
+        {
+          "zh": "这几天天气热得很，大家都不想出门。",
+          "pinyin": "Zhè jǐ tiān tiānqì rè de hěn, dàjiā dōu bù xiǎng chūmén.",
+          "vi": "Mấy hôm nay trời nóng lắm, ai cũng không muốn ra ngoài."
+        },
+        {
+          "zh": "走了一天的路，我累死了。",
+          "pinyin": "Zǒu le yì tiān de lù, wǒ lèi sǐ le.",
+          "vi": "Đi bộ cả ngày, tôi mệt chết đi được."
+        },
+        {
+          "zh": "这次考试考得很好，他高兴坏了。",
+          "pinyin": "Zhè cì kǎoshì kǎo de hěn hǎo, tā gāoxìng huài le.",
+          "vi": "Lần này thi được điểm cao, cậu ấy mừng quá chừng."
+        }
+      ],
+      "allow": [
+        "死"
+      ]
+    },
+    {
+      "code": "G3-086",
+      "category": "Lượng từ",
+      "title": "Lặp lượng từ: 个个 / 天天 / 件件 (… nào cũng)",
+      "structure": "Lượng từ / danh từ một chữ lặp lại (AA) + 都 + V / tính từ",
+      "explanation_vi": "Lượng từ (và vài danh từ một chữ như 天, 年, 人) lặp lại có nghĩa “mỗi, … nào cũng”, nhấn mạnh không có ngoại lệ; thường đi với 都. Cụm lặp làm chủ ngữ hoặc trạng ngữ, không đứng sau động từ làm tân ngữ.",
+      "examples": [
+        {
+          "zh": "我们班的同学个个都很努力。",
+          "pinyin": "Wǒmen bān de tóngxué gègè dōu hěn nǔlì.",
+          "vi": "Các bạn lớp tôi ai cũng rất chăm chỉ."
+        },
+        {
+          "zh": "他天天早上六点起床跑步。",
+          "pinyin": "Tā tiāntiān zǎoshang liù diǎn qǐchuáng pǎobù.",
+          "vi": "Ngày nào anh ấy cũng dậy lúc sáu giờ sáng để chạy bộ."
+        },
+        {
+          "zh": "这些衣服件件都很便宜。",
+          "pinyin": "Zhèxiē yīfu jiànjiàn dōu hěn piányi.",
+          "vi": "Mấy bộ quần áo này bộ nào cũng rất rẻ."
+        }
+      ]
+    },
+    {
+      "code": "G3-087",
+      "category": "Kiểu câu",
+      "title": "……了……就…… (… xong là …)",
+      "structure": "S + V1 + 了 + (O) + 就 + V2",
+      "explanation_vi": "Việc thứ hai xảy ra ngay sau khi việc thứ nhất hoàn thành: “làm xong … là / thì …”. Dùng được cho việc đã xảy ra, việc sắp làm hoặc thói quen; 了 sau V1 chỉ sự hoàn thành chứ không chỉ quá khứ. Gần với 一……就…… (G2-072) nhưng nhấn vào việc V1 đã xong.",
+      "examples": [
+        {
+          "zh": "我们下了课就去图书馆看书。",
+          "pinyin": "Wǒmen xià le kè jiù qù túshūguǎn kàn shū.",
+          "vi": "Tan học xong là chúng tôi đến thư viện đọc sách."
+        },
+        {
+          "zh": "明天你吃了早饭就过来吧。",
+          "pinyin": "Míngtiān nǐ chī le zǎofàn jiù guòlai ba.",
+          "vi": "Mai ăn sáng xong thì bạn qua đây nhé."
+        },
+        {
+          "zh": "他昨天到了家就睡觉了。",
+          "pinyin": "Tā zuótiān dào le jiā jiù shuìjiào le.",
+          "vi": "Hôm qua về đến nhà là anh ấy đi ngủ luôn."
+        }
+      ]
+    },
+    {
+      "code": "G3-088",
+      "category": "Kiểu câu",
+      "title": "该……了 (đến lúc phải … rồi)",
+      "structure": "(S) + 该 + V + 了; 该 + người + V + 了",
+      "explanation_vi": "Báo đã đến lúc làm việc gì, theo giờ giấc hoặc theo lẽ thường: 该睡觉了 (đến giờ ngủ rồi). 该 + người + (V) + 了 là đến lượt ai đó. Khác 应该 / 该 “nên” ở G3-012 (khuyên bảo, nghĩa vụ): ở đây có 了 cuối câu và nhấn vào thời điểm.",
+      "examples": [
+        {
+          "zh": "已经十二点了，该睡觉了。",
+          "pinyin": "Yǐjīng shí'èr diǎn le, gāi shuìjiào le.",
+          "vi": "Mười hai giờ rồi, đến giờ đi ngủ thôi."
+        },
+        {
+          "zh": "快三点了，我该去接孩子了。",
+          "pinyin": "Kuài sān diǎn le, wǒ gāi qù jiē háizi le.",
+          "vi": "Sắp ba giờ rồi, tôi phải đi đón con đây."
+        },
+        {
+          "zh": "我已经说了很多，该你说了。",
+          "pinyin": "Wǒ yǐjīng shuō le hěn duō, gāi nǐ shuō le.",
+          "vi": "Tôi nói nhiều rồi, đến lượt bạn nói đi."
+        }
+      ]
+    },
+    {
+      "code": "G3-089",
+      "category": "Động từ",
+      "title": "Từ ly hợp (2): chen 了 / 过 / thời lượng / số lượng vào giữa",
+      "structure": "V + 了 / 过 + (số lần / thời lượng / người + 的) + O (见了一面, 睡了八个小时的觉, 帮了我一个忙)",
+      "explanation_vi": "Với từ ly hợp như 见面, 睡觉, 帮忙, 洗澡, 结婚, các thành phần 了 / 过, số lần, thời lượng hay người được giúp đều chen vào giữa động từ và tân ngữ, không đặt ở cuối: nói 见了一面, không nói 见面了一次; nói 睡了八个小时的觉. Khi lặp lại chỉ lặp phần động từ: 见见面, 帮帮忙.",
+      "examples": [
+        {
+          "zh": "去年我和他见了两次面。",
+          "pinyin": "Qùnián wǒ hé tā jiàn le liǎng cì miàn.",
+          "vi": "Năm ngoái tôi gặp anh ấy hai lần."
+        },
+        {
+          "zh": "她每天都要游一个小时的泳。",
+          "pinyin": "Tā měi tiān dōu yào yóu yí ge xiǎoshí de yǒng.",
+          "vi": "Ngày nào cô ấy cũng bơi một tiếng."
+        },
+        {
+          "zh": "小李帮了我一个大忙，我要请他喝咖啡。",
+          "pinyin": "Xiǎo Lǐ bāng le wǒ yí ge dà máng, wǒ yào qǐng tā hē kāfēi.",
+          "vi": "Tiểu Lý giúp tôi một việc lớn, tôi phải mời cậu ấy uống cà phê."
+        }
+      ]
+    },
+    {
+      "code": "G3-090",
+      "category": "Danh từ phương vị",
+      "title": "……以前 / 以后 / 前 / 后 (trước / sau khi …)",
+      "structure": "Thời gian / sự việc + 以前 / 以后 / 前 / 后, mệnh đề chính",
+      "explanation_vi": "Đặt sau một mốc thời gian hoặc một sự việc để chỉ thời điểm trước hoặc sau nó: 三天以后 (ba ngày sau), 睡觉以前 (trước khi ngủ). Thứ tự ngược tiếng Việt: mốc đứng trước, 以前 / 以后 đứng sau. 前 / 后 gọn hơn, hay đi sau cụm ngắn (睡前, 下课后). Đứng một mình, 以前 còn có nghĩa “trước đây”.",
+      "examples": [
+        {
+          "zh": "睡觉以前别喝太多水。",
+          "pinyin": "Shuìjiào yǐqián bié hē tài duō shuǐ.",
+          "vi": "Trước khi ngủ đừng uống nhiều nước quá."
+        },
+        {
+          "zh": "下课后我们一起去商店买东西吧。",
+          "pinyin": "Xià kè hòu wǒmen yìqǐ qù shāngdiàn mǎi dōngxi ba.",
+          "vi": "Tan học xong chúng mình cùng đi cửa hàng mua đồ nhé."
+        },
+        {
+          "zh": "来中国以后，我认识了很多新朋友。",
+          "pinyin": "Lái Zhōngguó yǐhòu, wǒ rènshi le hěn duō xīn péngyou.",
+          "vi": "Từ khi sang Trung Quốc, tôi đã quen rất nhiều bạn mới."
+        }
+      ]
+    },
+    {
+      "code": "G3-091",
+      "category": "Giới từ",
+      "title": "在……上 / 中 / 下 (về mặt / trong / dưới …)",
+      "structure": "在 + N + 上 (phương diện); 在 + N + 中 (quá trình, hoàn cảnh); 在 + N + 的 + V + 下 (điều kiện)",
+      "explanation_vi": "Ba khung giới từ mang nghĩa trừu tượng: 在……上 “về mặt …” (在学习上), 在……中 “trong …” (quá trình, hoàn cảnh: 在生活中), 在……下 “dưới …, nhờ …” (điều kiện, sự tác động: 在老师的帮助下). Cả cụm đứng đầu câu hoặc trước động từ.",
+      "examples": [
+        {
+          "zh": "在工作上，他是我的老师；在生活中，他是我的朋友。",
+          "pinyin": "Zài gōngzuò shang, tā shì wǒ de lǎoshī; zài shēnghuó zhōng, tā shì wǒ de péngyou.",
+          "vi": "Trong công việc, anh ấy là thầy tôi; trong cuộc sống, anh ấy là bạn tôi."
+        },
+        {
+          "zh": "在生活中，我们会遇到很多问题。",
+          "pinyin": "Zài shēnghuó zhōng, wǒmen huì yù dào hěn duō wèntí.",
+          "vi": "Trong cuộc sống, chúng ta sẽ gặp rất nhiều vấn đề."
+        },
+        {
+          "zh": "在大家的帮助下，他很快就习惯了这里的生活。",
+          "pinyin": "Zài dàjiā de bāngzhù xià, tā hěn kuài jiù xíguàn le zhèli de shēnghuó.",
+          "vi": "Nhờ mọi người giúp đỡ, anh ấy đã nhanh chóng quen với cuộc sống ở đây."
+        }
+      ]
+    },
+    {
+      "code": "G3-092",
+      "category": "Giới từ",
+      "title": "对……来说 (đối với … mà nói)",
+      "structure": "对 + người / sự vật + 来说, nhận định",
+      "explanation_vi": "Nêu nhận định từ góc nhìn của một người hay một sự vật: “đối với … thì”. Khác giới từ 对 “đối với” đứng trước động từ (G2-022): 对……来说 thường đứng đầu câu hoặc sau chủ ngữ, chỉ góc nhìn. 对于……来说 (G4-039) trang trọng hơn.",
+      "examples": [
+        {
+          "zh": "对我来说，写汉字比说汉语难多了。",
+          "pinyin": "Duì wǒ lái shuō, xiě Hànzì bǐ shuō Hànyǔ nán duō le.",
+          "vi": "Đối với tôi, viết chữ Hán khó hơn nói tiếng Trung nhiều."
+        },
+        {
+          "zh": "对孩子来说，最重要的是健康。",
+          "pinyin": "Duì háizi lái shuō, zuì zhòngyào de shì jiànkāng.",
+          "vi": "Đối với trẻ con, quan trọng nhất là sức khoẻ."
+        },
+        {
+          "zh": "这个问题对他来说太简单了。",
+          "pinyin": "Zhège wèntí duì tā lái shuō tài jiǎndān le.",
+          "vi": "Câu hỏi này đối với cậu ấy quá đơn giản."
+        }
+      ]
+    },
+    {
+      "code": "G3-093",
+      "category": "Liên từ",
+      "title": "或者……，或者…… (hoặc … hoặc …)",
+      "structure": "或者 + A，或者 + B",
+      "explanation_vi": "Liệt kê hai hay nhiều khả năng để chọn, nghĩa là “hoặc là … hoặc là …”, dùng trong câu trần thuật. Đặt 或者 trước mỗi lựa chọn để nhấn mạnh có nhiều cách; câu hỏi lựa chọn thì dùng 还是 (G3-024).",
+      "examples": [
+        {
+          "zh": "周末我或者去图书馆看书，或者去公园走走。",
+          "pinyin": "Zhōumò wǒ huòzhě qù túshūguǎn kàn shū, huòzhě qù gōngyuán zǒuzou.",
+          "vi": "Cuối tuần tôi hoặc đến thư viện đọc sách, hoặc đi dạo công viên."
+        },
+        {
+          "zh": "你或者坐地铁，或者坐出租车，都很方便。",
+          "pinyin": "Nǐ huòzhě zuò dìtiě, huòzhě zuò chūzūchē, dōu hěn fāngbiàn.",
+          "vi": "Bạn đi tàu điện ngầm hay đi taxi đều rất tiện."
+        },
+        {
+          "zh": "或者你来我家，或者我去你家，都可以。",
+          "pinyin": "Huòzhě nǐ lái wǒ jiā, huòzhě wǒ qù nǐ jiā, dōu kěyǐ.",
+          "vi": "Hoặc bạn đến nhà tôi, hoặc tôi đến nhà bạn, đều được."
+        }
+      ]
+    },
+    {
+      "code": "G3-094",
+      "category": "Phó từ",
+      "title": "Phó từ 就 chỉ phạm vi (chỉ)",
+      "structure": "就 + N / đại từ (+ số lượng) + V; 就 + V + số lượng",
+      "explanation_vi": "就 ở đây nghĩa là “chỉ”, giới hạn người, vật hay số lượng, gần nghĩa 只: 就他一个人知道 (chỉ mình anh ấy biết). 就 đứng được ngay trước danh từ làm chủ ngữ, điều 只 ít khi làm. Khác 就 “sớm, ngay, chính” ở G2-071.",
+      "examples": [
+        {
+          "zh": "这件事就小王知道，别告诉别人。",
+          "pinyin": "Zhè jiàn shì jiù Xiǎo Wáng zhīdào, bié gàosu biérén.",
+          "vi": "Chuyện này chỉ Tiểu Vương biết, đừng nói với ai."
+        },
+        {
+          "zh": "我就去过一次上海。",
+          "pinyin": "Wǒ jiù qù guo yí cì Shànghǎi.",
+          "vi": "Tôi mới đi Thượng Hải có một lần."
+        },
+        {
+          "zh": "冰箱里就有两个鸡蛋了。",
+          "pinyin": "Bīngxiāng li jiù yǒu liǎng ge jīdàn le.",
+          "vi": "Trong tủ lạnh chỉ còn hai quả trứng."
+        }
+      ]
+    },
+    {
+      "code": "G3-095",
+      "category": "Câu hỏi",
+      "title": "什么(啊) để phản bác",
+      "structure": "Tính từ / V + 什么 (啊); 什么 + tính từ / N + 啊",
+      "explanation_vi": "什么 ở đây không dùng để hỏi mà để bác lại ý kiến của người khác: “… gì mà …”, “có … gì đâu”, vd 好看什么啊 (đẹp gì mà đẹp), 什么贵啊 (đắt gì đâu). Giọng mạnh, thân mật, chỉ nên dùng với người quen.",
+      "examples": [
+        {
+          "zh": "这件衣服好看什么啊，颜色太难看了。",
+          "pinyin": "Zhè jiàn yīfu hǎokàn shénme a, yánsè tài nánkàn le.",
+          "vi": "Áo này đẹp gì mà đẹp, màu xấu quá."
+        },
+        {
+          "zh": "什么贵啊，才五十块钱。",
+          "pinyin": "Shénme guì a, cái wǔshí kuài qián.",
+          "vi": "Đắt gì đâu, có năm mươi đồng thôi."
+        },
+        {
+          "zh": "累什么啊，我们才走了一会儿。",
+          "pinyin": "Lèi shénme a, wǒmen cái zǒu le yíhuìr.",
+          "vi": "Mệt gì mà mệt, mình mới đi được một lát."
+        }
+      ]
+    },
+    {
+      "code": "G3-096",
+      "category": "Lượng từ",
+      "title": "Lặp số lượng: 一个一个 / 一遍一遍 / 一次又一次",
+      "structure": "一 + lượng từ + 一 + lượng từ (+ 地) + V; 一 + lượng từ + 又 + 一 + lượng từ (+ 地) + V",
+      "explanation_vi": "Lặp cụm “一 + lượng từ” để chỉ làm lần lượt từng cái một (一个一个地进来) hoặc làm đi làm lại nhiều lần (一遍一遍地读). 一次又一次 nhấn mạnh lặp lại rất nhiều lần. Khác 个个 (G3-086) nghĩa là “cái nào cũng”.",
+      "examples": [
+        {
+          "zh": "请大家一个一个地进来。",
+          "pinyin": "Qǐng dàjiā yí ge yí ge de jìnlai.",
+          "vi": "Mời mọi người lần lượt từng người một đi vào."
+        },
+        {
+          "zh": "老师一遍一遍给我们讲，我们终于明白了。",
+          "pinyin": "Lǎoshī yí biàn yí biàn gěi wǒmen jiǎng, wǒmen zhōngyú míngbai le.",
+          "vi": "Thầy giảng đi giảng lại cho chúng tôi, cuối cùng chúng tôi cũng hiểu."
+        },
+        {
+          "zh": "他一次又一次地给她打电话，她都没接。",
+          "pinyin": "Tā yí cì yòu yí cì de gěi tā dǎ diànhuà, tā dōu méi jiē.",
+          "vi": "Anh ấy gọi cho cô ấy hết lần này đến lần khác, cô ấy đều không nghe máy."
+        }
+      ]
+    },
+    {
+      "code": "G3-097",
+      "category": "Giới từ",
+      "title": "在……看来 (theo … thấy)",
+      "structure": "在 + người + 看来, nhận định",
+      "explanation_vi": "Nêu ý kiến, cách nhìn của một người: “theo … thì, trong mắt …”. Khác 看来 đứng một mình (G3-070) là “xem ra”, suy đoán từ tình hình; 在……看来 nói rõ đó là quan điểm của ai.",
+      "examples": [
+        {
+          "zh": "在我看来，这个办法有问题。",
+          "pinyin": "Zài wǒ kànlái, zhège bànfǎ yǒu wèntí.",
+          "vi": "Theo tôi thấy, cách này có vấn đề."
+        },
+        {
+          "zh": "在妈妈看来，我还是个孩子。",
+          "pinyin": "Zài māma kànlái, wǒ hái shì ge háizi.",
+          "vi": "Trong mắt mẹ, tôi vẫn là một đứa trẻ."
+        },
+        {
+          "zh": "在很多人看来，学汉语很难，其实没有那么难。",
+          "pinyin": "Zài hěn duō rén kànlái, xué Hànyǔ hěn nán, qíshí méiyǒu nàme nán.",
+          "vi": "Nhiều người cho rằng học tiếng Trung rất khó, thật ra không khó đến thế."
+        }
+      ]
+    },
+    {
+      "code": "G3-098",
+      "category": "Cụm từ",
+      "title": "不一会儿 (chẳng mấy chốc, một lát sau)",
+      "structure": "不一会儿, (S) + (就) + V + 了",
+      "explanation_vi": "Chỉ khoảng thời gian rất ngắn sau một việc: “chẳng mấy chốc, chỉ một lát sau”; dùng khi kể việc đã xảy ra, vế sau thường có 就 … 了. Khác 一会儿 (G2-070) chỉ “một lát” nói chung, dùng được cho cả việc sắp làm.",
+      "examples": [
+        {
+          "zh": "他刚才还在这儿，不一会儿就不见了。",
+          "pinyin": "Tā gāngcái hái zài zhèr, bù yíhuìr jiù bú jiàn le.",
+          "vi": "Vừa nãy anh ấy còn ở đây, một lát sau đã chẳng thấy đâu."
+        },
+        {
+          "zh": "天阴了，不一会儿就下起了大雨。",
+          "pinyin": "Tiān yīn le, bù yíhuìr jiù xià qǐ le dà yǔ.",
+          "vi": "Trời âm u, chẳng mấy chốc đã đổ mưa to."
+        },
+        {
+          "zh": "我刚给他打了电话，不一会儿他就来了。",
+          "pinyin": "Wǒ gāng gěi tā dǎ le diànhuà, bù yíhuìr tā jiù lái le.",
+          "vi": "Tôi vừa gọi điện cho anh ấy, chẳng mấy chốc anh ấy đã tới."
+        }
+      ],
+      "allow": [
+        "不一会儿"
+      ]
+    },
+    {
+      "code": "G3-099",
+      "category": "Liên từ",
+      "title": "一会儿……一会儿…… (lúc thì … lúc thì …)",
+      "structure": "一会儿 + A, 一会儿 + B",
+      "explanation_vi": "Hai hành động hay trạng thái thay nhau xảy ra trong thời gian ngắn: “lúc thì …, lúc thì …”. A và B thường trái nghĩa hoặc khác hẳn nhau.",
+      "examples": [
+        {
+          "zh": "今天的天气很奇怪，一会儿晴，一会儿下雨。",
+          "pinyin": "Jīntiān de tiānqì hěn qíguài, yíhuìr qíng, yíhuìr xià yǔ.",
+          "vi": "Thời tiết hôm nay lạ thật, lúc thì nắng, lúc thì mưa."
+        },
+        {
+          "zh": "孩子一会儿哭，一会儿笑。",
+          "pinyin": "Háizi yíhuìr kū, yíhuìr xiào.",
+          "vi": "Đứa bé lúc khóc lúc cười."
+        },
+        {
+          "zh": "他一会儿看看手机，一会儿看看外面，好像在等人。",
+          "pinyin": "Tā yíhuìr kànkan shǒujī, yíhuìr kànkan wàimian, hǎoxiàng zài děng rén.",
+          "vi": "Anh ấy lúc thì nhìn điện thoại, lúc thì nhìn ra ngoài, hình như đang đợi ai."
+        }
+      ]
+    },
+    {
+      "code": "G3-100",
+      "category": "Cụm từ",
+      "title": "一般来说 (nói chung, thông thường)",
+      "structure": "一般来说, + nhận định chung",
+      "explanation_vi": "Đứng đầu câu để nêu một quy luật hay tình hình thông thường, ngụ ý có thể có ngoại lệ: “nói chung, thông thường thì”. Gần nghĩa với 一般 làm trạng ngữ (他一般七点起床).",
+      "examples": [
+        {
+          "zh": "一般来说，南方的冬天没有北方冷。",
+          "pinyin": "Yìbān lái shuō, nánfāng de dōngtiān méiyǒu běifāng lěng.",
+          "vi": "Nói chung mùa đông ở miền Nam không lạnh bằng miền Bắc."
+        },
+        {
+          "zh": "一般来说，周末去公园的人比较多。",
+          "pinyin": "Yìbān lái shuō, zhōumò qù gōngyuán de rén bǐjiào duō.",
+          "vi": "Thông thường cuối tuần người đi công viên khá đông."
+        },
+        {
+          "zh": "一般来说，孩子学语言比大人快。",
+          "pinyin": "Yìbān lái shuō, háizi xué yǔyán bǐ dàrén kuài.",
+          "vi": "Nói chung trẻ con học ngoại ngữ nhanh hơn người lớn."
+        }
+      ],
+      "allow": [
+        "一般来说"
+      ]
+    },
+    {
+      "code": "G3-101",
+      "category": "Số từ",
+      "title": "Số ước lượng: 两三个 / 七八天 / 十几 / 几十",
+      "structure": "Hai số liền nhau + lượng từ + N; 十几 / 几十 / 几百 + lượng từ + N",
+      "explanation_vi": "Ghép hai số liền nhau (nhỏ trước, lớn sau) để nói con số áng chừng: 两三个 (hai ba cái), 七八天 (bảy tám ngày). 几 thay cho một con số không rõ dưới 10: 十几 (mười mấy), 几十 (mấy chục), 几百 (mấy trăm). Các cách ước lượng khác: 多 (G2-031), 左右 (G4-033).",
+      "examples": [
+        {
+          "zh": "我每天晚上看两三个小时的书。",
+          "pinyin": "Wǒ měi tiān wǎnshang kàn liǎng sān ge xiǎoshí de shū.",
+          "vi": "Tối nào tôi cũng đọc sách hai ba tiếng."
+        },
+        {
+          "zh": "他去上海了，要七八天以后才回来。",
+          "pinyin": "Tā qù Shànghǎi le, yào qī bā tiān yǐhòu cái huílai.",
+          "vi": "Anh ấy đi Thượng Hải rồi, phải bảy tám ngày nữa mới về."
+        },
+        {
+          "zh": "这个小城市只有几十家商店。",
+          "pinyin": "Zhège xiǎo chéngshì zhǐ yǒu jǐshí jiā shāngdiàn.",
+          "vi": "Thành phố nhỏ này chỉ có vài chục cửa hàng."
+        }
+      ]
+    },
+    {
+      "code": "G3-102",
+      "category": "Giới từ",
+      "title": "从……起 (bắt đầu từ …)",
+      "structure": "从 + thời điểm + 起, …",
+      "explanation_vi": "Chỉ mốc thời gian bắt đầu của một việc hay một thay đổi, kéo dài từ đó về sau: “kể từ …, bắt đầu từ …”; cũng nói 从……开始. Khác 从……到…… (G2-036) có cả điểm đầu lẫn điểm cuối.",
+      "examples": [
+        {
+          "zh": "从明天起，我每天早上去跑步。",
+          "pinyin": "Cóng míngtiān qǐ, wǒ měi tiān zǎoshang qù pǎobù.",
+          "vi": "Từ ngày mai, sáng nào tôi cũng đi chạy bộ."
+        },
+        {
+          "zh": "从九月一号起，地铁票要贵一块钱。",
+          "pinyin": "Cóng jiǔ yuè yī hào qǐ, dìtiě piào yào guì yí kuài qián.",
+          "vi": "Từ ngày mùng một tháng Chín, vé tàu điện ngầm sẽ đắt thêm một đồng."
+        },
+        {
+          "zh": "从那天起，他就不喝酒了。",
+          "pinyin": "Cóng nà tiān qǐ, tā jiù bù hē jiǔ le.",
+          "vi": "Từ hôm đó trở đi, anh ấy bỏ rượu."
+        }
+      ]
     }
   ]
 }

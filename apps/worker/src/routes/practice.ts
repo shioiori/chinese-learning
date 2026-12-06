@@ -35,6 +35,7 @@ import {
 } from "../services/question-bank";
 import { KNOWN_STABILITY, knownDue, seededCard } from "../services/placement";
 import { advanceSession, loadNewWords, loadPath, type SessionRow } from "../services/session-planner";
+import { ensureFullPath } from "../services/path-store";
 import type { PathJson } from "../services/path-builder";
 import { appUrl, notifierFromEnv } from "../services/notifier";
 import { notifyCompleted } from "../services/notify";
@@ -237,6 +238,7 @@ practiceRoutes.get("/path-words", async (c) => {
   const q = validate(c.req.query(), pathWordsQuerySchema);
   if (!q.ok) return c.json(q.body, q.status);
   const user = c.get("user");
+  await ensureFullPath(c.env.DB, user.id);
   const row = await loadPath(c.env.DB, user.id);
   if (!row) return c.json({ total: 0, units: [], words: [] } satisfies PathWordsResponse);
   const path = JSON.parse(row.path_json) as PathJson;
