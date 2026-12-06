@@ -5,6 +5,7 @@ import type { PathJson } from "./path-builder";
 import { pickFillBlankForWords, pickReorderIds } from "./question-bank";
 import { reviewFocusWords } from "./review-units";
 import { dueGrammar, ensureGrammarQuestions, newGrammarForToday, pickGrammarQuestions } from "./grammar";
+import { ensureFullPath } from "./path-store";
 
 /**
  * fill_blank: id = id từ (khoá tiến độ theo từ), qid = id câu trong question_bank. reorder: id = id câu.
@@ -572,6 +573,7 @@ export async function ensureTodaySession(
   const existing = await get();
   if (existing) return existing;
 
+  await ensureFullPath(db, userId);
   const gen = await generatePlan(db, userId, now, Math.random, date);
   if (!gen) return null;
   // ON CONFLICT: nếu cron và người dùng cùng sinh thì chỉ một bản được giữ. Nợ làm bù nằm trong chính dòng này

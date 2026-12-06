@@ -1,5 +1,6 @@
 import { env } from "cloudflare:test";
 import {
+  MAX_HSK_LEVEL,
   learningPathSchema,
   onboardingResultSchema,
   onboardingStatusSchema,
@@ -159,7 +160,10 @@ describe("onboarding", () => {
     expect(r.path.version).toBe(1);
     expect(r.path.targetLevel).toBe(3);
     expect(r.path.units[0]!.level).toBe(1);
-    expect(r.path.units.every((u) => u.kind === "main" && u.level <= 3)).toBe(true);
+    // Lộ trình luôn tới cấp cao nhất; cấp đích (3) chỉ dùng để tính số từ / ngày và ngày dự kiến đạt.
+    expect(r.path.units.every((u) => u.kind === "main")).toBe(true);
+    expect(Math.max(...r.path.units.map((u) => u.level))).toBe(MAX_HSK_LEVEL);
+    expect(r.path.targetNewWords).toBeLessThan(r.path.totalNewWords);
     // Khảo sát không hỏi thời gian học ⇒ mặc định 30 phút ⇒ 13 từ mới/ngày.
     expect(r.path.dailyMinutes).toBe(30);
     expect(r.path.dailyNewQuota).toBe(13);
@@ -254,6 +258,23 @@ describe("onboarding", () => {
       .bind(uid)
       .first<{ daily_new_quota: number; daily_minutes: number }>();
     expect(u).toEqual({ daily_new_quota: 20, daily_minutes: 45 });
+  });
+
+  it("lộ trình cũ dừng ở cấp đích được dựng lại tới cấp cao nhất trước khi sinh bài", async () => {
+    const cookie = await login();
+    expect((await call("POST", "/api/onboarding/survey", { ...SURVEY, selfLevel: 0 }, cookie)).status).toBe(200);
+    const user = await env.DB.prepare("SELECT id FROM users WHERE username = ?").bind(lastUsername).first<{ id: number }>();
+    // Giả lập lộ trình cũ: không có fullTo.
+    await env.DB
+      .prepare("UPDATE learning_paths SET path_json = json_remove(path_json, '$.fullTo') WHERE user_id = ?")
+      .bind(user!.id)
+      .run();
+    expect((await call("GET", "/api/today", undefined, cookie)).status).toBe(200);
+    const last = await env.DB
+      .prepare("SELECT version, json_extract(path_json, '$.fullTo') AS full_to FROM learning_paths WHERE user_id = ? ORDER BY version DESC LIMIT 1")
+      .bind(user!.id)
+      .first<{ version: number; full_to: number }>();
+    expect(last).toEqual({ version: 2, full_to: MAX_HSK_LEVEL });
   });
 
   it("chỉnh lộ trình khi chưa có kết quả trả 409", async () => {

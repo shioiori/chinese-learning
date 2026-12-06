@@ -9,6 +9,8 @@ export const HSK_LEVELS = [1, 2, 3, 4, 5] as const;
 /** Mỗi tuần (thứ Hai–Chủ nhật, giờ VN) được bỏ bài ngần này ngày mà không bị dồn bài (PLAN.md mục 7). */
 export const MAKEUP_FREE_DAYS_PER_WEEK = 1;
 export type HskLevel = (typeof HSK_LEVELS)[number];
+/** Cấp cao nhất của web: lộ trình luôn học tới cấp này, cấp đích chỉ để tham khảo (PLAN.md mục 6.1). */
+export const MAX_HSK_LEVEL = HSK_LEVELS[HSK_LEVELS.length - 1]!;
 
 /** Cấp mục tiêu mặc định khi người dùng không chọn. */
 export const DEFAULT_TARGET_LEVEL: HskLevel = 3;
@@ -549,8 +551,14 @@ export const learningPathSchema = z.object({
     /** auto = tự tính, user = tự đặt trong Cài đặt, calibrated = hiệu chỉnh hằng tuần (giai đoạn 8). */
     source: z.enum(["auto", "user", "calibrated"]),
   }),
+  /** Tổng số từ mới của cả lộ trình (tới cấp cao nhất). */
   totalNewWords: z.number(),
+  /** Số từ mới tới hết cấp đích (cấp đích chỉ để tham khảo). */
+  targetNewWords: z.number(),
+  /** Ngày dự kiến học xong tới cấp đích. */
   estFinishDate: z.string().nullable(),
+  /** Ngày dự kiến học xong cả lộ trình. */
+  allFinishDate: z.string().nullable(),
 });
 export type LearningPath = z.infer<typeof learningPathSchema>;
 

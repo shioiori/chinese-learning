@@ -1,6 +1,6 @@
 // Đọc / ghi lộ trình học (learning_paths, user_progress). Dùng chung cho onboarding (giai đoạn 5)
 // và hiệu chỉnh hằng tuần (giai đoạn 8). PLAN.md mục 6.
-import { APP_TIMEZONE, SKIP_PASS_RATIO, type LearningPath, type SurveyAnswers } from "@cl/shared";
+import { APP_TIMEZONE, MAX_HSK_LEVEL, SKIP_PASS_RATIO, type LearningPath, type SurveyAnswers } from "@cl/shared";
 import { buildPath, quotaSourceOf, type DailyMinutes, type PathJson, type QuotaSource, type SkillKey, type UnitInfo } from "./path-builder";
 import type { SkillLevels } from "./placement";
 
@@ -89,7 +89,9 @@ export function toLearningPath(r: PathRow): LearningPath {
     skillWeights: p.skillWeights,
     quota: { ...p.quota, source: quotaSourceOf(p) },
     totalNewWords: p.totalNewWords,
+    targetNewWords: p.targetNewWords ?? p.totalNewWords,
     estFinishDate: p.estFinishDate,
+    allFinishDate: p.allFinishDate ?? p.estFinishDate,
   };
 }
 
@@ -204,6 +206,17 @@ export async function rebuildCurrentPathStatements(db: D1Database, userId: numbe
   if (!last) return null;
   const source = quotaSourceOf(JSON.parse(last.path_json) as PathJson);
   return rebuildWithQuotaStatements(db, userId, source === "auto" ? null : last.daily_new_quota, source);
+}
+
+/**
+ * Lộ trình dựng trước khi "cấp đích chỉ để tham khảo" (dừng ở cấp đích) hoặc trước khi web thêm cấp mới: dựng lại
+ * để luôn học tới cấp cao nhất (giữ mục tiêu, ngày thi, thời gian học, cách tính số từ mới / ngày). Gọi trước khi sinh bài.
+ */
+export async function ensureFullPath(db: D1Database, userId: number): Promise<void> {
+  const last = await latestPath(db, userId);
+  if (!last || (JSON.parse(last.path_json) as PathJson).fullTo === MAX_HSK_LEVEL) return;
+  const stmts = await rebuildCurrentPathStatements(db, userId);
+  if (stmts) await db.batch(stmts);
 }
 
 /**

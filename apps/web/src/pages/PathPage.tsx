@@ -1,4 +1,4 @@
-import { SKILL_KEYS, SKILL_LABELS, type LearningPath, type OnboardingResult } from "@cl/shared";
+import { MAX_HSK_LEVEL, SKILL_KEYS, SKILL_LABELS, type LearningPath, type OnboardingResult } from "@cl/shared";
 import { Link, useSearchParams } from "react-router";
 import { useOnboardingResult } from "../features/onboarding/onboarding";
 import { AvailableTests, MockHistory, ReviewUnitsList, unitBadge, useAssessments } from "../features/assessment/assessment";
@@ -92,17 +92,17 @@ function PathSummary({ p }: { p: LearningPath }) {
     <Section title={`Lộ trình (phiên bản ${p.version})`}>
       <div className="grid gap-2 text-sm sm:grid-cols-2">
         <p>
-          Từ <b>{levelLabel(p.startLevel)}</b> đến <b>HSK {p.targetLevel}</b>
+          Từ <b>{levelLabel(p.startLevel)}</b> đến <b>HSK {MAX_HSK_LEVEL}</b> · mục tiêu <b>HSK {p.targetLevel}</b> (để tham khảo)
         </p>
         <p>
           <b>{p.dailyNewQuota}</b> từ mới / ngày ({QUOTA_SOURCE_LABELS[p.quota.source]}) · {p.dailyMinutes} phút / ngày
         </p>
         <p>
           Tổng: <b>{p.units.length}</b> Unit, <b>{p.totalNewWords}</b> từ mới
-          {gapCount > 0 && ` (${gapCount} Unit lấp lỗ hổng)`}
+          {gapCount > 0 && ` (${gapCount} Unit lấp lỗ hổng)`} · tới HSK {p.targetLevel}: <b>{p.targetNewWords}</b> từ
         </p>
         <p>
-          Dự kiến xong: <b>{formatDate(p.estFinishDate)}</b>
+          Dự kiến đạt HSK {p.targetLevel}: <b>{formatDate(p.estFinishDate)}</b>
           {p.targetDate && (
             <>
               {" "}
@@ -110,6 +110,9 @@ function PathSummary({ p }: { p: LearningPath }) {
               <span className={late ? "text-son-600" : "text-green-700"}>{late ? "(trễ hạn)" : "(kịp)"}</span>
             </>
           )}
+        </p>
+        <p>
+          Dự kiến xong cả lộ trình: <b>{formatDate(p.allFinishDate)}</b>
         </p>
       </div>
       {p.quota.warning && (
@@ -122,7 +125,7 @@ function PathSummary({ p }: { p: LearningPath }) {
         {SKILL_KEYS.map((k) => `${SKILL_LABELS[k]} ×${p.skillWeights[k]}`).join(" · ")}
       </div>
       {p.units.length === 0 ? (
-        <p className="text-sm text-ink-500">Bạn đã nắm hết nội dung đến cấp mục tiêu. Hãy nâng mục tiêu trong Cài đặt.</p>
+        <p className="text-sm text-ink-500">Bạn đã nắm hết nội dung tới HSK {MAX_HSK_LEVEL}.</p>
       ) : (
         <ol className="max-h-96 space-y-1 overflow-y-auto pr-1 text-sm">
           {p.units.map((u, i) => {

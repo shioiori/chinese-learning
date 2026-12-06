@@ -1,5 +1,6 @@
 // Giai đoạn 5: dựng lộ trình học từ kết quả khảo sát. PLAN.md mục 6.1.
 // Hàm thuần (không đụng DB) để dễ test; route lo việc nạp dữ liệu.
+import { MAX_HSK_LEVEL } from "@cl/shared";
 
 export const DAILY_MINUTES = [10, 20, 30, 45] as const;
 export type DailyMinutes = (typeof DAILY_MINUTES)[number];
@@ -46,8 +47,16 @@ export type PathJson = {
   skillWeights: Record<SkillKey, number>;
   /** source: "auto" = tự tính, "user" = người dùng tự đặt, "calibrated" = hiệu chỉnh hằng tuần (giai đoạn 8). Lộ trình cũ không có. */
   quota: { required: number | null; used: number; cap: number; warning: string | null; source?: QuotaSource };
+  /** Tổng số từ mới của cả lộ trình (tới cấp cao nhất). */
   totalNewWords: number;
-  estFinishDate: string | null; // YYYY-MM-DD theo giờ VN
+  /** Số từ mới tới hết cấp đích. Lộ trình cũ không có. */
+  targetNewWords?: number;
+  /** Ngày dự kiến xong tới cấp đích (YYYY-MM-DD theo giờ VN). */
+  estFinishDate: string | null;
+  /** Ngày dự kiến xong cả lộ trình. Lộ trình cũ không có. */
+  allFinishDate?: string | null;
+  /** Cấp cao nhất lộ trình bao phủ. Lộ trình cũ (dừng ở cấp đích) không có → được dựng lại (xem ensureFullPath). */
+  fullTo?: number;
 };
 
 export type QuotaSource = "auto" | "user" | "calibrated";
@@ -69,7 +78,7 @@ export type PathInput = {
 };
 
 export function effectiveTarget(target: number, overall: number): number {
-  return Math.max(target, Math.min(5, overall + 1));
+  return Math.max(target, Math.min(MAX_HSK_LEVEL, overall + 1));
 }
 
 export function daysBetween(from: string, to: string): number {
@@ -114,9 +123,9 @@ export function buildPath(input: PathInput): { path: PathJson; startLevel: numbe
     const ratio = u.wordIds.length ? unknown / u.wordIds.length : 0;
     if (ratio >= GAP_UNKNOWN_RATIO) units.push(toPath(u, "gap", unknown));
   }
-  // 2. Các cấp từ trình độ + 1 đến đích.
+  // 2. Các cấp từ trình độ + 1 đến cấp cao nhất của web (cấp đích chỉ để tham khảo).
   for (const u of sorted) {
-    if (u.level <= input.overallLevel || u.level > target) continue;
+    if (u.level <= input.overallLevel) continue;
     const unknown = u.wordIds.filter((id) => !input.knownWordIds.has(id)).length;
     const known = u.wordIds.length - unknown;
     if (u.wordIds.length > 0 && known / u.wordIds.length >= SKIP_KNOWN_RATIO) continue;
@@ -124,6 +133,8 @@ export function buildPath(input: PathInput): { path: PathJson; startLevel: numbe
   }
 
   const totalNewWords = units.reduce((s, u) => s + u.newWords, 0);
+  // Tốc độ cần để kịp ngày thi, ngày dự kiến đạt: tính tới hết cấp đích.
+  const targetNewWords = units.filter((u) => u.level <= target).reduce((s, u) => s + u.newWords, 0);
   const { def, cap } = QUOTA_BY_MINUTES[input.dailyMinutes];
 
   let required: number | null = null;
@@ -135,23 +146,25 @@ export function buildPath(input: PathInput): { path: PathJson; startLevel: numbe
     used = Math.max(1, Math.round(input.dailyNewQuota));
   } else if (input.targetDate) {
     const days = daysBetween(input.today, input.targetDate);
-    required = days > 0 ? Math.ceil(totalNewWords / days) : totalNewWords;
+    required = days > 0 ? Math.ceil(targetNewWords / days) : targetNewWords;
     used = Math.min(cap, Math.max(MIN_QUOTA, required));
   } else {
     used = def;
   }
   if (input.targetDate && required === null) {
     const days = daysBetween(input.today, input.targetDate);
-    required = days > 0 ? Math.ceil(totalNewWords / days) : totalNewWords;
+    required = days > 0 ? Math.ceil(targetNewWords / days) : targetNewWords;
   }
   if (input.targetDate && required !== null && required > used) {
-    const reachable = addDays(input.today, Math.ceil(totalNewWords / used));
+    const reachable = addDays(input.today, Math.ceil(targetNewWords / used));
     warning =
       `Để kịp ngày thi cần khoảng ${required} từ mới/ngày, vượt mức ${used} từ/ngày. ` +
       `Với tốc độ hiện tại bạn xong vào khoảng ${reachable}. Hãy lùi ngày thi hoặc tăng thời gian học mỗi ngày.`;
   }
 
-  const estFinishDate = totalNewWords > 0 ? addDays(input.today, Math.ceil(totalNewWords / used)) : input.today;
+  const finish = (n: number) => (n > 0 ? addDays(input.today, Math.ceil(n / used)) : input.today);
+  const estFinishDate = finish(targetNewWords);
+  const allFinishDate = finish(totalNewWords);
 
   // Trọng số kỹ năng: gốc 1; +0.5 cho kỹ năng tự nhận yếu; +0.5 cho mỗi cấp thấp hơn trình độ tổng; tối đa 2.
   const skillWeights = {} as Record<SkillKey, number>;
@@ -169,7 +182,10 @@ export function buildPath(input: PathInput): { path: PathJson; startLevel: numbe
       skillWeights,
       quota: { required, used, cap, warning, source },
       totalNewWords,
+      targetNewWords,
       estFinishDate,
+      allFinishDate,
+      fullTo: MAX_HSK_LEVEL,
     },
     startLevel: units[0]?.level ?? target,
     targetLevel: target,
