@@ -37,14 +37,14 @@ async function login(): Promise<string> {
 }
 
 // ---------- Dữ liệu mẫu ----------
-// Mỗi cấp 1–5: 3 từ (id 9200 + 10·cấp + k), 1 Unit chứa 3 từ đó.
-// Mỗi kỹ năng × cấp: 3 câu placement (độ khó 1–3) ⇒ 60 câu, đủ quota 32.
+// Mỗi cấp 1–MAX_HSK_LEVEL: 3 từ (id 9200 + 10·cấp + k), 1 Unit chứa 3 từ đó.
+// Mỗi kỹ năng × cấp: 3 câu placement (độ khó 1–3) ⇒ 72 câu (6 cấp), đủ quota 32.
 type Answer = { chosenId: number } | { tokens: string[] };
 const ANSWERS = new Map<number, Answer>();
 const SKILLS = ["vocab", "listening", "grammar", "reading"] as const;
 
 const words: [number, string, number][] = [];
-for (let l = 1; l <= 5; l++) for (let k = 0; k < 3; k++) words.push([9200 + l * 10 + k, `测${l}${k}`, l]);
+for (let l = 1; l <= MAX_HSK_LEVEL; l++) for (let k = 0; k < 3; k++) words.push([9200 + l * 10 + k, `测${l}${k}`, l]);
 
 beforeAll(async () => {
   const db = env.DB;
@@ -59,7 +59,7 @@ beforeAll(async () => {
         .bind(id, hanzi, hanzi, level, id),
     );
   }
-  for (let l = 1; l <= 5; l++) {
+  for (let l = 1; l <= MAX_HSK_LEVEL; l++) {
     const unitId = 9300 + l;
     stmts.push(
       db
@@ -78,7 +78,7 @@ beforeAll(async () => {
   }
   let qid = 9400;
   for (const skill of SKILLS) {
-    for (let l = 1; l <= 5; l++) {
+    for (let l = 1; l <= MAX_HSK_LEVEL; l++) {
       for (let d = 1; d <= 3; d++) {
         const id = ++qid;
         let type: "mcq" | "reorder" = "mcq";
@@ -314,7 +314,7 @@ describe("placement: bỏ qua câu hỏi", () => {
 });
 
 describe("estimateKnownWords", () => {
-  const perLevel = { 1: 100, 2: 100, 3: 100, 4: 100, 5: 100 };
+  const perLevel = { 1: 100, 2: 100, 3: 100, 4: 100, 5: 100, 6: 100 };
   const ans = (level: number, correct: boolean) => ({ level, correct });
 
   it("cấp thấp không thấp hơn cấp cao hơn", () => {
@@ -324,16 +324,16 @@ describe("estimateKnownWords", () => {
       2,
       perLevel,
     );
-    expect(est).toEqual({ "1": 67, "2": 67, "3": 0, "4": 0, "5": 0 });
+    expect(est).toEqual({ "1": 67, "2": 67, "3": 0, "4": 0, "5": 0, "6": 0 });
   });
 
   it("cấp không hỏi dùng mặc định 90% / 70%, cấp trên trình độ = 0", () => {
     const est = estimateKnownWords([ans(4, true), ans(4, true)], 3, perLevel);
-    expect(est).toEqual({ "1": 90, "2": 90, "3": 70, "4": 0, "5": 0 });
+    expect(est).toEqual({ "1": 90, "2": 90, "3": 70, "4": 0, "5": 0, "6": 0 });
   });
 
   it("cấp dưới đúng cao hơn thì giữ nguyên", () => {
     const est = estimateKnownWords([ans(3, true), ans(3, false)], 3, perLevel);
-    expect(est).toEqual({ "1": 90, "2": 90, "3": 50, "4": 0, "5": 0 });
+    expect(est).toEqual({ "1": 90, "2": 90, "3": 50, "4": 0, "5": 0, "6": 0 });
   });
 });

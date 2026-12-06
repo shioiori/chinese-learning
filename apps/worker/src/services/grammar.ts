@@ -1,6 +1,6 @@
 // Ngữ pháp trong bài hằng ngày (PLAN.md mục 7, "Ngữ pháp trong bài hằng ngày"):
 // điểm mới theo tiến độ Unit → thẻ giới thiệu + câu sắp xếp; thẻ ôn FSRS skill "grammar" cho từng điểm.
-import { isPunct, stripPunct, type GrammarInfo, type ReorderPayload } from "@cl/shared";
+import { MAX_HSK_LEVEL, isPunct, stripPunct, type GrammarInfo, type ReorderPayload } from "@cl/shared";
 import type { PathJson } from "./path-builder";
 import { loadDict, segment, type Dict } from "./question-gen";
 import { newCard, parseCard, review, serializeCard } from "./srs";
@@ -187,14 +187,14 @@ export function exampleToReorder(zh: string, vi: string, dict: Dict, level: numb
   for (const ch of chars) {
     if (isPunct(ch)) {
       if (!buf) return null;
-      const words = segment(buf, dict, 5);
+      const words = segment(buf, dict, MAX_HSK_LEVEL);
       if (!words) return null;
       parts.push(...words, ch);
       buf = "";
     } else buf += ch;
   }
   if (!buf) return null;
-  const last = segment(buf, dict, 5);
+  const last = segment(buf, dict, MAX_HSK_LEVEL);
   if (!last) return null;
   parts.push(...last);
 

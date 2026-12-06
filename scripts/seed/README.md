@@ -9,9 +9,9 @@ npm run db:seed:local      # = build-words.mjs rồi nạp scripts/seed/out/word
 
 `build-words.mjs` tự tải dữ liệu vào `scripts/seed/.cache/` (không commit) và sinh `scripts/seed/out/words.sql` (không commit). Có thể chạy lại nhiều lần: dùng UPSERT theo `hanzi`, nghĩa VI đã duyệt (`vi_reviewed = 1`) được giữ nguyên.
 
-- Cấp HSK: theo **đại cương HSK 3.0 sửa đổi 11/2025** (nhãn `newest-N` trong dataset), chỉ cấp 1–5. Cột `hsk_level_2021` lưu cấp theo chuẩn 2021 để tham khảo.
+- Cấp HSK: theo **đại cương HSK 3.0 sửa đổi 11/2025** (nhãn `newest-N` trong dataset), chỉ cấp 1–6. Cột `hsk_level_2021` lưu cấp theo chuẩn 2021 để tham khảo.
 - Từ có nhiều cách đọc (vd 行, 长, 啊): cách đọc chính = pinyin trong **đại cương từ vựng 11/2025** ở đúng cấp của từ (vd 长 cấp 2 → *cháng*); pinyin và thanh điệu lưu theo đại cương (kể cả biến điệu 一 / 不). Nhiều mục cùng cấp (vd 系 *jì / xì*) thì ưu tiên cách đọc có nhiều nghĩa nhất. Từ dataset không khớp đại cương được sửa tay trong `OVERRIDES`. Các cách đọc còn lại nằm trong `alt_forms_json`. `--report` in danh sách từ đổi cách đọc / chỉnh thanh điệu.
-- Nghĩa VI: bỏ nghĩa "họ [X]", thay "biến thể của X" bằng nghĩa của X, bỏ chú thích "(biến thể của X)".
+- Nghĩa VI: bỏ nghĩa "họ [X]", thay "biến thể (cũ / sai) của X" bằng nghĩa của X, bỏ chú thích "(biến thể của X)". Từ vừa có mục thường vừa có mục tên riêng (pinyin viết hoa, vd 和平 [He2 ping2] "Quận Heping…") thì nghĩa thường đứng trước, của mục tên riêng chỉ giữ nghĩa ngắn ≤ 2 tiếng (vd 网络 "Internet", 西 "phương Tây").
 - Âm Hán Việt (`hanviet`, vd "học tập"): tra từng chữ theo chữ phồn thể + pinyin của cách đọc chính; không có dòng khớp pinyin thì lấy dòng `*`, rồi cùng âm khác thanh, rồi cách đọc đầu tiên.
 
 ## Nội dung giai đoạn 3b (ngữ pháp, Unit, chữ Hán, placement)

@@ -1,4 +1,4 @@
-// Sinh SQL seed bảng `words` (từ vựng HSK 3.0 cấp 1–5, đại cương sửa đổi 11/2025).
+// Sinh SQL seed bảng `words` (từ vựng HSK 3.0 cấp 1–6, đại cương sửa đổi 11/2025).
 //
 // Nguồn (xem scripts/seed/README.md):
 //   - complete-hsk-vocabulary (MIT): danh sách từ + cấp + các cách đọc + nghĩa EN (lấy từ CC-CEDICT)
@@ -41,7 +41,7 @@ const SOURCES = {
   },
 };
 
-const MAX_LEVEL = 5;
+const MAX_LEVEL = 6;
 const LEVEL_PREFIX = "newest-"; // đại cương 11/2025
 const LEVEL_2021_PREFIX = "new-"; // chuẩn 2021
 const BATCH = 100;
@@ -173,7 +173,8 @@ function parseCvdict(text) {
     if (!m) continue;
     const [, , simp, pinyin, defs] = m;
     const arr = map.get(simp) ?? [];
-    arr.push({ pinyin: normPinyin(pinyin), meanings: defs.split("/").filter(Boolean) });
+    // Pinyin viết hoa = mục tên riêng (địa danh, triều đại, tên hãng…), vd 和平 [He2 ping2] "Quận Heping".
+    arr.push({ pinyin: normPinyin(pinyin), proper: /^[A-Z]/.test(pinyin), meanings: defs.split("/").filter(Boolean) });
     map.set(simp, arr);
   }
   return map;
@@ -196,17 +197,26 @@ function lookupViRaw(cv, simp, numeric, loose = false) {
   if (!entries) return null;
   const key = normPinyin(numeric);
   const hit = entries.filter((e) => samePinyin(e.pinyin, key, loose));
-  return hit.length ? hit.flatMap((e) => e.meanings) : null;
+  if (!hit.length) return null;
+  // Có mục thường thì nghĩa thường đứng trước; của mục tên riêng chỉ giữ nghĩa ngắn (≤ 2 tiếng, không chữ Hán / số),
+  // vd 网络 "Internet", 西 "phương Tây"; bỏ địa danh dài như 和平 "Quận Heping của thành phố…".
+  const common = hit.filter((e) => !e.proper);
+  if (!common.length) return hit.flatMap((e) => e.meanings);
+  const shortProper = hit
+    .filter((e) => e.proper)
+    .flatMap((e) => e.meanings)
+    .filter((m) => m.trim().split(/\s+/).length <= 2 && !HAN_RE.test(m) && !/\d/.test(m));
+  return [...common.flatMap((e) => e.meanings), ...shortProper];
 }
 
 // Nghĩa phụ trong CVDICT: "họ [Jiao4]", "biến thể (cũ / er hoá) của 那里[na4 li3]", "xem 公[gong1]".
 const SURNAME_RE = /^họ \[[A-Za-z:]+\d\]$/;
 // Tham chiếu dạng "phồn|giản[pinyin]" hoặc "giản[pinyin]"; nhóm 1 = chữ đầu, nhóm 2 = giản thể (nếu có), nhóm 3 = pinyin.
 const REF = String.raw`(\p{Script=Han}+)(?:\|(\p{Script=Han}+))?(?:\[([^\]]+)\])?`;
-const POINTER_RE = new RegExp(String.raw`^(?:biến thể(?: cũ| er hoá)? của|xem(?: cũng)?) ${REF}(?:\s*\(.*\))?$`, "u");
+const POINTER_RE = new RegExp(String.raw`^(?:biến thể(?: cũ| sai| er hoá)? của|xem(?: cũng)?) ${REF}(?:\s*\(.*\))?$`, "u");
 // "biến thể của 褲子|裤子, quần dài" → "quần dài"; "vừa mới (biến thể của 剛才|刚才[gang1 cai2])" → "vừa mới"
-const POINTER_PREFIX_RE = new RegExp(String.raw`^biến thể(?: cũ| er hoá)? của ${REF},\s*`, "u");
-const POINTER_PAREN_RE = new RegExp(String.raw`\s*\(biến thể(?: cũ| er hoá)? của ${REF}\)\s*`, "gu");
+const POINTER_PREFIX_RE = new RegExp(String.raw`^biến thể(?: cũ| sai| er hoá)? của ${REF},\s*`, "u");
+const POINTER_PAREN_RE = new RegExp(String.raw`\s*\(biến thể(?: cũ| sai| er hoá)? của ${REF}\)\s*`, "gu");
 
 const VOWELS = { a: "āáǎà", e: "ēéěè", i: "īíǐì", o: "ōóǒò", u: "ūúǔù", ü: "ǖǘǚǜ" };
 /** "lu:4" / "lv4" → "lǜ", "jian1" → "jiān"; thanh 5 / không số thì bỏ số. Giữ chữ hoa đầu (tên riêng). */
@@ -348,6 +358,8 @@ const OVERRIDES = {
   没法儿: { form: 0, pinyin: "méi fǎ r", numeric: "mei2 fa3 r5" },
   嗯: { form: null, pinyin: "ǹg", numeric: "ng4" },
   血: { form: 0, pinyin: "xiě", numeric: "xie3" },
+  // HSK 6: dataset ghi "xiǎotōur5" (dính số thanh), đại cương ghi xiǎotōur.
+  小偷儿: { form: 0, pinyin: "xiǎo tōu r", numeric: "xiao3 tou1 r5" },
 };
 
 const sql = (v) =>
@@ -363,8 +375,15 @@ async function main() {
   const stats = { perLevel: {}, viMissing: 0, multiForm: 0, sylExact: 0, sylTone: 0, sylOverride: 0, sylNone: 0, hvMissing: 0 };
   const report = { changed: [], toneFixed: [], noMatch: [], hvMissing: [] };
 
+  const recovered = [];
   for (const w of hsk) {
-    const level = levelOf(w, LEVEL_PREFIX);
+    // Dataset chỉ gắn cấp 11/2025 cho một dạng của mục gộp trong đại cương ("没（有）" → 没有, "爸爸｜爸" → 爸爸):
+    // dạng còn lại (没, 爸…) có trong đại cương thì lấy cấp thấp nhất theo đại cương.
+    let level = levelOf(w, LEVEL_PREFIX);
+    if (!level && syl.has(w.simplified)) {
+      level = Math.min(...syl.get(w.simplified).map((e) => e.level));
+      if (level <= MAX_LEVEL) recovered.push(`${w.simplified}(${level})`);
+    }
     if (!level || level > MAX_LEVEL) continue;
 
     const forms = w.forms.map((f) => ({
@@ -464,6 +483,7 @@ async function main() {
   fs.writeFileSync(outFile, parts.join("\n\n") + "\n");
 
   let cum = 0;
+  if (recovered.length) console.log(`Lấy cấp theo đại cương cho ${recovered.length} dạng của mục gộp: ${recovered.join(" ")}`);
   console.log("Số từ mới theo cấp (cộng dồn):");
   for (const l of Object.keys(stats.perLevel).sort()) {
     cum += stats.perLevel[l];

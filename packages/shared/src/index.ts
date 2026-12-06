@@ -4,7 +4,7 @@ import { z } from "zod";
 export const APP_TIMEZONE = "Asia/Ho_Chi_Minh";
 
 /** Các cấp HSK (chuẩn 3.0) mà app hỗ trợ. */
-export const HSK_LEVELS = [1, 2, 3, 4, 5] as const;
+export const HSK_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 
 /** Mỗi tuần (thứ Hai–Chủ nhật, giờ VN) được bỏ bài ngần này ngày mà không bị dồn bài (PLAN.md mục 7). */
 export const MAKEUP_FREE_DAYS_PER_WEEK = 1;
@@ -132,7 +132,7 @@ export type Rating = (typeof RATINGS)[number];
 
 export const practiceQuerySchema = z.object({
   type: z.enum(EXERCISE_TYPES),
-  level: z.coerce.number().int().min(1).max(5).default(1),
+  level: z.coerce.number().int().min(1).max(MAX_HSK_LEVEL).default(1),
   limit: z.coerce.number().int().min(1).max(30).default(10),
 });
 export type PracticeQuery = z.input<typeof practiceQuerySchema>;
@@ -233,7 +233,7 @@ export const practiceResponseSchema = z.object({
 
 /** GET /api/practice/upcoming: các từ sắp học ở một cấp (đến hạn ôn trước, rồi từ mới). */
 export const upcomingQuerySchema = z.object({
-  level: z.coerce.number().int().min(1).max(5).default(1),
+  level: z.coerce.number().int().min(1).max(MAX_HSK_LEVEL).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),
 });
 export const upcomingResponseSchema = z.object({
@@ -245,7 +245,7 @@ export type UpcomingResponse = z.infer<typeof upcomingResponseSchema>;
 export const pathWordsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(30),
   /** Lọc theo cấp HSK của Unit. */
-  level: z.coerce.number().int().min(1).max(5).optional(),
+  level: z.coerce.number().int().min(1).max(MAX_HSK_LEVEL).optional(),
   /** Lọc theo Unit (bài học). */
   unit: z.coerce.number().int().positive().optional(),
 });
@@ -493,9 +493,9 @@ export const surveyRequestSchema = z.object({
   studyDuration: z.enum(STUDY_DURATIONS),
   studyPlace: z.enum(STUDY_PLACES),
   /** 0 = chưa biết gì (bỏ qua phần B). */
-  selfLevel: z.number().int().min(0).max(5),
+  selfLevel: z.number().int().min(0).max(MAX_HSK_LEVEL),
   hasCertificate: z.boolean(),
-  targetLevel: z.number().int().min(1).max(5).default(DEFAULT_TARGET_LEVEL),
+  targetLevel: z.number().int().min(1).max(MAX_HSK_LEVEL).default(DEFAULT_TARGET_LEVEL),
   examDate: dateString.nullable().optional(),
   dailyMinutes: dailyMinutesSchema.default(DEFAULT_DAILY_MINUTES),
   weakSkill: z.enum(SKILL_KEYS),
@@ -617,7 +617,7 @@ export const onboardingResultSchema = z.object({
 export type OnboardingResult = z.infer<typeof onboardingResultSchema>;
 
 export const pathAdjustRequestSchema = z.object({
-  targetLevel: z.number().int().min(1).max(5),
+  targetLevel: z.number().int().min(1).max(MAX_HSK_LEVEL),
   targetDate: dateString.nullable(),
   dailyMinutes: dailyMinutesSchema,
   dailyNewQuota: z.number().int().min(1).max(50).nullable().optional(),

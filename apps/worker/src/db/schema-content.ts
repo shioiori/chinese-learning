@@ -101,7 +101,7 @@ export const hanzi = sqliteTable(
     char: text("char").primaryKey(),
     hskLevel: integer("hsk_level").notNull(),
     firstWord: text("first_word").notNull(), // từ đầu tiên (cấp thấp, tần suất cao) chứa chữ này
-    wordCount: integer("word_count").notNull(), // số từ HSK 1–5 chứa chữ này
+    wordCount: integer("word_count").notNull(), // số từ HSK (cấp 1 tới cấp cao nhất) chứa chữ này
   },
   (t) => [index("hanzi_level_idx").on(t.hskLevel)],
 );

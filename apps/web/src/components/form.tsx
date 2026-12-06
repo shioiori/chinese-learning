@@ -1,3 +1,4 @@
+import { MAX_HSK_LEVEL } from "@cl/shared";
 import { useRef, type InputHTMLAttributes, type ReactNode } from "react";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -118,7 +119,7 @@ export function Card({ title, children }: { title: string; children: ReactNode }
           <p className="text-3xl font-semibold text-ink-900" lang="zh-CN">
             {LOGO_TEXT}
           </p>
-          <p className="text-sm text-ink-500">HSK 1–5 theo chuẩn HSK 3.0, mỗi ngày một chút</p>
+          <p className="text-sm text-ink-500">HSK 1–{MAX_HSK_LEVEL} theo chuẩn HSK 3.0, mỗi ngày một chút</p>
         </div>
       </div>
       <div className="card p-6 sm:p-8">

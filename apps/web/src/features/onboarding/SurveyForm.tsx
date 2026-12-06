@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import {
+  HSK_LEVELS,
   DEFAULT_TARGET_LEVEL,
   SKILL_KEYS,
   SKILL_LABELS,
@@ -26,7 +27,7 @@ const PLACE_LABELS: Record<(typeof STUDY_PLACES)[number], string> = {
   university: "Đại học",
   other: "Khác",
 };
-const LEVEL_LABELS = ["Chưa biết gì", "HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5"];
+const LEVEL_LABELS = ["Chưa biết gì", ...HSK_LEVELS.map((l) => `HSK ${l}`)];
 
 /** Nhóm nút chọn một (radio dạng nút). */
 export function Choices<T extends string | number>({
@@ -119,7 +120,7 @@ export function SurveyForm({ onDone }: { onDone: () => void }) {
         <Choices options={STUDY_PLACES} value={place} onChange={setPlace} label={(v) => PLACE_LABELS[v]} />
       </Question>
       <Question title="3. Bạn tự đánh giá trình độ hiện tại?">
-        <Choices options={[0, 1, 2, 3, 4, 5]} value={selfLevel} onChange={setSelfLevel} label={(v) => LEVEL_LABELS[v]!} />
+        <Choices options={[0, ...HSK_LEVELS]} value={selfLevel} onChange={setSelfLevel} label={(v) => LEVEL_LABELS[v]!} />
         {selfLevel === 0 && (
           <p className="text-sm text-ink-500">Bạn sẽ bỏ qua bài kiểm tra (phần B) và bắt đầu từ HSK 1.</p>
         )}
@@ -128,7 +129,7 @@ export function SurveyForm({ onDone }: { onDone: () => void }) {
         <Choices options={["yes", "no"] as const} value={cert} onChange={setCert} label={(v) => (v === "yes" ? "Có" : "Chưa")} />
       </Question>
       <Question title="5. Mục tiêu của bạn là cấp nào?">
-        <Choices options={[1, 2, 3, 4, 5]} value={target} onChange={setTarget} label={(v) => `HSK ${v}`} />
+        <Choices options={[...HSK_LEVELS]} value={target} onChange={setTarget} label={(v) => `HSK ${v}`} />
       </Question>
       <Question title="6. Ngày dự thi (nếu có)">
         <div className="flex items-center gap-2">

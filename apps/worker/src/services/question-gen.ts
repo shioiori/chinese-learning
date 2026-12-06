@@ -7,6 +7,7 @@
 //   * không trùng câu đã có (khoá unique (type, text_key)).
 // - Chỉ chạy trong cron (runQuestionGen), không gọi LLM khi người dùng đang làm bài.
 import {
+  MAX_HSK_LEVEL,
   fillBlankPayloadSchema,
   genBatchSchema,
   genFillBlankItemSchema,
@@ -218,7 +219,7 @@ export function validateFillBlank(raw: unknown, targets: Map<string, FillTarget>
 
 // ───────────────────────── Prompt ─────────────────────────
 
-export const SYSTEM_PROMPT = `You write practice sentences for Vietnamese adults learning Mandarin Chinese, following the HSK 3.0 standard (levels 1-5).
+export const SYSTEM_PROMPT = `You write practice sentences for Vietnamese adults learning Mandarin Chinese, following the HSK 3.0 standard (levels 1-${MAX_HSK_LEVEL}).
 Rules:
 - Simplified Chinese only. Natural, everyday, self-contained sentences. Do not copy dialogues, texts or exercises from any textbook.
 - Use only vocabulary from HSK 3.0 at the given level or lower. Strongly prefer words the learner already knows (listed in the prompt), plus the target.

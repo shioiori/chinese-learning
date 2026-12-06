@@ -1,6 +1,7 @@
 // Giai đoạn 5: onboarding — khảo sát phần A, bài kiểm tra thích ứng phần B, kết quả, lộ trình. PLAN.md mục 5–6.
 import { Hono } from "hono";
 import {
+  HSK_LEVELS,
   pathAdjustRequestSchema,
   placementAnswerRequestSchema,
   surveyRequestSchema,
@@ -50,7 +51,7 @@ import {
 export const onboardingRoutes = new Hono<AppEnv & { Variables: AuthVars }>();
 onboardingRoutes.use("*", requireAuth);
 
-const LEVELS = [1, 2, 3, 4, 5] as const;
+const LEVELS = HSK_LEVELS;
 const ZERO_SKILLS: SkillLevels = { vocab: 0, listening: 0, grammar: 0, reading: 0 };
 
 // ---------- Nạp dữ liệu ----------

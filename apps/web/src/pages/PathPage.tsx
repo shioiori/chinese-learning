@@ -98,14 +98,20 @@ function UnitToc({
   const listed = units.filter((u) => u.level === level);
   return (
     <section className="card space-y-3 p-4">
-      <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">
-        <div className="seg" role="group" aria-label="Cấp HSK">
-          {levels.map((l) => (
-            <button key={l} type="button" aria-pressed={l === level} onClick={() => onLevel(l)} className="seg-item">
-              HSK {l}
-            </button>
-          ))}
-        </div>
+      {/* Đủ 6 cấp trong khung hẹp: nút chia đều chiều ngang, không phải cuộn ngang. */}
+      <div className="seg flex w-full" role="group" aria-label="Cấp HSK">
+        {levels.map((l) => (
+          <button
+            key={l}
+            type="button"
+            aria-pressed={l === level}
+            onClick={() => onLevel(l)}
+            className="seg-item flex-1 px-0 text-xs"
+            title={`HSK ${l}`}
+          >
+            HSK {l}
+          </button>
+        ))}
       </div>
       <ol className="space-y-1">
         {listed.map((u) => {

@@ -17,6 +17,7 @@ import { buildDict } from "../src/services/question-gen";
 import {
   ensureTodaySession,
   itemState,
+  loadNewWords,
   makeupAllocation,
   mondayOf,
   withGrammarBlocks,
@@ -587,6 +588,27 @@ describe("ngữ pháp trong bài hằng ngày", () => {
     ]);
     expect(detail.grammar[0]!.grammar.examples).toHaveLength(2);
     expect((await call("GET", "/api/units/999999", undefined, cookie)).status).toBe(404);
+  });
+});
+
+describe("loadNewWords", () => {
+  it("lộ trình dài (> 100 Unit, vd tới HSK 6) không vượt giới hạn tham số D1, giữ thứ tự Unit", async () => {
+    const { userId } = await register();
+    // 120 Unit giả (không có từ) đứng trước Unit thật: Unit thật nằm ở lô thứ hai.
+    const units = [...ids(800000, 120), UNIT_ID].map((unitId) => ({
+      unitId,
+      code: `X${unitId}`,
+      level: 6,
+      title: "x",
+      kind: "main" as const,
+      newWords: 0,
+      grammar: 0,
+    }));
+    const path = { units } as unknown as Parameters<typeof loadNewWords>[2];
+    const all = await loadNewWords(env.DB, userId, path, Number.MAX_SAFE_INTEGER);
+    expect(all.map((w) => w.wordId)).toEqual(WORDS.map(([id]) => id));
+    expect(all.every((w) => w.unitId === UNIT_ID)).toBe(true);
+    expect(await loadNewWords(env.DB, userId, path, 3)).toHaveLength(3);
   });
 });
 

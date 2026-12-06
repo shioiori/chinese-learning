@@ -1,6 +1,6 @@
 // Giai đoạn 6: sinh bài tập hằng ngày theo lộ trình. PLAN.md mục 7.
 // planItems() là hàm thuần (dễ test); ensureTodaySession() nạp dữ liệu và ghi daily_sessions.
-import { MAKEUP_FREE_DAYS_PER_WEEK, type ExerciseType, type PlanItemType } from "@cl/shared";
+import { MAX_HSK_LEVEL, MAKEUP_FREE_DAYS_PER_WEEK, type ExerciseType, type PlanItemType } from "@cl/shared";
 import type { PathJson } from "./path-builder";
 import { pickFillBlankForWords, pickReorderIds } from "./question-bank";
 import { reviewFocusWords } from "./review-units";
@@ -280,36 +280,39 @@ export async function loadPath(db: D1Database, userId: number) {
     .first<{ path_json: string; daily_new_quota: number; daily_minutes: number; current_unit_id: number | null }>();
 }
 
-/** Từ mới theo thứ tự các Unit trong lộ trình: chưa có thẻ recog và chưa ở trạng thái đã biết. */
+/** D1 giới hạn số tham số mỗi câu lệnh (100): truy vấn Unit theo lô. */
+const UNIT_CHUNK = 90;
+
+/**
+ * Từ mới theo thứ tự các Unit trong lộ trình: chưa có thẻ recog và chưa ở trạng thái đã biết.
+ * Lấy theo lô Unit (lộ trình tới HSK 6 có ~127 Unit, vượt giới hạn tham số của D1), dừng khi đủ `limit` từ.
+ */
 export async function loadNewWords(db: D1Database, userId: number, path: PathJson, limit: number) {
   const unitIds = path.units.map((u) => u.unitId);
-  if (unitIds.length === 0 || limit <= 0) return [] as { wordId: number; unitId: number }[];
-  const { results } = await db
-    .prepare(
-      `SELECT ui.item_id AS word_id, ui.unit_id
-       FROM unit_items ui
-       WHERE ui.item_type = 'word' AND ui.unit_id IN (${unitIds.map(() => "?").join(",")})
-         AND NOT EXISTS (SELECT 1 FROM srs_cards c WHERE c.user_id = ? AND c.item_type = 'word' AND c.item_id = ui.item_id AND c.skill = 'recog')
-         AND NOT EXISTS (SELECT 1 FROM user_items x WHERE x.user_id = ? AND x.item_type = 'word' AND x.item_id = ui.item_id
-                         AND x.status IN ('known', 'probably_known', 'mastered'))`,
-    )
-    .bind(...unitIds, userId, userId)
-    .all<{ word_id: number; unit_id: number }>();
+  const out: { wordId: number; unitId: number }[] = [];
+  if (unitIds.length === 0 || limit <= 0) return out;
   const rank = new Map(unitIds.map((id, i) => [id, i]));
-  // Sắp theo thứ tự Unit trong lộ trình; trong Unit giữ thứ tự order_no (chưa có thì theo id).
-  const order = await db
-    .prepare(`SELECT unit_id, item_id, order_no FROM unit_items WHERE item_type = 'word' AND unit_id IN (${unitIds.map(() => "?").join(",")})`)
-    .bind(...unitIds)
-    .all<{ unit_id: number; item_id: number; order_no: number }>();
-  const orderNo = new Map(order.results.map((r) => [`${r.unit_id}-${r.item_id}`, r.order_no]));
-  return results
-    .map((r) => ({ wordId: r.word_id, unitId: r.unit_id }))
-    .sort(
+  for (let i = 0; i < unitIds.length && out.length < limit; i += UNIT_CHUNK) {
+    const part = unitIds.slice(i, i + UNIT_CHUNK);
+    const { results } = await db
+      .prepare(
+        `SELECT ui.item_id AS word_id, ui.unit_id, ui.order_no
+         FROM unit_items ui
+         WHERE ui.item_type = 'word' AND ui.unit_id IN (${part.map(() => "?").join(",")})
+           AND NOT EXISTS (SELECT 1 FROM srs_cards c WHERE c.user_id = ? AND c.item_type = 'word' AND c.item_id = ui.item_id AND c.skill = 'recog')
+           AND NOT EXISTS (SELECT 1 FROM user_items x WHERE x.user_id = ? AND x.item_type = 'word' AND x.item_id = ui.item_id
+                           AND x.status IN ('known', 'probably_known', 'mastered'))`,
+      )
+      .bind(...part, userId, userId)
+      .all<{ word_id: number; unit_id: number; order_no: number | null }>();
+    // Sắp theo thứ tự Unit trong lộ trình; trong Unit giữ thứ tự order_no (chưa có thì theo id).
+    results.sort(
       (a, b) =>
-        rank.get(a.unitId)! - rank.get(b.unitId)! ||
-        (orderNo.get(`${a.unitId}-${a.wordId}`) ?? 0) - (orderNo.get(`${b.unitId}-${b.wordId}`) ?? 0),
-    )
-    .slice(0, limit);
+        rank.get(a.unit_id)! - rank.get(b.unit_id)! || (a.order_no ?? 0) - (b.order_no ?? 0) || a.word_id - b.word_id,
+    );
+    for (const r of results) out.push({ wordId: r.word_id, unitId: r.unit_id });
+  }
+  return out.slice(0, limit);
 }
 
 /** Dạng bài có accuracy thấp nhất trong 7 ngày qua (cần ≥ MIN_ATTEMPTS_FOR_WEAK lượt). */
@@ -387,7 +390,7 @@ export async function generatePlan(
   // Cấp câu sắp xếp: cấp của Unit đang học (theo từ mới đầu tiên), chưa có thì trình độ tổng.
   const unitId = newWords[0]?.unitId ?? row.current_unit_id;
   const unitLevel = path.units.find((u) => u.unitId === unitId)?.level;
-  const level = Math.min(5, Math.max(1, unitLevel ?? overall?.overall_level ?? 1));
+  const level = Math.min(MAX_HSK_LEVEL, Math.max(1, unitLevel ?? overall?.overall_level ?? 1));
   const due = dueRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill }));
   const upcoming = upcomingRes.results.map((r) => ({ wordId: r.item_id, skill: r.skill }));
   const recogWords = [...due, ...upcoming].filter((d) => d.skill === "recog").map((d) => d.wordId);

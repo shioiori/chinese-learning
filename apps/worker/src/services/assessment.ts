@@ -4,6 +4,7 @@
 // - Không ghi attempts, không đổi lịch FSRS: bài kiểm tra chỉ đo, không thay bài hằng ngày.
 // Hàm dựng đề / chấm điểm / quyết định đổi cấp là hàm thuần (nhận `rand`) để test.
 import {
+  MAX_HSK_LEVEL,
   MOCK_DOWN_RATIO,
   MOCK_EVERY_UNITS,
   MOCK_UP_RATIO,
@@ -214,7 +215,7 @@ export function exampleReorder(ex: ExampleRow, dict: Dict, rand: Rand): PlanQues
   while (chars.length > 0 && isPunct(chars[chars.length - 1]!)) chars.pop();
   const core = chars.join("");
   if ([...core].some((ch) => isPunct(ch) || /[\s,.!?;:"'“”‘’()（）：；]/.test(ch))) return null;
-  const words = segment(core, dict, 5);
+  const words = segment(core, dict, MAX_HSK_LEVEL);
   if (!words) return null;
   const chunks = [...words];
   while (chunks.length > MAX_CHUNKS) {

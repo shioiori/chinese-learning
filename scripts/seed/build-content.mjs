@@ -1,9 +1,9 @@
 // Kiểm tra + sinh SQL seed cho nội dung giai đoạn 3b: ngữ pháp, Unit, chữ Hán theo cấp, bộ đề placement.
 //
 // Nội dung soạn tay trong scripts/seed/content/:
-//   grammar-hsk{1..5}.json    điểm ngữ pháp + câu ví dụ
-//   units-hsk{1..5}.json      Unit theo chủ đề (danh sách từ + mã ngữ pháp)
-//   placement-hsk{1..5}.json  bộ đề placement cố định
+//   grammar-hsk{1..6}.json    điểm ngữ pháp + câu ví dụ
+//   units-hsk{1..6}.json      Unit theo chủ đề (danh sách từ + mã ngữ pháp)
+//   placement-hsk{1..6}.json  bộ đề placement cố định
 // Chữ Hán theo cấp được suy ra từ từ vựng (không có file riêng).
 //
 // Cách chạy (từ thư mục gốc repo):
@@ -25,7 +25,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(HERE, ".cache");
 const CONTENT = path.join(HERE, "content");
 const OUT = path.join(HERE, "out");
-const LEVELS = [1, 2, 3, 4, 5];
+const LEVELS = [1, 2, 3, 4, 5, 6];
 
 const args = process.argv.slice(2);
 const CHECK_ONLY = args.includes("--check");
@@ -39,17 +39,37 @@ const HAN_RE = /\p{Script=Han}/u;
 const PUNCT_RE = /[\s，。？！、；：“”‘’（）《》…—,.?!;:'"()·\-_]/u;
 
 // ---------------------------------------------------------------- từ vựng
+/** Cấp theo đại cương 11/2025 của mọi dạng trong mục gộp ("没（有）" → 没, 没有; "爸爸｜爸" → 爸爸, 爸). */
+function syllabusForms() {
+  const p = path.join(CACHE, "syllabus-2025.txt");
+  const map = new Map();
+  if (!fs.existsSync(p)) return map;
+  for (const line of fs.readFileSync(p, "utf8").split(/\r?\n/)) {
+    const [, lvRaw, wordRaw] = line.split("\t");
+    if (!wordRaw) continue;
+    const level = lvRaw.startsWith("7") ? 7 : Number(lvRaw[0]);
+    for (const w of wordRaw.split("｜")) {
+      for (const hz of [w.replace(/（[^）]*）|\d/g, ""), w.replace(/[（）\d]/g, "")]) {
+        if (hz && !(map.get(hz) <= level)) map.set(hz, level);
+      }
+    }
+  }
+  return map;
+}
+
 function loadWords() {
   const p = path.join(CACHE, "complete.json");
   if (!fs.existsSync(p)) throw new Error("Thiếu scripts/seed/.cache/complete.json. Chạy `npm run seed:build` trước.");
   const data = JSON.parse(fs.readFileSync(p, "utf8"));
+  const syl = syllabusForms();
   const dict = new Map(); // hanzi → cấp (1–6, 7 = cấp 7–9, 99 = ngoài đại cương)
-  const words = []; // cấp 1–5
+  const words = []; // cấp 1–6
   for (const w of data) {
     const l = w.level.find((x) => x.startsWith("newest-"));
-    const level = l ? Number(l.slice(7)) : 99;
+    // Như build-words.mjs: dạng còn lại của mục gộp ("没（有）" → 没) lấy cấp theo đại cương.
+    const level = l ? Number(l.slice(7)) : (syl.get(w.simplified) ?? 99);
     if (!dict.has(w.simplified) || dict.get(w.simplified) > level) dict.set(w.simplified, level);
-    if (level <= 5) words.push({ hanzi: w.simplified, level, freq: typeof w.frequency === "number" ? w.frequency : 1e9 });
+    if (level <= 6) words.push({ hanzi: w.simplified, level, freq: typeof w.frequency === "number" ? w.frequency : 1e9 });
   }
   words.sort((a, b) => a.level - b.level || a.freq - b.freq);
   return { dict, words };
@@ -133,7 +153,7 @@ function checkGrammar(level, doc, ctx) {
   if (!Array.isArray(doc.points) || doc.points.length === 0) return err(file, `"points" rỗng`);
   doc.points.forEach((p, i) => {
     const where = `${file}#${p.code ?? i}`;
-    if (!/^G[1-5]-\d{3}$/.test(p.code ?? "") || !p.code.startsWith(`G${level}-`)) err(where, `code phải dạng G${level}-001`);
+    if (!/^G[1-6]-\d{3}$/.test(p.code ?? "") || !p.code.startsWith(`G${level}-`)) err(where, `code phải dạng G${level}-001`);
     if (ctx.grammarCodes.has(p.code)) err(where, "trùng code");
     ctx.grammarCodes.set(p.code, level);
     for (const f of ["title", "structure", "explanation_vi"]) if (!nonEmpty(p[f])) err(where, `thiếu ${f}`);
@@ -161,7 +181,7 @@ function checkUnits(level, doc, ctx, grammarDoc) {
   const seenGrammar = new Map();
   doc.units.forEach((u, i) => {
     const where = `${file}#${u.code ?? i}`;
-    if (!/^U[1-5]-\d{2}$/.test(u.code ?? "") || !u.code.startsWith(`U${level}-`)) err(where, `code phải dạng U${level}-01`);
+    if (!/^U[1-6]-\d{2}$/.test(u.code ?? "") || !u.code.startsWith(`U${level}-`)) err(where, `code phải dạng U${level}-01`);
     if (ctx.unitCodes.has(u.code)) err(where, "trùng code");
     ctx.unitCodes.add(u.code);
     for (const f of ["title", "topic"]) if (!nonEmpty(u[f])) err(where, `thiếu ${f}`);

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { DAILY_MINUTES_OPTIONS, type DailyMinutesOption, type LearningPath, type OnboardingResult } from "@cl/shared";
+import { HSK_LEVELS, DAILY_MINUTES_OPTIONS, type DailyMinutesOption, type LearningPath, type OnboardingResult } from "@cl/shared";
 import { useState } from "react";
 import { FormError } from "../../components/form";
 import { api } from "../../lib/api";
@@ -34,7 +34,7 @@ function AdjustForm({ p, justSaved, onSaved }: { p: LearningPath; justSaved: boo
       </p>
       <div className="space-y-2">
         <p className="text-sm font-medium">Mục tiêu</p>
-        <Choices options={[1, 2, 3, 4, 5]} value={target} onChange={setTarget} label={(v) => `HSK ${v}`} />
+        <Choices options={[...HSK_LEVELS]} value={target} onChange={setTarget} label={(v) => `HSK ${v}`} />
       </div>
       <div className="space-y-2">
         <p className="text-sm font-medium">Ngày thi</p>

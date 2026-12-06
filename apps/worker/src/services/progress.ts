@@ -1,5 +1,5 @@
 // Giai đoạn 8: số liệu Dashboard tiến độ. PLAN.md mục 8.
-import { ACCURACY_TYPES, SKILL_KEYS, type ProgressResponse } from "@cl/shared";
+import { HSK_LEVELS, ACCURACY_TYPES, SKILL_KEYS, type ProgressResponse } from "@cl/shared";
 import { recentCalibration, vnDayStart, weekdayOf } from "./calibration";
 import { notifyIssue } from "./notify";
 import { addDays, daysBetween, type PathJson } from "./path-builder";
@@ -42,7 +42,7 @@ export function vocabLevel(known: Record<number, number>, total: Record<number, 
   let level = 0;
   let k = 0;
   let t = 0;
-  for (let l = 1; l <= 5; l++) {
+  for (const l of HSK_LEVELS) {
     k += known[l] ?? 0;
     t += total[l] ?? 0;
     if (t > 0 && k / t >= VOCAB_LEVEL_RATIO) level = l;
@@ -121,7 +121,7 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
   const total: Record<number, number> = {};
   for (const r of totals!.results as { level: number; n: number }[]) total[r.level] = r.n;
   const per: Record<number, { learning: number; known: number; mastered: number }> = {};
-  for (let l = 1; l <= 5; l++) per[l] = { learning: 0, known: 0, mastered: 0 };
+  for (const l of HSK_LEVELS) per[l] = { learning: 0, known: 0, mastered: 0 };
   for (const r of items!.results as { level: number; status: string; n: number }[]) {
     const p = per[r.level];
     if (!p) continue;
@@ -129,7 +129,7 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
     else if (r.status === "known" || r.status === "probably_known") p.known += r.n;
     else p.learning += r.n;
   }
-  const levels = [1, 2, 3, 4, 5].map((l) => ({ level: l, total: total[l] ?? 0, ...per[l]! }));
+  const levels = HSK_LEVELS.map((l) => ({ level: l, total: total[l] ?? 0, ...per[l]! }));
 
   // Độ chính xác
   const accMap = new Map<string, { d7: { answered: number; correct: number }; d30: { answered: number; correct: number } }>();

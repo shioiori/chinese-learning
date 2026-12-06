@@ -1,8 +1,9 @@
+import { MAX_HSK_LEVEL } from "@cl/shared";
 import { State, createEmptyCard, type Card } from "ts-fsrs";
 import { serializeCard } from "./srs";
 
 // Giai đoạn 5, phần B: bài kiểm tra thích ứng. PLAN.md mục 5.2, 5.3.
-// - Mỗi kỹ năng có "bậc thang" riêng, bắt đầu ở cấp tự đánh giá; đúng thì lên 1 cấp, sai thì xuống 1 cấp (1..5).
+// - Mỗi kỹ năng có "bậc thang" riêng, bắt đầu ở cấp tự đánh giá; đúng thì lên 1 cấp, sai thì xuống 1 cấp (1..cấp cao nhất).
 // - 32 câu, xen kẽ: từ vựng 10, nghe 8, ngữ pháp 8, đọc 6.
 // - Trình độ của kỹ năng = cấp cao nhất có tỉ lệ đúng ≥ 60%. Trình độ tổng = min(từ vựng, ngữ pháp).
 // Trạng thái bậc thang không lưu riêng mà suy lại từ placement_attempts (nên tạm dừng / làm tiếp không mất gì).
@@ -15,7 +16,7 @@ export const QUOTAS: Record<PlacementSkill, number> = { vocab: 10, listening: 8,
 export const TOTAL_QUESTIONS = SKILLS.reduce((s, k) => s + QUOTAS[k], 0);
 export const PASS_RATE = 0.6;
 export const MIN_LEVEL = 1;
-export const MAX_LEVEL = 5;
+export const MAX_LEVEL = MAX_HSK_LEVEL;
 
 export type QuestionRow = {
   id: number;

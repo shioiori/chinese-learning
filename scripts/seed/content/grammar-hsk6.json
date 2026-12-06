@@ -1,0 +1,1500 @@
+{
+  "level": 6,
+  "points": [
+    {
+      "code": "G6-001",
+      "category": "Đại từ",
+      "title": "Đại từ 何 (gì, sao — văn viết)",
+      "structure": "为何 (vì sao)；如何 (thế nào)；有何 + danh từ (có … gì)",
+      "explanation_vi": "何 là đại từ nghi vấn gốc văn ngôn, nghĩa 'gì, sao, nào', dùng trong văn viết hoặc lời nói trang trọng: 为何 = 为什么, 如何 = 怎么 / 怎么样, 有何 = 有什么.",
+      "examples": [
+        {
+          "zh": "他为何突然决定离开公司？",
+          "pinyin": "Tā wèihé tūrán juédìng líkāi gōngsī?",
+          "vi": "Vì sao anh ấy đột nhiên quyết định rời công ty?"
+        },
+        {
+          "zh": "这个问题应该如何解决，大家还没有统一的意见。",
+          "pinyin": "Zhège wèntí yīnggāi rúhé jiějué, dàjiā hái méiyǒu tǒngyī de yìjiàn.",
+          "vi": "Vấn đề này nên giải quyết thế nào, mọi người vẫn chưa thống nhất ý kiến."
+        },
+        {
+          "zh": "你对这个计划有何看法？",
+          "pinyin": "Nǐ duì zhège jìhuà yǒu hé kànfǎ?",
+          "vi": "Bạn có nhận xét gì về kế hoạch này?"
+        }
+      ]
+    },
+    {
+      "code": "G6-002",
+      "category": "Đại từ",
+      "title": "Đại từ 人家 (người ta / tôi)",
+      "structure": "人家 + động từ (= người khác)；人家 + tên người；人家 = 我 (khẩu ngữ)",
+      "explanation_vi": "人家 chỉ người khác ngoài người nói và người nghe ('người ta'), có thể đứng trước tên người đã nhắc tới. Trong khẩu ngữ, 人家 còn dùng để tự chỉ mình (= 我), mang sắc thái hờn dỗi, thân mật.",
+      "examples": [
+        {
+          "zh": "人家都已经到了，我们也快走吧。",
+          "pinyin": "Rénjia dōu yǐjīng dào le, wǒmen yě kuài zǒu ba.",
+          "vi": "Người ta đến cả rồi, chúng ta cũng đi nhanh lên thôi."
+        },
+        {
+          "zh": "你看人家小王，每天都坚持跑步。",
+          "pinyin": "Nǐ kàn rénjia Xiǎo Wáng, měi tiān dōu jiānchí pǎobù.",
+          "vi": "Bạn xem người ta Tiểu Vương kìa, ngày nào cũng kiên trì chạy bộ."
+        },
+        {
+          "zh": "人家等了你半天，你怎么才来？",
+          "pinyin": "Rénjia děng le nǐ bàntiān, nǐ zěnme cái lái?",
+          "vi": "Người ta (em) đợi anh mãi, sao giờ anh mới đến?"
+        }
+      ]
+    },
+    {
+      "code": "G6-003",
+      "category": "Đại từ",
+      "title": "Đại từ 其余 (phần còn lại)",
+      "structure": "…，其余 (的) + danh từ / 其余的 + động từ",
+      "explanation_vi": "其余 chỉ những người, vật còn lại ngoài phần đã nhắc tới, hay dùng trong văn viết. Khác 其他 (khác), 其余 nhấn mạnh 'phần còn lại của một tổng thể'.",
+      "examples": [
+        {
+          "zh": "我们班有三个同学请假了，其余的人都来了。",
+          "pinyin": "Wǒmen bān yǒu sān ge tóngxué qǐngjià le, qíyú de rén dōu lái le.",
+          "vi": "Lớp chúng tôi có ba bạn xin nghỉ, những người còn lại đều đến."
+        },
+        {
+          "zh": "这些钱我用来买书，其余的都存起来。",
+          "pinyin": "Zhèxiē qián wǒ yònglái mǎi shū, qíyú de dōu cún qǐlai.",
+          "vi": "Số tiền này tôi dùng để mua sách, phần còn lại thì để dành hết."
+        }
+      ]
+    },
+    {
+      "code": "G6-004",
+      "category": "Đại từ",
+      "title": "Đại từ nghi vấn hô ứng: 什么 … 什么 / 谁 … 谁",
+      "structure": "V + 什么 / 哪儿 / 谁，(就) + V + 什么 / 哪儿 / 谁",
+      "explanation_vi": "Cùng một đại từ nghi vấn đứng ở hai vế, chỉ cùng một đối tượng bất kỳ: 'muốn … gì thì … nấy', 'ai … thì người đó …'. Vế sau thường có 就.",
+      "examples": [
+        {
+          "zh": "你想吃什么就点什么，今天我请客。",
+          "pinyin": "Nǐ xiǎng chī shénme jiù diǎn shénme, jīntiān wǒ qǐngkè.",
+          "vi": "Bạn muốn ăn gì thì gọi nấy, hôm nay tôi mời."
+        },
+        {
+          "zh": "谁先到谁买票。",
+          "pinyin": "Shéi xiān dào shéi mǎi piào.",
+          "vi": "Ai đến trước thì người đó mua vé."
+        },
+        {
+          "zh": "哪儿便宜我们就去哪儿买。",
+          "pinyin": "Nǎr piányi wǒmen jiù qù nǎr mǎi.",
+          "vi": "Chỗ nào rẻ thì chúng ta đến chỗ đó mua."
+        }
+      ]
+    },
+    {
+      "code": "G6-005",
+      "category": "Lượng từ",
+      "title": "Lượng từ 番 (phen, lượt)",
+      "structure": "一番 + danh từ trừu tượng (努力 / 话)；V + 了一番",
+      "explanation_vi": "番 dùng cho hành động tốn công sức, thời gian (一番努力, 研究了一番) hoặc cho lời nói, tấm lòng (一番话, 一番心意). Thường chỉ đi với số từ 一, sắc thái văn viết.",
+      "examples": [
+        {
+          "zh": "经过一番努力，他终于考上了研究生。",
+          "pinyin": "Jīngguò yì fān nǔlì, tā zhōngyú kǎo shàng le yánjiūshēng.",
+          "vi": "Sau một phen nỗ lực, cuối cùng anh ấy đã thi đỗ cao học."
+        },
+        {
+          "zh": "他把房间认真打扫了一番。",
+          "pinyin": "Tā bǎ fángjiān rènzhēn dǎsǎo le yì fān.",
+          "vi": "Anh ấy dọn dẹp căn phòng một lượt thật kỹ."
+        },
+        {
+          "zh": "老师的一番鼓励让我很感动。",
+          "pinyin": "Lǎoshī de yì fān gǔlì ràng wǒ hěn gǎndòng.",
+          "vi": "Những lời động viên của thầy khiến tôi rất cảm động."
+        }
+      ],
+      "allow": [
+        "一番"
+      ]
+    },
+    {
+      "code": "G6-006",
+      "category": "Phó từ",
+      "title": "Phó từ 一向 (xưa nay vẫn)",
+      "structure": "一向 + động từ / tính từ",
+      "explanation_vi": "一向 chỉ thói quen, tính cách hay tình trạng không đổi từ trước đến nay. Khác 一直 (liên tục trong một khoảng thời gian cụ thể), 一向 nhấn mạnh tính lâu dài, ổn định.",
+      "examples": [
+        {
+          "zh": "他一向很守时，今天怎么还没有来？",
+          "pinyin": "Tā yíxiàng hěn shǒushí, jīntiān zěnme hái méiyǒu lái?",
+          "vi": "Anh ấy xưa nay rất đúng giờ, sao hôm nay vẫn chưa đến?"
+        },
+        {
+          "zh": "我们公司一向重视产品的质量。",
+          "pinyin": "Wǒmen gōngsī yíxiàng zhòngshì chǎnpǐn de zhìliàng.",
+          "vi": "Công ty chúng tôi xưa nay luôn coi trọng chất lượng sản phẩm."
+        }
+      ]
+    },
+    {
+      "code": "G6-007",
+      "category": "Phó từ",
+      "title": "Phó từ 从未 (chưa từng)",
+      "structure": "从未 + động từ (+ 过)",
+      "explanation_vi": "从未 = 从来没有, dùng trong văn viết, nhấn mạnh từ trước đến nay việc đó chưa hề xảy ra.",
+      "examples": [
+        {
+          "zh": "这种情况我从未遇到过。",
+          "pinyin": "Zhè zhǒng qíngkuàng wǒ cóngwèi yùdào guo.",
+          "vi": "Tình huống này tôi chưa từng gặp."
+        },
+        {
+          "zh": "他工作十年，从未迟到过一次。",
+          "pinyin": "Tā gōngzuò shí nián, cóngwèi chídào guo yí cì.",
+          "vi": "Anh ấy làm việc mười năm, chưa từng đi muộn lần nào."
+        }
+      ]
+    },
+    {
+      "code": "G6-008",
+      "category": "Phó từ",
+      "title": "Phó từ 未 (chưa — văn viết)",
+      "structure": "未 + động từ / tính từ (= 没有)",
+      "explanation_vi": "未 là từ phủ định văn viết, tương đương 没(有), hay gặp trong thông báo, báo chí, văn bản: 未完成, 未成年.",
+      "examples": [
+        {
+          "zh": "这项工作至今未完成。",
+          "pinyin": "Zhè xiàng gōngzuò zhìjīn wèi wánchéng.",
+          "vi": "Công việc này đến nay vẫn chưa hoàn thành."
+        },
+        {
+          "zh": "他的病还未完全好，不能去上班。",
+          "pinyin": "Tā de bìng hái wèi wánquán hǎo, bù néng qù shàngbān.",
+          "vi": "Bệnh của anh ấy chưa khỏi hẳn, chưa thể đi làm."
+        }
+      ]
+    },
+    {
+      "code": "G6-009",
+      "category": "Phó từ",
+      "title": "Phó từ 未必 (chưa chắc)",
+      "structure": "未必 + động từ / tính từ",
+      "explanation_vi": "未必 = 不一定, phủ định một cách nhẹ nhàng, thể hiện sự nghi ngờ: điều đó chưa chắc đã đúng.",
+      "examples": [
+        {
+          "zh": "贵的东西未必就好。",
+          "pinyin": "Guì de dōngxi wèibì jiù hǎo.",
+          "vi": "Đồ đắt chưa chắc đã tốt."
+        },
+        {
+          "zh": "他说的未必是事实。",
+          "pinyin": "Tā shuō de wèibì shì shìshí.",
+          "vi": "Điều anh ấy nói chưa chắc là sự thật."
+        },
+        {
+          "zh": "这次考试很难，大家未必都能通过。",
+          "pinyin": "Zhè cì kǎoshì hěn nán, dàjiā wèibì dōu néng tōngguò.",
+          "vi": "Kỳ thi lần này rất khó, chưa chắc mọi người đều qua được."
+        }
+      ]
+    },
+    {
+      "code": "G6-010",
+      "category": "Phó từ",
+      "title": "Phó từ 不时 (chốc chốc, thỉnh thoảng lại)",
+      "structure": "不时 (+ 地) + động từ",
+      "explanation_vi": "不时 chỉ hành động lặp lại nhiều lần, cách quãng trong một thời gian ngắn: 'chốc chốc lại'. Sắc thái văn viết; khác 偶尔 (rất ít khi).",
+      "examples": [
+        {
+          "zh": "他一边开会，一边不时地看手机。",
+          "pinyin": "Tā yìbiān kāihuì, yìbiān bùshí de kàn shǒujī.",
+          "vi": "Anh ấy vừa họp vừa chốc chốc lại xem điện thoại."
+        },
+        {
+          "zh": "窗外不时有汽车开过。",
+          "pinyin": "Chuāng wài bùshí yǒu qìchē kāi guò.",
+          "vi": "Ngoài cửa sổ chốc chốc lại có ô tô chạy qua."
+        }
+      ]
+    },
+    {
+      "code": "G6-011",
+      "category": "Phó từ",
+      "title": "Phó từ 一再 / 再三 (hết lần này đến lần khác)",
+      "structure": "一再 + động từ；再三 + động từ / động từ + 再三",
+      "explanation_vi": "Cả hai chỉ hành động lặp đi lặp lại nhiều lần, hay đi với 提醒, 强调, 要求, 考虑. 一再 chỉ đứng trước động từ; 再三 đứng được sau động từ (考虑再三).",
+      "examples": [
+        {
+          "zh": "医生一再提醒他少喝酒。",
+          "pinyin": "Yīshēng yízài tíxǐng tā shǎo hē jiǔ.",
+          "vi": "Bác sĩ nhắc đi nhắc lại anh ấy uống ít rượu thôi."
+        },
+        {
+          "zh": "考虑再三，她还是决定出国留学。",
+          "pinyin": "Kǎolǜ zàisān, tā háishi juédìng chūguó liúxué.",
+          "vi": "Suy nghĩ đi suy nghĩ lại, cô ấy vẫn quyết định đi du học."
+        },
+        {
+          "zh": "老师再三强调，考试时不能用手机。",
+          "pinyin": "Lǎoshī zàisān qiángdiào, kǎoshì shí bù néng yòng shǒujī.",
+          "vi": "Thầy giáo nhấn mạnh nhiều lần rằng khi thi không được dùng điện thoại."
+        }
+      ]
+    },
+    {
+      "code": "G6-012",
+      "category": "Phó từ",
+      "title": "Phó từ 接连 (liên tiếp)",
+      "structure": "接连 + động từ (+ số lượng)",
+      "explanation_vi": "接连 chỉ sự việc xảy ra nối tiếp nhau không ngắt quãng, thường đi kèm số lượng: 接连三天, 接连几次.",
+      "examples": [
+        {
+          "zh": "这个星期接连下了五天雨。",
+          "pinyin": "Zhège xīngqī jiēlián xià le wǔ tiān yǔ.",
+          "vi": "Tuần này mưa liền năm ngày."
+        },
+        {
+          "zh": "他接连打了几个电话，都没有人接。",
+          "pinyin": "Tā jiēlián dǎ le jǐ ge diànhuà, dōu méiyǒu rén jiē.",
+          "vi": "Anh ấy gọi liên tiếp mấy cuộc điện thoại, đều không ai nghe."
+        }
+      ]
+    },
+    {
+      "code": "G6-013",
+      "category": "Phó từ",
+      "title": "Phó từ 顿时 (ngay tức khắc, bỗng chốc)",
+      "structure": "(sự việc xảy ra)，顿时 + thay đổi / kết quả",
+      "explanation_vi": "顿时 chỉ một thay đổi xảy ra ngay lập tức do sự việc trước đó gây ra; chỉ dùng khi kể việc đã xảy ra, sắc thái văn viết. Khác 立刻 (dùng được cho mệnh lệnh, việc sắp làm).",
+      "examples": [
+        {
+          "zh": "得知这个好消息，大家顿时高兴起来。",
+          "pinyin": "Dézhī zhège hǎo xiāoxi, dàjiā dùnshí gāoxìng qǐlai.",
+          "vi": "Biết được tin vui này, mọi người lập tức vui hẳn lên."
+        },
+        {
+          "zh": "灯一关，房间里顿时安静了。",
+          "pinyin": "Dēng yì guān, fángjiān lǐ dùnshí ānjìng le.",
+          "vi": "Đèn vừa tắt, trong phòng bỗng chốc yên lặng."
+        }
+      ]
+    },
+    {
+      "code": "G6-014",
+      "category": "Phó từ",
+      "title": "Phó từ 一时 (nhất thời, trong chốc lát)",
+      "structure": "一时 + động từ / tính từ；一时 + 想不起来 / 说不清",
+      "explanation_vi": "一时 chỉ một khoảng thời gian ngắn, tạm thời. Hay dùng với dạng phủ định để nói ngay lúc đó không làm được việc gì (一时想不起来), hoặc làm định ngữ (一时的失败).",
+      "examples": [
+        {
+          "zh": "他的名字我一时想不起来了。",
+          "pinyin": "Tā de míngzi wǒ yìshí xiǎng bu qǐlai le.",
+          "vi": "Tên anh ấy tôi nhất thời không nhớ ra."
+        },
+        {
+          "zh": "你别因为一时的失败就放弃。",
+          "pinyin": "Nǐ bié yīnwèi yìshí de shībài jiù fàngqì.",
+          "vi": "Bạn đừng vì thất bại nhất thời mà bỏ cuộc."
+        }
+      ]
+    },
+    {
+      "code": "G6-015",
+      "category": "Phó từ",
+      "title": "Phó từ 日益 (ngày càng)",
+      "structure": "日益 + tính từ / động từ hai âm tiết",
+      "explanation_vi": "日益 = 一天比一天 / 越来越, dùng trong văn viết, thường đi với từ hai âm tiết: 日益严重, 日益增加.",
+      "examples": [
+        {
+          "zh": "城市的交通问题日益严重。",
+          "pinyin": "Chéngshì de jiāotōng wèntí rìyì yánzhòng.",
+          "vi": "Vấn đề giao thông của thành phố ngày càng nghiêm trọng."
+        },
+        {
+          "zh": "两国之间的交流日益增加。",
+          "pinyin": "Liǎng guó zhījiān de jiāoliú rìyì zēngjiā.",
+          "vi": "Giao lưu giữa hai nước ngày càng tăng."
+        }
+      ]
+    },
+    {
+      "code": "G6-016",
+      "category": "Phó từ",
+      "title": "Phó từ 极为 (hết sức, vô cùng)",
+      "structure": "极为 + tính từ / động từ tâm lý hai âm tiết",
+      "explanation_vi": "极为 = 非常 / 极其, sắc thái văn viết, thường đi với từ hai âm tiết: 极为重要, 极为满意.",
+      "examples": [
+        {
+          "zh": "这次会议对公司的发展极为重要。",
+          "pinyin": "Zhè cì huìyì duì gōngsī de fāzhǎn jíwéi zhòngyào.",
+          "vi": "Cuộc họp lần này cực kỳ quan trọng đối với sự phát triển của công ty."
+        },
+        {
+          "zh": "顾客对这里的服务极为满意。",
+          "pinyin": "Gùkè duì zhèlǐ de fúwù jíwéi mǎnyì.",
+          "vi": "Khách hàng vô cùng hài lòng với dịch vụ ở đây."
+        }
+      ]
+    },
+    {
+      "code": "G6-017",
+      "category": "Phó từ",
+      "title": "Phó từ 一律 (nhất loạt, đều … cả)",
+      "structure": "(chủ ngữ) + 一律 + động từ / tính từ",
+      "explanation_vi": "一律 chỉ tất cả như nhau, không có ngoại lệ, thường dùng trong quy định, thông báo: 一律免费, 一律不能.",
+      "examples": [
+        {
+          "zh": "六岁以下的儿童一律免费。",
+          "pinyin": "Liù suì yǐxià de értóng yílǜ miǎnfèi.",
+          "vi": "Trẻ em dưới sáu tuổi đều được miễn phí."
+        },
+        {
+          "zh": "考试时，手机一律不能带进教室。",
+          "pinyin": "Kǎoshì shí, shǒujī yílǜ bù néng dài jìn jiàoshì.",
+          "vi": "Khi thi, điện thoại tuyệt đối không được mang vào phòng."
+        }
+      ]
+    },
+    {
+      "code": "G6-018",
+      "category": "Phó từ",
+      "title": "Phó từ 大都 (phần lớn, hầu hết)",
+      "structure": "(chủ ngữ) + 大都 + động từ / tính từ",
+      "explanation_vi": "大都 (dàdū) = 大多数 / 大部分, chỉ phần lớn người hoặc vật trong một nhóm, đứng trước động từ.",
+      "examples": [
+        {
+          "zh": "来参加活动的大都是年轻人。",
+          "pinyin": "Lái cānjiā huódòng de dàdū shì niánqīng rén.",
+          "vi": "Những người đến tham gia hoạt động phần lớn là người trẻ."
+        },
+        {
+          "zh": "这些书我大都看过了。",
+          "pinyin": "Zhèxiē shū wǒ dàdū kàn guo le.",
+          "vi": "Những cuốn sách này tôi hầu hết đã đọc rồi."
+        }
+      ]
+    },
+    {
+      "code": "G6-019",
+      "category": "Phó từ",
+      "title": "不止 (không chỉ, hơn)",
+      "structure": "不止 + số lượng；不止 + một đối tượng / 不止一次",
+      "explanation_vi": "不止 nghĩa là vượt quá một con số hay một phạm vi nào đó: 不止一次 = hơn một lần; 不止他一个人 = không chỉ mình anh ấy.",
+      "examples": [
+        {
+          "zh": "这个问题我已经说过不止一次了。",
+          "pinyin": "Zhège wèntí wǒ yǐjīng shuō guo bùzhǐ yí cì le.",
+          "vi": "Vấn đề này tôi đã nói không chỉ một lần rồi."
+        },
+        {
+          "zh": "这本书的价格不止一百块。",
+          "pinyin": "Zhè běn shū de jiàgé bùzhǐ yìbǎi kuài.",
+          "vi": "Giá cuốn sách này hơn một trăm tệ."
+        },
+        {
+          "zh": "不止他一个人，很多同学都有这种想法。",
+          "pinyin": "Bùzhǐ tā yí ge rén, hěn duō tóngxué dōu yǒu zhè zhǒng xiǎngfǎ.",
+          "vi": "Không chỉ mình anh ấy, nhiều bạn học cũng có suy nghĩ này."
+        }
+      ]
+    },
+    {
+      "code": "G6-020",
+      "category": "Phó từ",
+      "title": "毫不 / 毫无 (hoàn toàn không / không hề có)",
+      "structure": "毫不 + động từ / tính từ hai âm tiết；毫无 + danh từ hai âm tiết",
+      "explanation_vi": "毫不 = 一点儿也不; 毫无 = 一点儿也没有. Dùng trong văn viết, theo sau thường là từ hai âm tiết: 毫不关心, 毫无意义.",
+      "examples": [
+        {
+          "zh": "他对别人的意见毫不关心。",
+          "pinyin": "Tā duì biérén de yìjiàn háobù guānxīn.",
+          "vi": "Anh ấy hoàn toàn không quan tâm đến ý kiến của người khác."
+        },
+        {
+          "zh": "这样做毫无意义。",
+          "pinyin": "Zhèyàng zuò háowú yìyì.",
+          "vi": "Làm như vậy chẳng có ý nghĩa gì cả."
+        },
+        {
+          "zh": "面对困难，她毫不害怕。",
+          "pinyin": "Miànduì kùnnan, tā háobù hàipà.",
+          "vi": "Đối mặt với khó khăn, cô ấy không hề sợ hãi."
+        }
+      ]
+    },
+    {
+      "code": "G6-021",
+      "category": "Phó từ",
+      "title": "难免 (khó tránh khỏi)",
+      "structure": "难免 + (会) + động từ；… 是难免的",
+      "explanation_vi": "难免 nói điều gì đó khó tránh khỏi trong hoàn cảnh nhất định. Có thể đứng trước động từ (难免会出错) hoặc làm vị ngữ (这是难免的).",
+      "examples": [
+        {
+          "zh": "刚开始工作，难免会出一些错。",
+          "pinyin": "Gāng kāishǐ gōngzuò, nánmiǎn huì chū yìxiē cuò.",
+          "vi": "Mới bắt đầu đi làm thì khó tránh khỏi mắc vài lỗi."
+        },
+        {
+          "zh": "在很多人面前表演，紧张是难免的。",
+          "pinyin": "Zài hěn duō rén miànqián biǎoyǎn, jǐnzhāng shì nánmiǎn de.",
+          "vi": "Biểu diễn trước nhiều người, hồi hộp là khó tránh khỏi."
+        }
+      ]
+    },
+    {
+      "code": "G6-022",
+      "category": "Phó từ",
+      "title": "Phó từ 不禁 (không kìm được, bất giác)",
+      "structure": "(chủ ngữ) + 不禁 + động từ (笑 / 哭 / 回忆 …)",
+      "explanation_vi": "不禁 chỉ hành động hoặc cảm xúc tự bật ra, không kìm lại được do bị tác động. Sắc thái văn viết, gần nghĩa 忍不住.",
+      "examples": [
+        {
+          "zh": "看着这张老照片，他不禁回忆起小时候的事。",
+          "pinyin": "Kànzhe zhè zhāng lǎo zhàopiàn, tā bùjīn huíyì qǐ xiǎo shíhou de shì.",
+          "vi": "Nhìn tấm ảnh cũ này, anh ấy bất giác nhớ lại chuyện hồi nhỏ."
+        },
+        {
+          "zh": "听了他的话，大家不禁笑了起来。",
+          "pinyin": "Tīng le tā de huà, dàjiā bùjīn xiào le qǐlai.",
+          "vi": "Nghe anh ấy nói, mọi người không nhịn được bật cười."
+        }
+      ]
+    },
+    {
+      "code": "G6-023",
+      "category": "Phó từ",
+      "title": "Phó từ 总算 (cuối cùng cũng; cũng coi như)",
+      "structure": "总算 + động từ (+ 了)",
+      "explanation_vi": "总算 có hai nghĩa: (1) sau thời gian dài chờ đợi, việc cuối cùng cũng xảy ra (gần 终于); (2) nhìn chung tạm được, 'cũng coi như là'.",
+      "examples": [
+        {
+          "zh": "等了一个小时，公交车总算来了。",
+          "pinyin": "Děng le yí ge xiǎoshí, gōngjiāochē zǒngsuàn lái le.",
+          "vi": "Đợi một tiếng đồng hồ, xe buýt cuối cùng cũng đến."
+        },
+        {
+          "zh": "房子虽然很小，但我们总算有了自己的家。",
+          "pinyin": "Fángzi suīrán hěn xiǎo, dàn wǒmen zǒngsuàn yǒu le zìjǐ de jiā.",
+          "vi": "Nhà tuy rất nhỏ, nhưng chúng tôi cũng coi như đã có một mái nhà của riêng mình."
+        }
+      ]
+    },
+    {
+      "code": "G6-024",
+      "category": "Phó từ",
+      "title": "Phó từ 明明 (rõ ràng là)",
+      "structure": "明明 + sự thật，(却 / 可是 / 为什么) + …",
+      "explanation_vi": "明明 nhấn mạnh một sự thật hiển nhiên; vế sau thường nói điều trái ngược với sự thật đó, thể hiện sự bất mãn hoặc khó hiểu.",
+      "examples": [
+        {
+          "zh": "你明明知道答案，为什么不说？",
+          "pinyin": "Nǐ míngmíng zhīdào dá'àn, wèishénme bù shuō?",
+          "vi": "Bạn rõ ràng biết đáp án, sao lại không nói?"
+        },
+        {
+          "zh": "他明明很累，却说自己一点儿也不累。",
+          "pinyin": "Tā míngmíng hěn lèi, què shuō zìjǐ yìdiǎnr yě bú lèi.",
+          "vi": "Anh ấy rõ ràng rất mệt mà lại nói mình chẳng mệt chút nào."
+        }
+      ]
+    },
+    {
+      "code": "G6-025",
+      "category": "Phó từ",
+      "title": "Phó từ 倒是 (thì lại; … thì có … nhưng)",
+      "structure": "A 倒是 + động từ / tính từ；A 倒是 A，(就是 / 可是) + B",
+      "explanation_vi": "倒是 có hai cách dùng: (1) chỉ điều trái với dự đoán: 'vậy mà lại'; (2) nhượng bộ, thừa nhận một mặt rồi chuyển ý: 好看倒是好看，就是太贵了. Còn dùng để thúc giục: 你倒是说话啊.",
+      "examples": [
+        {
+          "zh": "这家饭馆很小，菜倒是很好吃。",
+          "pinyin": "Zhè jiā fànguǎn hěn xiǎo, cài dàoshì hěn hǎochī.",
+          "vi": "Quán ăn này rất nhỏ, vậy mà món ăn lại rất ngon."
+        },
+        {
+          "zh": "这件衣服好看倒是好看，就是太贵了。",
+          "pinyin": "Zhè jiàn yīfu hǎokàn dàoshì hǎokàn, jiùshì tài guì le.",
+          "vi": "Bộ quần áo này đẹp thì có đẹp, chỉ là đắt quá."
+        },
+        {
+          "zh": "你说得倒是容易，做起来可不简单。",
+          "pinyin": "Nǐ shuō de dàoshì róngyì, zuò qǐlai kě bù jiǎndān.",
+          "vi": "Bạn nói thì dễ lắm, làm mới thấy chẳng đơn giản đâu."
+        }
+      ]
+    },
+    {
+      "code": "G6-026",
+      "category": "Phó từ",
+      "title": "Phó từ 恰恰 (đúng, chính là)",
+      "structure": "恰恰 + 是 / 相反 / 说明 …",
+      "explanation_vi": "恰恰 nhấn mạnh sự trùng khớp vừa đúng, hoặc kết quả hoàn toàn ngược với điều người ta nghĩ: 恰恰相反, 恰恰说明.",
+      "examples": [
+        {
+          "zh": "结果恰恰和大家想的相反，他并没有放弃。",
+          "pinyin": "Jiéguǒ qiàqià hé dàjiā xiǎng de xiāngfǎn, tā bìng méiyǒu fàngqì.",
+          "vi": "Kết quả lại hoàn toàn ngược với điều mọi người nghĩ, anh ấy không hề bỏ cuộc."
+        },
+        {
+          "zh": "你说的这一点，恰恰是我最担心的。",
+          "pinyin": "Nǐ shuō de zhè yì diǎn, qiàqià shì wǒ zuì dānxīn de.",
+          "vi": "Điểm bạn vừa nói chính là điều tôi lo nhất."
+        }
+      ]
+    },
+    {
+      "code": "G6-027",
+      "category": "Phó từ",
+      "title": "多亏 (may nhờ có)",
+      "structure": "多亏 (了) + người / sự việc，(才 / 不然) + …",
+      "explanation_vi": "多亏 cho biết nhờ có ai hoặc điều gì mà đạt kết quả tốt hay tránh được kết quả xấu, kèm ý biết ơn.",
+      "examples": [
+        {
+          "zh": "多亏你提醒我，不然我就忘了。",
+          "pinyin": "Duōkuī nǐ tíxǐng wǒ, bùrán wǒ jiù wàng le.",
+          "vi": "May mà bạn nhắc tôi, không thì tôi quên mất rồi."
+        },
+        {
+          "zh": "多亏了大家的帮助，我们才按时完成了任务。",
+          "pinyin": "Duōkuī le dàjiā de bāngzhù, wǒmen cái ànshí wánchéng le rènwu.",
+          "vi": "Nhờ có sự giúp đỡ của mọi người, chúng tôi mới hoàn thành nhiệm vụ đúng hạn."
+        }
+      ]
+    },
+    {
+      "code": "G6-028",
+      "category": "Phó từ",
+      "title": "不至于 (không đến nỗi)",
+      "structure": "不至于 + động từ / tính từ；(还) 不至于吧",
+      "explanation_vi": "不至于 nói sự việc chưa đến mức (thường là xấu) như vậy. Có thể dùng một mình để đáp lại: 不至于吧！",
+      "examples": [
+        {
+          "zh": "只是小感冒，不至于住院吧。",
+          "pinyin": "Zhǐshì xiǎo gǎnmào, búzhìyú zhùyuàn ba.",
+          "vi": "Chỉ là cảm nhẹ thôi, chắc không đến nỗi phải nằm viện đâu."
+        },
+        {
+          "zh": "他虽然生气，但还不至于不跟你说话。",
+          "pinyin": "Tā suīrán shēngqì, dàn hái búzhìyú bù gēn nǐ shuōhuà.",
+          "vi": "Anh ấy tuy giận nhưng cũng không đến nỗi không nói chuyện với bạn."
+        }
+      ]
+    },
+    {
+      "code": "G6-029",
+      "category": "Phó từ",
+      "title": "算是 (coi như là, được xem là)",
+      "structure": "算是 + danh từ / tính từ / động từ",
+      "explanation_vi": "算是 đưa ra đánh giá mang tính tương đối, không tuyệt đối: 'cũng coi như là'. Khẩu ngữ có thể nói gọn là 算.",
+      "examples": [
+        {
+          "zh": "这次旅行虽然很累，但也算是一次难忘的经历。",
+          "pinyin": "Zhè cì lǚxíng suīrán hěn lèi, dàn yě suànshì yí cì nánwàng de jīnglì.",
+          "vi": "Chuyến đi lần này tuy mệt nhưng cũng coi như là một trải nghiệm khó quên."
+        },
+        {
+          "zh": "在我们班，他的汉语算是最好的。",
+          "pinyin": "Zài wǒmen bān, tā de Hànyǔ suànshì zuì hǎo de.",
+          "vi": "Trong lớp chúng tôi, tiếng Trung của anh ấy được xem là giỏi nhất."
+        }
+      ]
+    },
+    {
+      "code": "G6-030",
+      "category": "Giới từ",
+      "title": "Giới từ 于 (ở, vào, so với — văn viết)",
+      "structure": "于 + thời gian / nơi chốn；động từ / tính từ + 于 + … (成立于, 高于, 位于)",
+      "explanation_vi": "于 là giới từ văn viết, tương đương 在 (thời gian, nơi chốn), 对 / 向 (đối tượng) hoặc 比 (so sánh). Hay đứng sau động từ, tính từ: 位于, 成立于, 高于.",
+      "examples": [
+        {
+          "zh": "这所大学成立于1950年。",
+          "pinyin": "Zhè suǒ dàxué chénglì yú yī jiǔ wǔ líng nián.",
+          "vi": "Trường đại học này được thành lập vào năm 1950."
+        },
+        {
+          "zh": "今年的收入明显高于去年。",
+          "pinyin": "Jīnnián de shōurù míngxiǎn gāoyú qùnián.",
+          "vi": "Thu nhập năm nay cao hơn hẳn năm ngoái."
+        },
+        {
+          "zh": "我们学校位于城市的东部。",
+          "pinyin": "Wǒmen xuéxiào wèiyú chéngshì de dōngbù.",
+          "vi": "Trường chúng tôi nằm ở phía đông thành phố."
+        }
+      ]
+    },
+    {
+      "code": "G6-031",
+      "category": "Giới từ",
+      "title": "Giới từ 趁 (nhân lúc, tranh thủ)",
+      "structure": "趁 (着) + thời cơ / điều kiện + động từ",
+      "explanation_vi": "趁 nghĩa là tận dụng thời cơ, điều kiện thuận lợi để làm việc gì. Có thể nói 趁着.",
+      "examples": [
+        {
+          "zh": "趁年轻，多去外面看看。",
+          "pinyin": "Chèn niánqīng, duō qù wàimiàn kànkan.",
+          "vi": "Nhân lúc còn trẻ, hãy ra ngoài ngắm nhìn nhiều hơn."
+        },
+        {
+          "zh": "菜要趁热吃。",
+          "pinyin": "Cài yào chèn rè chī.",
+          "vi": "Món ăn phải ăn lúc còn nóng."
+        },
+        {
+          "zh": "趁大家都在，我们把这件事商量一下。",
+          "pinyin": "Chèn dàjiā dōu zài, wǒmen bǎ zhè jiàn shì shāngliang yíxià.",
+          "vi": "Nhân lúc mọi người đều có mặt, chúng ta bàn chuyện này một chút."
+        }
+      ]
+    },
+    {
+      "code": "G6-032",
+      "category": "Giới từ",
+      "title": "Giới từ 出于 (xuất phát từ)",
+      "structure": "出于 + động cơ / mục đích / nguyên nhân",
+      "explanation_vi": "出于 chỉ nguyên nhân hay động cơ dẫn đến hành động: 出于关心, 出于安全考虑. Sắc thái văn viết.",
+      "examples": [
+        {
+          "zh": "我这么说完全是出于对你的关心。",
+          "pinyin": "Wǒ zhème shuō wánquán shì chūyú duì nǐ de guānxīn.",
+          "vi": "Tôi nói vậy hoàn toàn xuất phát từ sự quan tâm đến bạn."
+        },
+        {
+          "zh": "出于安全考虑，晚上请不要一个人去那里。",
+          "pinyin": "Chūyú ānquán kǎolǜ, wǎnshang qǐng búyào yí ge rén qù nàlǐ.",
+          "vi": "Vì lý do an toàn, buổi tối xin đừng đi một mình đến đó."
+        }
+      ]
+    },
+    {
+      "code": "G6-033",
+      "category": "Giới từ",
+      "title": "Giới từ 至于 (còn về, còn như)",
+      "structure": "…，至于 + chủ đề mới，…",
+      "explanation_vi": "至于 dùng để chuyển sang một chủ đề liên quan nhưng khác, thường đứng đầu vế sau: 'còn về…'.",
+      "examples": [
+        {
+          "zh": "我们先定好时间，至于地点，以后再说。",
+          "pinyin": "Wǒmen xiān dìng hǎo shíjiān, zhìyú dìdiǎn, yǐhòu zài shuō.",
+          "vi": "Chúng ta định thời gian trước, còn địa điểm thì để sau hẵng tính."
+        },
+        {
+          "zh": "我只负责写报告，至于别的事，我不是很清楚。",
+          "pinyin": "Wǒ zhǐ fùzé xiě bàogào, zhìyú bié de shì, wǒ bú shì hěn qīngchu.",
+          "vi": "Tôi chỉ phụ trách viết báo cáo, còn những việc khác thì tôi không rõ lắm."
+        }
+      ]
+    },
+    {
+      "code": "G6-034",
+      "category": "Giới từ",
+      "title": "就 … 来说 / 而言 (xét về)",
+      "structure": "就 + danh từ / đại từ + 来说 / 而言",
+      "explanation_vi": "就 … 来说 / 而言 giới hạn phạm vi hoặc góc độ nhận xét: 'xét về…, đối với…'. 而言 trang trọng, văn viết hơn 来说.",
+      "examples": [
+        {
+          "zh": "就质量来说，这家的产品是最好的。",
+          "pinyin": "Jiù zhìliàng lái shuō, zhè jiā de chǎnpǐn shì zuì hǎo de.",
+          "vi": "Xét về chất lượng, sản phẩm của hãng này là tốt nhất."
+        },
+        {
+          "zh": "就我个人而言，我更喜欢安静的生活。",
+          "pinyin": "Jiù wǒ gèrén ér yán, wǒ gèng xǐhuan ānjìng de shēnghuó.",
+          "vi": "Riêng cá nhân tôi thì tôi thích cuộc sống yên tĩnh hơn."
+        }
+      ]
+    },
+    {
+      "code": "G6-035",
+      "category": "Giới từ",
+      "title": "到 … 为止 (cho đến … thì dừng)",
+      "structure": "到 + thời điểm / mức độ + 为止",
+      "explanation_vi": "为止 đánh dấu điểm kết thúc của một khoảng thời gian hay một quá trình: 到目前为止 = cho đến nay.",
+      "examples": [
+        {
+          "zh": "到目前为止，已经有三百多人报名了。",
+          "pinyin": "Dào mùqián wéizhǐ, yǐjīng yǒu sānbǎi duō rén bàomíng le.",
+          "vi": "Tính đến nay đã có hơn ba trăm người đăng ký."
+        },
+        {
+          "zh": "今天的课就上到这里为止。",
+          "pinyin": "Jīntiān de kè jiù shàng dào zhèlǐ wéizhǐ.",
+          "vi": "Bài học hôm nay dừng ở đây."
+        },
+        {
+          "zh": "你练到自己满意为止吧。",
+          "pinyin": "Nǐ liàn dào zìjǐ mǎnyì wéizhǐ ba.",
+          "vi": "Bạn cứ luyện cho đến khi tự thấy hài lòng thì thôi."
+        }
+      ]
+    },
+    {
+      "code": "G6-036",
+      "category": "Liên từ",
+      "title": "Liên từ 以便 (để, nhằm tiện cho)",
+      "structure": "Vế 1，以便 + mục đích",
+      "explanation_vi": "以便 đứng đầu vế sau, nêu mục đích: làm việc ở vế trước để việc ở vế sau dễ thực hiện hơn. Sắc thái văn viết.",
+      "examples": [
+        {
+          "zh": "请留下你的电话号码，以便我们和你联系。",
+          "pinyin": "Qǐng liú xià nǐ de diànhuà hàomǎ, yǐbiàn wǒmen hé nǐ liánxì.",
+          "vi": "Xin để lại số điện thoại để chúng tôi tiện liên lạc với bạn."
+        },
+        {
+          "zh": "我们应该提前出发，以便早点儿到达。",
+          "pinyin": "Wǒmen yīnggāi tíqián chūfā, yǐbiàn zǎo diǎnr dàodá.",
+          "vi": "Chúng ta nên xuất phát sớm để đến nơi sớm hơn."
+        }
+      ]
+    },
+    {
+      "code": "G6-037",
+      "category": "Liên từ",
+      "title": "Liên từ 以免 (để tránh)",
+      "structure": "Vế 1，以免 + kết quả không mong muốn",
+      "explanation_vi": "以免 đứng đầu vế sau, nêu kết quả xấu mà hành động ở vế trước giúp tránh được. Gần nghĩa 免得 (khẩu ngữ hơn).",
+      "examples": [
+        {
+          "zh": "开车要注意安全，以免发生事故。",
+          "pinyin": "Kāichē yào zhùyì ānquán, yǐmiǎn fāshēng shìgù.",
+          "vi": "Lái xe phải chú ý an toàn để tránh xảy ra tai nạn."
+        },
+        {
+          "zh": "出门前关好窗户，以免下雨时进水。",
+          "pinyin": "Chūmén qián guān hǎo chuānghu, yǐmiǎn xià yǔ shí jìn shuǐ.",
+          "vi": "Trước khi ra ngoài hãy đóng kỹ cửa sổ, kẻo trời mưa nước vào nhà."
+        }
+      ]
+    },
+    {
+      "code": "G6-038",
+      "category": "Liên từ",
+      "title": "与其 … 不如 … (thay vì … chi bằng …)",
+      "structure": "与其 + A，(还) 不如 + B",
+      "explanation_vi": "So sánh hai lựa chọn rồi chọn B, bỏ A: 'thay vì A thì chi bằng B'. Vế sau có thể thêm 还: 还不如.",
+      "examples": [
+        {
+          "zh": "与其在房间里看电视，不如出去走走。",
+          "pinyin": "Yǔqí zài fángjiān lǐ kàn diànshì, bùrú chūqu zǒuzou.",
+          "vi": "Thay vì ngồi trong phòng xem tivi, chi bằng ra ngoài đi dạo."
+        },
+        {
+          "zh": "与其等别人帮忙，还不如自己想办法。",
+          "pinyin": "Yǔqí děng biérén bāngmáng, hái bùrú zìjǐ xiǎng bànfǎ.",
+          "vi": "Thay vì chờ người khác giúp, chi bằng tự mình nghĩ cách."
+        }
+      ]
+    },
+    {
+      "code": "G6-039",
+      "category": "Liên từ",
+      "title": "宁可 … 也 … (thà … cũng …)",
+      "structure": "宁可 + A，也 (不 / 要) + B",
+      "explanation_vi": "宁可 chọn A dù có thiệt thòi, để tránh B (宁可…也不…) hoặc để đạt được B (宁可…也要…). Thể hiện thái độ dứt khoát.",
+      "examples": [
+        {
+          "zh": "我宁可走路，也不想坐这么挤的车。",
+          "pinyin": "Wǒ nìngkě zǒulù, yě bù xiǎng zuò zhème jǐ de chē.",
+          "vi": "Tôi thà đi bộ cũng không muốn đi chiếc xe chật thế này."
+        },
+        {
+          "zh": "他宁可少睡一会儿，也要把工作做完。",
+          "pinyin": "Tā nìngkě shǎo shuì yíhuìr, yě yào bǎ gōngzuò zuò wán.",
+          "vi": "Anh ấy thà ngủ ít đi một chút cũng phải làm xong việc."
+        }
+      ],
+      "allow": [
+        "宁可"
+      ]
+    },
+    {
+      "code": "G6-040",
+      "category": "Liên từ",
+      "title": "要么 … 要么 … (hoặc là … hoặc là …)",
+      "structure": "要么 + A，要么 + B",
+      "explanation_vi": "Nêu hai (hoặc nhiều) khả năng và phải chọn một trong số đó. Dùng nhiều trong khẩu ngữ.",
+      "examples": [
+        {
+          "zh": "要么你去，要么我去，总要有一个人去。",
+          "pinyin": "Yàome nǐ qù, yàome wǒ qù, zǒng yào yǒu yí ge rén qù.",
+          "vi": "Hoặc bạn đi, hoặc tôi đi, kiểu gì cũng phải có một người đi."
+        },
+        {
+          "zh": "周末他要么看书，要么去公园跑步。",
+          "pinyin": "Zhōumò tā yàome kàn shū, yàome qù gōngyuán pǎobù.",
+          "vi": "Cuối tuần anh ấy hoặc đọc sách, hoặc ra công viên chạy bộ."
+        }
+      ]
+    },
+    {
+      "code": "G6-041",
+      "category": "Liên từ",
+      "title": "即便 / 就算 … 也 … (dù cho … cũng …)",
+      "structure": "即便 / 就算 + giả thiết，也 + kết quả",
+      "explanation_vi": "Nêu giả thiết nhượng bộ, kết quả ở vế sau không thay đổi; nghĩa như 即使. 即便 mang sắc thái văn viết, 就算 dùng nhiều trong khẩu ngữ.",
+      "examples": [
+        {
+          "zh": "即便明天下雨，比赛也不会取消。",
+          "pinyin": "Jíbiàn míngtiān xià yǔ, bǐsài yě bú huì qǔxiāo.",
+          "vi": "Cho dù ngày mai mưa, trận đấu cũng sẽ không bị hủy."
+        },
+        {
+          "zh": "即便工作再忙，他也坚持每天锻炼。",
+          "pinyin": "Jíbiàn gōngzuò zài máng, tā yě jiānchí měi tiān duànliàn.",
+          "vi": "Dù công việc bận đến đâu, anh ấy vẫn kiên trì tập luyện mỗi ngày."
+        },
+        {
+          "zh": "就算你不说，我也知道是怎么回事。",
+          "pinyin": "Jiùsuàn nǐ bù shuō, wǒ yě zhīdào shì zěnme huí shì.",
+          "vi": "Cho dù bạn không nói, tôi cũng biết là chuyện gì."
+        }
+      ]
+    },
+    {
+      "code": "G6-042",
+      "category": "Liên từ",
+      "title": "除非 … 否则 / 才 … (trừ phi)",
+      "structure": "除非 + điều kiện，否则 / 不然 + …；除非 + điều kiện，才 + …",
+      "explanation_vi": "除非 nêu điều kiện duy nhất. 除非 A，否则 B = nếu không có A thì sẽ B; 除非 A，才 B = chỉ khi A thì mới B.",
+      "examples": [
+        {
+          "zh": "除非你亲自去请他，否则他不会来。",
+          "pinyin": "Chúfēi nǐ qīnzì qù qǐng tā, fǒuzé tā bú huì lái.",
+          "vi": "Trừ phi bạn đích thân đến mời, nếu không anh ấy sẽ không đến."
+        },
+        {
+          "zh": "除非下大雨，比赛才会取消。",
+          "pinyin": "Chúfēi xià dà yǔ, bǐsài cái huì qǔxiāo.",
+          "vi": "Chỉ khi mưa to thì trận đấu mới bị hủy."
+        }
+      ]
+    },
+    {
+      "code": "G6-043",
+      "category": "Liên từ",
+      "title": "凡是 … 都 … (phàm là, hễ là … đều …)",
+      "structure": "凡是 + danh từ / cụm từ，都 / 就 + …",
+      "explanation_vi": "凡是 đứng đầu câu, khái quát mọi đối tượng trong một phạm vi, không có ngoại lệ; vế sau thường có 都 hoặc 就.",
+      "examples": [
+        {
+          "zh": "凡是参加比赛的人，都可以得到一份礼物。",
+          "pinyin": "Fánshì cānjiā bǐsài de rén, dōu kěyǐ dédào yí fèn lǐwù.",
+          "vi": "Hễ ai tham gia cuộc thi đều được nhận một phần quà."
+        },
+        {
+          "zh": "凡是他答应的事，就一定会完成。",
+          "pinyin": "Fánshì tā dāying de shì, jiù yídìng huì wánchéng.",
+          "vi": "Phàm là việc anh ấy đã hứa thì nhất định sẽ hoàn thành."
+        }
+      ]
+    },
+    {
+      "code": "G6-044",
+      "category": "Liên từ",
+      "title": "Liên từ 不料 (không ngờ)",
+      "structure": "Vế 1，不料 + sự việc ngoài dự tính",
+      "explanation_vi": "不料 đứng đầu vế sau, chỉ sự việc xảy ra trái với dự tính, thường là điều không hay. Sắc thái văn viết, gần nghĩa 没想到.",
+      "examples": [
+        {
+          "zh": "我本来想给他一个惊喜，不料他已经知道了。",
+          "pinyin": "Wǒ běnlái xiǎng gěi tā yí ge jīngxǐ, búliào tā yǐjīng zhīdào le.",
+          "vi": "Tôi vốn định tạo bất ngờ cho anh ấy, không ngờ anh ấy đã biết từ lâu."
+        },
+        {
+          "zh": "早上天气还很好，不料下午下起了大雨。",
+          "pinyin": "Zǎoshang tiānqì hái hěn hǎo, búliào xiàwǔ xià qǐ le dà yǔ.",
+          "vi": "Buổi sáng trời còn rất đẹp, không ngờ buổi chiều mưa to."
+        }
+      ]
+    },
+    {
+      "code": "G6-045",
+      "category": "Liên từ",
+      "title": "Liên từ 进而 (tiến thêm một bước)",
+      "structure": "A，进而 + B (bước cao hơn)",
+      "explanation_vi": "进而 nối hai hành động, trong đó hành động sau tiến thêm một bước trên cơ sở hành động trước. Sắc thái văn viết.",
+      "examples": [
+        {
+          "zh": "我们要先了解顾客的需要，进而提高服务水平。",
+          "pinyin": "Wǒmen yào xiān liǎojiě gùkè de xūyào, jìn'ér tígāo fúwù shuǐpíng.",
+          "vi": "Chúng ta phải hiểu nhu cầu của khách hàng trước, từ đó nâng cao chất lượng phục vụ."
+        },
+        {
+          "zh": "他先学会了说汉语，进而开始学写汉字。",
+          "pinyin": "Tā xiān xué huì le shuō Hànyǔ, jìn'ér kāishǐ xué xiě Hànzì.",
+          "vi": "Anh ấy học nói tiếng Trung trước, rồi tiến thêm bước nữa là học viết chữ Hán."
+        }
+      ]
+    },
+    {
+      "code": "G6-046",
+      "category": "Liên từ",
+      "title": "之所以 … 是因为 … (sở dĩ … là vì …)",
+      "structure": "(chủ ngữ) + 之所以 + kết quả，是因为 / 是由于 + nguyên nhân",
+      "explanation_vi": "Nêu kết quả trước rồi nhấn mạnh nguyên nhân ở vế sau. Sắc thái văn viết, trang trọng.",
+      "examples": [
+        {
+          "zh": "他之所以成功，是因为他从不放弃。",
+          "pinyin": "Tā zhīsuǒyǐ chénggōng, shì yīnwèi tā cóng bú fàngqì.",
+          "vi": "Sở dĩ anh ấy thành công là vì anh ấy chưa bao giờ bỏ cuộc."
+        },
+        {
+          "zh": "我之所以选择这个专业，是因为我对它很感兴趣。",
+          "pinyin": "Wǒ zhīsuǒyǐ xuǎnzé zhège zhuānyè, shì yīnwèi wǒ duì tā hěn gǎn xìngqù.",
+          "vi": "Sở dĩ tôi chọn chuyên ngành này là vì tôi rất hứng thú với nó."
+        }
+      ]
+    },
+    {
+      "code": "G6-047",
+      "category": "Liên từ",
+      "title": "Liên từ 何况 (huống hồ, huống chi)",
+      "structure": "A 都 / 也 …，(更) 何况 B (呢)",
+      "explanation_vi": "何况 dùng ở vế sau theo lối suy luận: A còn như vậy thì B càng như vậy; hoặc để nêu thêm một lý do. Thường kết thúc bằng 呢.",
+      "examples": [
+        {
+          "zh": "这个问题连老师都不会，何况我们呢？",
+          "pinyin": "Zhège wèntí lián lǎoshī dōu bú huì, hékuàng wǒmen ne?",
+          "vi": "Câu này đến thầy giáo còn không giải được, huống hồ là chúng ta?"
+        },
+        {
+          "zh": "天已经黑了，何况还下着雨，你就别走了。",
+          "pinyin": "Tiān yǐjīng hēi le, hékuàng hái xià zhe yǔ, nǐ jiù bié zǒu le.",
+          "vi": "Trời đã tối rồi, huống chi còn đang mưa, bạn đừng về nữa."
+        }
+      ],
+      "allow": [
+        "何况"
+      ]
+    },
+    {
+      "code": "G6-048",
+      "category": "Liên từ",
+      "title": "一来 … 二来 … (một là … hai là …)",
+      "structure": "一来 + lý do 1，二来 + lý do 2",
+      "explanation_vi": "Liệt kê hai lý do hoặc hai mục đích, dùng nhiều trong khẩu ngữ.",
+      "examples": [
+        {
+          "zh": "我每天走路上班，一来可以锻炼身体，二来还能少花钱。",
+          "pinyin": "Wǒ měi tiān zǒulù shàngbān, yī lái kěyǐ duànliàn shēntǐ, èr lái hái néng shǎo huā qián.",
+          "vi": "Ngày nào tôi cũng đi bộ đi làm, một là rèn luyện được sức khỏe, hai là còn tiêu ít tiền hơn."
+        },
+        {
+          "zh": "我不想去，一来太远，二来我也没有时间。",
+          "pinyin": "Wǒ bù xiǎng qù, yī lái tài yuǎn, èr lái wǒ yě méiyǒu shíjiān.",
+          "vi": "Tôi không muốn đi, một là xa quá, hai là tôi cũng không có thời gian."
+        }
+      ]
+    },
+    {
+      "code": "G6-049",
+      "category": "Liên từ",
+      "title": "要不是 (nếu không phải / nếu không nhờ)",
+      "structure": "要不是 + sự việc có thật，(就 / 已经) + kết quả trái với thực tế",
+      "explanation_vi": "要不是 nêu giả thiết ngược với sự thật đã xảy ra: nếu không có A thì đã B rồi. Vế sau hay dùng 就 / 早就 / 已经, cuối câu thường có 了.",
+      "examples": [
+        {
+          "zh": "要不是你帮我，我可能已经放弃了。",
+          "pinyin": "Yàobúshì nǐ bāng wǒ, wǒ kěnéng yǐjīng fàngqì le.",
+          "vi": "Nếu không có bạn giúp, có lẽ tôi đã bỏ cuộc rồi."
+        },
+        {
+          "zh": "要不是路上堵车，我们半个小时前就到了。",
+          "pinyin": "Yàobúshì lù shang dǔchē, wǒmen bàn ge xiǎoshí qián jiù dào le.",
+          "vi": "Nếu không bị tắc đường thì chúng tôi đã đến từ nửa tiếng trước rồi."
+        }
+      ]
+    },
+    {
+      "code": "G6-050",
+      "category": "Liên từ",
+      "title": "Liên từ 为此 (vì việc này, vì vậy)",
+      "structure": "Câu 1。为此，câu 2",
+      "explanation_vi": "为此 = 为了这个 / 因为这个, nối hai câu, cho biết điều vừa nói là mục đích hoặc nguyên nhân của hành động phía sau. Sắc thái văn viết.",
+      "examples": [
+        {
+          "zh": "公司想扩大市场，为此专门成立了一个新部门。",
+          "pinyin": "Gōngsī xiǎng kuòdà shìchǎng, wèicǐ zhuānmén chénglì le yí ge xīn bùmén.",
+          "vi": "Công ty muốn mở rộng thị trường, vì vậy đã thành lập riêng một bộ phận mới."
+        },
+        {
+          "zh": "他想去中国留学，为此每天都在努力学习汉语。",
+          "pinyin": "Tā xiǎng qù Zhōngguó liúxué, wèicǐ měi tiān dōu zài nǔlì xuéxí Hànyǔ.",
+          "vi": "Anh ấy muốn sang Trung Quốc du học, vì thế ngày nào cũng chăm chỉ học tiếng Trung."
+        }
+      ]
+    },
+    {
+      "code": "G6-051",
+      "category": "Trợ từ",
+      "title": "Trợ từ ngữ khí 嘛 (điều hiển nhiên)",
+      "structure": "Câu + 嘛；Chủ đề + 嘛，…",
+      "explanation_vi": "嘛 ở cuối câu nhấn mạnh điều đó là hiển nhiên, hợp lẽ; cũng dùng trong lời khuyên, lời nài nỉ. Đặt sau chủ đề, 嘛 tạo quãng ngắt để gây chú ý.",
+      "examples": [
+        {
+          "zh": "有问题就问老师嘛，别不好意思。",
+          "pinyin": "Yǒu wèntí jiù wèn lǎoshī ma, bié bù hǎoyìsi.",
+          "vi": "Có vấn đề thì hỏi thầy giáo thôi, đừng ngại."
+        },
+        {
+          "zh": "孩子嘛，总是喜欢玩的。",
+          "pinyin": "Háizi ma, zǒngshì xǐhuan wán de.",
+          "vi": "Trẻ con mà, lúc nào chẳng thích chơi."
+        },
+        {
+          "zh": "你就再等我一会儿嘛。",
+          "pinyin": "Nǐ jiù zài děng wǒ yíhuìr ma.",
+          "vi": "Anh đợi em thêm một lát nữa đi mà."
+        }
+      ]
+    },
+    {
+      "code": "G6-052",
+      "category": "Trợ từ",
+      "title": "而已 / 罢了 (… mà thôi)",
+      "structure": "(只是 / 不过 / 只) + … + 而已 / 罢了",
+      "explanation_vi": "Đặt cuối câu để giảm nhẹ mức độ của sự việc: 'chỉ… mà thôi'. Thường đi với 只是, 不过, 只. 而已 sắc thái văn viết hơn, 罢了 khẩu ngữ hơn.",
+      "examples": [
+        {
+          "zh": "我只是随便问问而已，你别在意。",
+          "pinyin": "Wǒ zhǐshì suíbiàn wènwen éryǐ, nǐ bié zàiyì.",
+          "vi": "Tôi chỉ hỏi bâng quơ thôi, bạn đừng để bụng."
+        },
+        {
+          "zh": "这不过是一个小问题罢了。",
+          "pinyin": "Zhè búguò shì yí ge xiǎo wèntí bàle.",
+          "vi": "Đây chẳng qua chỉ là một vấn đề nhỏ mà thôi."
+        }
+      ],
+      "allow": [
+        "而已",
+        "罢了"
+      ]
+    },
+    {
+      "code": "G6-053",
+      "category": "Trợ từ",
+      "title": "Trợ từ 来着 (… ấy nhỉ, đã … đấy)",
+      "structure": "Câu (việc đã qua) + 来着",
+      "explanation_vi": "来着 là trợ từ khẩu ngữ ở cuối câu, chỉ việc đã xảy ra trong quá khứ gần, hoặc dùng khi hỏi lại điều mình nhất thời quên.",
+      "examples": [
+        {
+          "zh": "你刚才说什么来着？",
+          "pinyin": "Nǐ gāngcái shuō shénme láizhe?",
+          "vi": "Lúc nãy bạn nói gì ấy nhỉ?"
+        },
+        {
+          "zh": "他叫什么名字来着？我又忘了。",
+          "pinyin": "Tā jiào shénme míngzi láizhe? Wǒ yòu wàng le.",
+          "vi": "Anh ấy tên là gì ấy nhỉ? Tôi lại quên rồi."
+        },
+        {
+          "zh": "昨天我们还一起吃晚饭来着。",
+          "pinyin": "Zuótiān wǒmen hái yìqǐ chī wǎnfàn láizhe.",
+          "vi": "Hôm qua chúng tôi còn ăn tối cùng nhau đấy."
+        }
+      ]
+    },
+    {
+      "code": "G6-054",
+      "category": "Trợ từ",
+      "title": "Trợ từ 之 (văn viết): A 之 B, … 之一",
+      "structure": "A + 之 + B (= A 的 B)；… 之一 (một trong số …)",
+      "explanation_vi": "之 là trợ từ kết cấu văn viết, tương đương 的: 朋友之间, 原因之一. 之 cũng đứng giữa chủ ngữ và vị ngữ để nhấn mạnh mức độ: 人数之多 (số người đông đến mức…).",
+      "examples": [
+        {
+          "zh": "这是我们失败的主要原因之一。",
+          "pinyin": "Zhè shì wǒmen shībài de zhǔyào yuányīn zhī yī.",
+          "vi": "Đây là một trong những nguyên nhân chính khiến chúng tôi thất bại."
+        },
+        {
+          "zh": "他是我们公司最优秀的员工之一。",
+          "pinyin": "Tā shì wǒmen gōngsī zuì yōuxiù de yuángōng zhī yī.",
+          "vi": "Anh ấy là một trong những nhân viên xuất sắc nhất công ty chúng tôi."
+        },
+        {
+          "zh": "参加比赛的人数之多，让大家都很吃惊。",
+          "pinyin": "Cānjiā bǐsài de rénshù zhī duō, ràng dàjiā dōu hěn chījīng.",
+          "vi": "Số người tham gia cuộc thi đông đến mức ai cũng kinh ngạc."
+        }
+      ],
+      "allow": [
+        "之一"
+      ]
+    },
+    {
+      "code": "G6-055",
+      "category": "Động từ",
+      "title": "加以 + động từ hai âm tiết",
+      "structure": "(对 + đối tượng) + 加以 + 解决 / 研究 / 说明 / 改进 …",
+      "explanation_vi": "加以 là động từ hình thức, không mang nghĩa riêng, đặt trước động từ hai âm tiết để chỉ việc tiến hành hành động đối với đối tượng đã nhắc tới. Sắc thái văn viết, gần với 进行.",
+      "examples": [
+        {
+          "zh": "对于这些问题，我们必须及时加以解决。",
+          "pinyin": "Duìyú zhèxiē wèntí, wǒmen bìxū jíshí jiāyǐ jiějué.",
+          "vi": "Đối với những vấn đề này, chúng ta phải kịp thời giải quyết."
+        },
+        {
+          "zh": "这个方法还不成熟，需要进一步加以改进。",
+          "pinyin": "Zhège fāngfǎ hái bù chéngshú, xūyào jìnyíbù jiāyǐ gǎijìn.",
+          "vi": "Phương pháp này vẫn chưa hoàn thiện, cần cải tiến thêm."
+        }
+      ]
+    },
+    {
+      "code": "G6-056",
+      "category": "Động từ",
+      "title": "给予 (dành cho, trao cho)",
+      "structure": "给予 + (người) + 帮助 / 支持 / 鼓励 / 关心 …",
+      "explanation_vi": "给予 (jǐyǔ) = 给, sắc thái văn viết, tân ngữ thường là danh từ hoặc động từ trừu tượng hai âm tiết: 给予支持, 给予帮助.",
+      "examples": [
+        {
+          "zh": "感谢大家对我们工作给予的支持。",
+          "pinyin": "Gǎnxiè dàjiā duì wǒmen gōngzuò jǐyǔ de zhīchí.",
+          "vi": "Cảm ơn sự ủng hộ mọi người đã dành cho công việc của chúng tôi."
+        },
+        {
+          "zh": "学校给予了他很大的帮助。",
+          "pinyin": "Xuéxiào jǐyǔ le tā hěn dà de bāngzhù.",
+          "vi": "Nhà trường đã giúp đỡ anh ấy rất nhiều."
+        }
+      ]
+    },
+    {
+      "code": "G6-057",
+      "category": "Động từ",
+      "title": "得以 (nhờ đó mà được, có thể)",
+      "structure": "(nhờ điều kiện nào đó) + 得以 + động từ",
+      "explanation_vi": "得以 cho biết nhờ có điều kiện, sự giúp đỡ nào đó mà việc gì được thực hiện. Sắc thái văn viết.",
+      "examples": [
+        {
+          "zh": "在大家的帮助下，问题终于得以解决。",
+          "pinyin": "Zài dàjiā de bāngzhù xià, wèntí zhōngyú déyǐ jiějué.",
+          "vi": "Với sự giúp đỡ của mọi người, vấn đề cuối cùng cũng được giải quyết."
+        },
+        {
+          "zh": "经过十年的努力，他的愿望终于得以实现。",
+          "pinyin": "Jīngguò shí nián de nǔlì, tā de yuànwàng zhōngyú déyǐ shíxiàn.",
+          "vi": "Sau mười năm nỗ lực, ước mơ của anh ấy cuối cùng cũng thành hiện thực."
+        }
+      ]
+    },
+    {
+      "code": "G6-058",
+      "category": "Bổ ngữ",
+      "title": "Bổ ngữ xu hướng mở rộng: V + 上 (đạt được / bắt đầu)",
+      "structure": "V + 上 (考上, 住上, 过上, 喜欢上)",
+      "explanation_vi": "上 sau động từ có nghĩa mở rộng: đạt được mục tiêu khó (考上大学, 住上新房, 过上好日子), hoặc bắt đầu một trạng thái và kéo dài (喜欢上, 爱上).",
+      "examples": [
+        {
+          "zh": "她终于考上了理想的大学。",
+          "pinyin": "Tā zhōngyú kǎo shàng le lǐxiǎng de dàxué.",
+          "vi": "Cuối cùng cô ấy đã thi đỗ trường đại học mơ ước."
+        },
+        {
+          "zh": "来中国以后，他渐渐喜欢上了中国菜。",
+          "pinyin": "Lái Zhōngguó yǐhòu, tā jiànjiàn xǐhuan shàng le Zhōngguó cài.",
+          "vi": "Sau khi sang Trung Quốc, anh ấy dần dần thích món ăn Trung Quốc."
+        },
+        {
+          "zh": "工作了十年，他们终于住上了自己的房子。",
+          "pinyin": "Gōngzuò le shí nián, tāmen zhōngyú zhù shàng le zìjǐ de fángzi.",
+          "vi": "Làm việc mười năm, cuối cùng họ cũng được ở trong căn nhà của chính mình."
+        }
+      ]
+    },
+    {
+      "code": "G6-059",
+      "category": "Bổ ngữ",
+      "title": "Bổ ngữ xu hướng mở rộng: V + 过来 / 过去 (trở lại / rời khỏi trạng thái bình thường)",
+      "structure": "V + 过来 (醒过来, 改过来, 明白过来)；V + 过去 (晕过去, 睡过去)",
+      "explanation_vi": "过来 chỉ trở lại trạng thái tốt, bình thường (醒过来, 改过来, 明白过来); 过去 chỉ rời khỏi trạng thái bình thường (晕过去, 睡过去).",
+      "examples": [
+        {
+          "zh": "病人昨天晚上醒过来了。",
+          "pinyin": "Bìngrén zuótiān wǎnshang xǐng guòlai le.",
+          "vi": "Bệnh nhân đã tỉnh lại vào tối hôm qua."
+        },
+        {
+          "zh": "他太累了，一躺下就睡过去了。",
+          "pinyin": "Tā tài lèi le, yì tǎng xià jiù shuì guòqu le.",
+          "vi": "Anh ấy mệt quá, vừa nằm xuống đã ngủ thiếp đi."
+        },
+        {
+          "zh": "这个错误要马上改过来。",
+          "pinyin": "Zhège cuòwù yào mǎshàng gǎi guòlai.",
+          "vi": "Lỗi này phải sửa lại ngay."
+        }
+      ]
+    },
+    {
+      "code": "G6-060",
+      "category": "Bổ ngữ",
+      "title": "V + 不得 (không được, không nên)",
+      "structure": "V / tính từ + 不得 (碰不得, 吃不得, 马虎不得)",
+      "explanation_vi": "V + 不得 cho biết không thể hoặc không nên làm việc đó vì sẽ gây hậu quả xấu: 这种药吃不得 = thuốc này không được uống.",
+      "examples": [
+        {
+          "zh": "这件事很重要，马虎不得。",
+          "pinyin": "Zhè jiàn shì hěn zhòngyào, mǎhu bu dé.",
+          "vi": "Việc này rất quan trọng, không được qua loa."
+        },
+        {
+          "zh": "这个东西很危险，小孩子碰不得。",
+          "pinyin": "Zhège dōngxi hěn wēixiǎn, xiǎo háizi pèng bu dé.",
+          "vi": "Thứ này rất nguy hiểm, trẻ con không được động vào."
+        }
+      ]
+    },
+    {
+      "code": "G6-061",
+      "category": "Cấu trúc câu",
+      "title": "非 … 不可 (nhất định phải)",
+      "structure": "非 + động từ / cụm chủ vị + 不可 / 不行",
+      "explanation_vi": "Cấu trúc phủ định kép nhấn mạnh 'nhất định phải, không thể không'; cũng diễn tả ý chí kiên quyết hoặc một suy đoán chắc chắn.",
+      "examples": [
+        {
+          "zh": "这部电影太好看了，你非看不可。",
+          "pinyin": "Zhè bù diànyǐng tài hǎokàn le, nǐ fēi kàn bùkě.",
+          "vi": "Bộ phim này hay quá, bạn nhất định phải xem."
+        },
+        {
+          "zh": "这件事非你去不可，别人都不行。",
+          "pinyin": "Zhè jiàn shì fēi nǐ qù bùkě, biérén dōu bù xíng.",
+          "vi": "Việc này nhất định phải là bạn đi, người khác đều không được."
+        }
+      ],
+      "allow": [
+        "非"
+      ]
+    },
+    {
+      "code": "G6-062",
+      "category": "Cấu trúc câu",
+      "title": "不 … 不 … (không … thì không … / chẳng … chẳng …)",
+      "structure": "不 + A + 不 + B (điều kiện)；不 + tính từ + 不 + tính từ trái nghĩa",
+      "explanation_vi": "Hai cách dùng: (1) điều kiện: không A thì không B (不见不散 = không gặp không về); (2) với hai tính từ trái nghĩa: vừa đúng mức (不多不少, 不长不短).",
+      "examples": [
+        {
+          "zh": "明天晚上七点在门口见，不见不散。",
+          "pinyin": "Míngtiān wǎnshang qī diǎn zài ménkǒu jiàn, bú jiàn bú sàn.",
+          "vi": "Bảy giờ tối mai gặp nhau ở cổng, không gặp không về."
+        },
+        {
+          "zh": "这件衣服不长不短，正合适。",
+          "pinyin": "Zhè jiàn yīfu bù cháng bù duǎn, zhèng héshì.",
+          "vi": "Bộ quần áo này không dài không ngắn, vừa vặn."
+        }
+      ]
+    },
+    {
+      "code": "G6-063",
+      "category": "Cấu trúc câu",
+      "title": "再 + tính từ + 不过了 (… nhất, không gì … hơn)",
+      "structure": "再 + tính từ + 不过 (了)",
+      "explanation_vi": "Diễn tả mức độ cao nhất: 'không còn gì … hơn nữa'. Thường gặp: 再好不过了, 再简单不过了.",
+      "examples": [
+        {
+          "zh": "你能来帮忙，那真是再好不过了。",
+          "pinyin": "Nǐ néng lái bāngmáng, nà zhēn shì zài hǎo búguò le.",
+          "vi": "Bạn đến giúp được thì thật là không gì tốt hơn."
+        },
+        {
+          "zh": "这道题再简单不过了，你怎么不会？",
+          "pinyin": "Zhè dào tí zài jiǎndān búguò le, nǐ zěnme bú huì?",
+          "vi": "Bài này đơn giản hết mức rồi, sao bạn lại không làm được?"
+        }
+      ]
+    },
+    {
+      "code": "G6-064",
+      "category": "Cấu trúc câu",
+      "title": "A 就 A (吧) (… thì cứ … thôi)",
+      "structure": "A + 就 + A (+ 吧)",
+      "explanation_vi": "Lặp lại cùng một từ ở hai bên 就 để thể hiện sự chấp nhận, không bận tâm: 'thôi thì … cũng được'. Dùng trong khẩu ngữ.",
+      "examples": [
+        {
+          "zh": "贵就贵吧，只要质量好就行。",
+          "pinyin": "Guì jiù guì ba, zhǐyào zhìliàng hǎo jiù xíng.",
+          "vi": "Đắt thì đắt thôi, miễn chất lượng tốt là được."
+        },
+        {
+          "zh": "丢了就丢了，再买一个吧。",
+          "pinyin": "Diū le jiù diū le, zài mǎi yí ge ba.",
+          "vi": "Mất thì cũng mất rồi, mua cái khác thôi."
+        }
+      ]
+    },
+    {
+      "code": "G6-065",
+      "category": "Cấu trúc câu",
+      "title": "V 来 V 去 (… tới … lui)",
+      "structure": "V + 来 + V + 去",
+      "explanation_vi": "Diễn tả hành động lặp đi lặp lại nhiều lần (đi lại, suy nghĩ, bàn bạc), thường kèm ý vẫn chưa có kết quả.",
+      "examples": [
+        {
+          "zh": "我想来想去，还是觉得不应该去。",
+          "pinyin": "Wǒ xiǎng lái xiǎng qù, háishi juéde bù yīnggāi qù.",
+          "vi": "Tôi nghĩ tới nghĩ lui, vẫn thấy không nên đi."
+        },
+        {
+          "zh": "孩子们在院子里跑来跑去。",
+          "pinyin": "Háizimen zài yuànzi lǐ pǎo lái pǎo qù.",
+          "vi": "Bọn trẻ chạy tới chạy lui trong sân."
+        },
+        {
+          "zh": "大家讨论来讨论去，最后也没有结果。",
+          "pinyin": "Dàjiā tǎolùn lái tǎolùn qù, zuìhòu yě méiyǒu jiéguǒ.",
+          "vi": "Mọi người bàn tới bàn lui, cuối cùng cũng chẳng có kết quả."
+        }
+      ]
+    },
+    {
+      "code": "G6-066",
+      "category": "Cấu trúc câu",
+      "title": "说 … 就 … (nói … là …)",
+      "structure": "说 + V + 就 + V",
+      "explanation_vi": "Chỉ sự việc xảy ra rất nhanh, hoặc hành động dứt khoát, không chần chừ: 说走就走, 说变就变.",
+      "examples": [
+        {
+          "zh": "他这个人说走就走，谁也拦不住。",
+          "pinyin": "Tā zhège rén shuō zǒu jiù zǒu, shéi yě lán bu zhù.",
+          "vi": "Anh ấy là người nói đi là đi, ai cũng không cản được."
+        },
+        {
+          "zh": "这里的天气说变就变，你最好带把伞。",
+          "pinyin": "Zhèlǐ de tiānqì shuō biàn jiù biàn, nǐ zuìhǎo dài bǎ sǎn.",
+          "vi": "Thời tiết ở đây nói đổi là đổi, tốt nhất bạn nên mang theo ô."
+        }
+      ]
+    },
+    {
+      "code": "G6-067",
+      "category": "Cấu trúc câu",
+      "title": "连 … 带 … (vừa … vừa … / cả … lẫn …)",
+      "structure": "连 + A + 带 + B",
+      "explanation_vi": "Hai cách dùng: (1) hai hành động diễn ra cùng lúc: 连说带笑, 连跑带跳; (2) bao gồm cả hai thứ: 连人带车, 连饭带菜.",
+      "examples": [
+        {
+          "zh": "孩子们连跑带跳地进了教室。",
+          "pinyin": "Háizimen lián pǎo dài tiào de jìn le jiàoshì.",
+          "vi": "Bọn trẻ vừa chạy vừa nhảy vào lớp học."
+        },
+        {
+          "zh": "他连说带笑地讲了自己的经历。",
+          "pinyin": "Tā lián shuō dài xiào de jiǎng le zìjǐ de jīnglì.",
+          "vi": "Anh ấy vừa nói vừa cười kể lại trải nghiệm của mình."
+        },
+        {
+          "zh": "连饭带菜一共三十块。",
+          "pinyin": "Lián fàn dài cài yígòng sānshí kuài.",
+          "vi": "Cả cơm lẫn thức ăn tổng cộng ba mươi tệ."
+        }
+      ]
+    },
+    {
+      "code": "G6-068",
+      "category": "Cấu trúc câu",
+      "title": "为 … 所 … (bị / được … — văn viết)",
+      "structure": "Chủ ngữ + 为 + tác nhân + 所 + động từ",
+      "explanation_vi": "Câu bị động văn viết: 为 giới thiệu người thực hiện hành động, 所 đứng trước động từ. Nghĩa như 被, nhưng trang trọng hơn.",
+      "examples": [
+        {
+          "zh": "这位作家的作品为很多读者所喜爱。",
+          "pinyin": "Zhè wèi zuòjiā de zuòpǐn wéi hěn duō dúzhě suǒ xǐ'ài.",
+          "vi": "Tác phẩm của nhà văn này được rất nhiều độc giả yêu thích."
+        },
+        {
+          "zh": "他的看法逐渐为大家所接受。",
+          "pinyin": "Tā de kànfǎ zhújiàn wéi dàjiā suǒ jiēshòu.",
+          "vi": "Quan điểm của anh ấy dần dần được mọi người chấp nhận."
+        }
+      ]
+    },
+    {
+      "code": "G6-069",
+      "category": "Cấu trúc câu",
+      "title": "东 … 西 … (chỗ này … chỗ kia …)",
+      "structure": "东 + V + 西 + V",
+      "explanation_vi": "东 và 西 đi với hai động từ giống nhau hoặc gần nghĩa, diễn tả hành động tản mạn, khắp chỗ này chỗ kia: 东看看西看看, 东找西找.",
+      "examples": [
+        {
+          "zh": "他在商店里东看看西看看，什么也没有买。",
+          "pinyin": "Tā zài shāngdiàn lǐ dōng kànkan xī kànkan, shénme yě méiyǒu mǎi.",
+          "vi": "Anh ấy ngó chỗ này xem chỗ kia trong cửa hàng, rốt cuộc chẳng mua gì."
+        },
+        {
+          "zh": "我东找西找，最后在包里发现了钥匙。",
+          "pinyin": "Wǒ dōng zhǎo xī zhǎo, zuìhòu zài bāo lǐ fāxiàn le yàoshi.",
+          "vi": "Tôi tìm khắp chỗ này chỗ kia, cuối cùng phát hiện chìa khóa ở trong túi."
+        }
+      ]
+    },
+    {
+      "code": "G6-070",
+      "category": "Cấu trúc câu",
+      "title": "不 … 才怪 (… thì mới lạ)",
+      "structure": "(chủ ngữ) + 不 + động từ / tính từ + 才怪 (呢)",
+      "explanation_vi": "Cách nói khẩu ngữ, dùng hình thức phủ định để khẳng định mạnh: 'mà không … thì mới lạ' = chắc chắn sẽ ….",
+      "examples": [
+        {
+          "zh": "你每天这么晚睡，身体不出问题才怪呢。",
+          "pinyin": "Nǐ měi tiān zhème wǎn shuì, shēntǐ bù chū wèntí cái guài ne.",
+          "vi": "Ngày nào bạn cũng ngủ muộn thế này, sức khỏe không có vấn đề mới lạ."
+        },
+        {
+          "zh": "他知道了这件事，不生气才怪。",
+          "pinyin": "Tā zhīdào le zhè jiàn shì, bù shēngqì cái guài.",
+          "vi": "Anh ấy mà biết chuyện này thì không giận mới lạ."
+        }
+      ]
+    },
+    {
+      "code": "G6-071",
+      "category": "Câu",
+      "title": "Câu phản vấn với 哪儿 / 谁 / 怎么 (đâu có …)",
+      "structure": "哪儿 / 哪里 + V …？；谁 + V …？；怎么 + (能) + V … (呢)？",
+      "explanation_vi": "Đại từ nghi vấn dùng trong câu phản vấn để phủ định hoặc khẳng định mạnh: 我哪儿知道 = tôi đâu có biết; 谁不想 = ai mà chẳng muốn; 怎么能忘 = sao có thể quên.",
+      "examples": [
+        {
+          "zh": "我哪儿知道他去了什么地方？",
+          "pinyin": "Wǒ nǎr zhīdào tā qù le shénme dìfang?",
+          "vi": "Tôi đâu có biết anh ấy đi đâu?"
+        },
+        {
+          "zh": "谁不想去旅行呢？只是没有时间。",
+          "pinyin": "Shéi bù xiǎng qù lǚxíng ne? Zhǐshì méiyǒu shíjiān.",
+          "vi": "Ai mà chẳng muốn đi du lịch? Chỉ là không có thời gian thôi."
+        },
+        {
+          "zh": "这么重要的事，你怎么能忘了呢？",
+          "pinyin": "Zhème zhòngyào de shì, nǐ zěnme néng wàng le ne?",
+          "vi": "Chuyện quan trọng thế này, sao bạn lại có thể quên được?"
+        }
+      ]
+    },
+    {
+      "code": "G6-072",
+      "category": "Câu",
+      "title": "Câu phản vấn với 何必 (cần gì phải)",
+      "structure": "何必 + động từ (+ 呢)",
+      "explanation_vi": "何必 dùng trong câu phản vấn, nghĩa 'cần gì phải, việc gì phải': cho rằng việc đó không cần thiết. Cuối câu thường có 呢.",
+      "examples": [
+        {
+          "zh": "都是小事，何必生这么大的气呢？",
+          "pinyin": "Dōu shì xiǎo shì, hébì shēng zhème dà de qì ne?",
+          "vi": "Đều là chuyện nhỏ, cần gì phải giận dữ đến thế?"
+        },
+        {
+          "zh": "坐地铁就能到，何必打车呢？",
+          "pinyin": "Zuò dìtiě jiù néng dào, hébì dǎchē ne?",
+          "vi": "Đi tàu điện ngầm là đến được rồi, cần gì phải bắt taxi?"
+        }
+      ],
+      "allow": [
+        "何必"
+      ]
+    }
+  ]
+}

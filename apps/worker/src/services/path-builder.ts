@@ -65,7 +65,7 @@ export type PathInput = {
   overallLevel: number; // 0..5
   skillLevels: Record<SkillKey, number>;
   weakSkill: SkillKey | null;
-  targetLevel: number; // 1..5
+  targetLevel: number; // 1..MAX_HSK_LEVEL
   targetDate: string | null; // YYYY-MM-DD
   dailyMinutes: DailyMinutes;
   dailyNewQuota?: number | null; // người dùng tự đặt, hoặc hệ thống hiệu chỉnh (quotaSource)
