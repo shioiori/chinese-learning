@@ -65,16 +65,18 @@ async function grant(userId: number, coins: number) {
 }
 
 describe("xu khi luyện tập", () => {
-  it("đúng +4, sai +1, flashcard chỉ Được / Dễ", async () => {
+  it("đúng +1, sai 0; flashcard Được +5 / Dễ +10, mỗi từ 1 lần / ngày", async () => {
     const u = await register();
-    expect((await attempt(u.cookie, { type: "mcq", wordId: 9101, direction: "hanzi_to_meaning", chosenId: 9101 })).coins).toEqual({ earned: 4, balance: 4 });
-    expect((await attempt(u.cookie, { type: "mcq", wordId: 9101, direction: "hanzi_to_meaning", chosenId: 9102 })).coins).toEqual({ earned: 1, balance: 5 });
-    expect((await attempt(u.cookie, { type: "listening", wordId: 9102, chosenId: 9102 })).coins?.earned).toBe(4);
+    expect((await attempt(u.cookie, { type: "mcq", wordId: 9101, direction: "hanzi_to_meaning", chosenId: 9101 })).coins).toEqual({ earned: 1, balance: 1 });
+    expect((await attempt(u.cookie, { type: "mcq", wordId: 9101, direction: "hanzi_to_meaning", chosenId: 9102 })).coins).toEqual({ earned: 0, balance: 1 });
+    expect((await attempt(u.cookie, { type: "listening", wordId: 9102, chosenId: 9102 })).coins?.earned).toBe(1);
     expect((await attempt(u.cookie, { type: "flashcard", wordId: 9102, rating: 1 })).coins?.earned).toBe(0);
     expect((await attempt(u.cookie, { type: "flashcard", wordId: 9102, rating: 2 })).coins?.earned).toBe(0);
-    expect((await attempt(u.cookie, { type: "flashcard", wordId: 9102, rating: 3 })).coins?.earned).toBe(4);
-    const r = await attempt(u.cookie, { type: "flashcard", wordId: 9102, rating: 4 });
-    expect(r.coins).toEqual({ earned: 4, balance: 17 });
+    expect((await attempt(u.cookie, { type: "flashcard", wordId: 9102, rating: 3 })).coins?.earned).toBe(5);
+    // Cùng từ, cùng ngày: không được thêm.
+    expect((await attempt(u.cookie, { type: "flashcard", wordId: 9102, rating: 4 })).coins?.earned).toBe(0);
+    const r = await attempt(u.cookie, { type: "flashcard", wordId: 9101, rating: 4 });
+    expect(r.coins).toEqual({ earned: 10, balance: 17 });
     const s = await shop(u.cookie);
     expect(s).toMatchObject({ balance: 17, earnedTotal: 17, earnedToday: 17 });
     expect(s.items.map((i) => [i.code, i.price])).toEqual([
@@ -152,7 +154,7 @@ describe("cửa hàng", () => {
 });
 
 describe("xu khi nộp bài kiểm tra", () => {
-  it("số câu × 2 × 10 xu, chỉ một lần, bỏ bài thì không có", async () => {
+  it("số câu × 5 xu, chỉ một lần, bỏ bài thì không có", async () => {
     const u = await register();
     const q = { section: "vocab", type: "mcq", level: 1, question: "?", options: [{ id: 1, label: "a" }], answerId: 1, explain: "" };
     const plan = (n: number) => JSON.stringify({ version: 1, questions: Array.from({ length: n }, () => q) });
@@ -164,14 +166,14 @@ describe("xu khi nộp bài kiểm tra", () => {
     const a = await mk(20);
     const r1 = await call("POST", `/api/assessments/${a}/finish`, {}, u.cookie);
     expect(r1.status).toBe(200);
-    expect(((await r1.json()) as { coins: number }).coins).toBe(400);
+    expect(((await r1.json()) as { coins: number }).coins).toBe(100);
     // Nộp lại không cộng thêm.
     await call("POST", `/api/assessments/${a}/finish`, {}, u.cookie);
     const s = await shop(u.cookie);
-    expect(s).toMatchObject({ balance: 400, earnedTotal: 400, earnedToday: 400 });
+    expect(s).toMatchObject({ balance: 100, earnedTotal: 100, earnedToday: 100 });
 
     const b = await mk(10);
     expect((await call("POST", `/api/assessments/${b}/abandon`, {}, u.cookie)).status).toBe(200);
-    expect((await shop(u.cookie)).balance).toBe(400);
+    expect((await shop(u.cookie)).balance).toBe(100);
   });
 });

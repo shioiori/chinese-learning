@@ -36,7 +36,8 @@ import {
 } from "../services/question-bank";
 import { KNOWN_STABILITY, knownDue, seededCard } from "../services/placement";
 import { advanceSession, loadNewWords, loadPath, type SessionRow } from "../services/session-planner";
-import { ensureFullPath } from "../services/path-store";
+import { ensureFullPath, todayVN } from "../services/path-store";
+import { vnDayStart } from "../services/calibration";
 import type { PathJson } from "../services/path-builder";
 import { coinBalance } from "../services/coins";
 import { introduceGrammar, loadGrammarInfo, reviewGrammar } from "../services/grammar";
@@ -470,6 +471,18 @@ practiceRoutes.post("/attempts", async (c) => {
       },
     });
 
+  // Flashcard: mỗi từ chỉ được xu 1 lần / ngày (giờ VN), PLAN.md mục 17.
+  let coins = coinsFor(correct, rating);
+  if (coins > 0 && body.type === "flashcard") {
+    const already = await c.env.DB.prepare(
+      `SELECT 1 FROM attempts WHERE user_id = ? AND exercise_type = 'flashcard' AND item_type = 'word' AND item_id = ?
+         AND coins > 0 AND created_at >= ? LIMIT 1`,
+    )
+      .bind(user.id, word.id, vnDayStart(todayVN(now)))
+      .first();
+    if (already) coins = 0;
+  }
+
   await db.insert(attempts).values({
     userId: user.id,
     sessionId,
@@ -482,13 +495,13 @@ practiceRoutes.post("/attempts", async (c) => {
     rating,
     answerJson: JSON.stringify(body.type === "flashcard" ? { rating } : { chosenId: body.chosenId }),
     timeMs: body.timeMs ?? null,
-    coins: coinsFor(correct, rating),
+    coins,
     createdAt: now,
   });
 
   await afterAttempt();
   const res: AttemptResponse = { correct, word, nextDueAt: card.due.toISOString() };
-  const coinsRes = await coinsInfo(coinsFor(correct, rating));
+  const coinsRes = await coinsInfo(coins);
   if (coinsRes) res.coins = coinsRes;
   if (body.type !== "flashcard") res.correctOptionId = word.id;
   if (fill) {

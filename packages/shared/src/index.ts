@@ -953,20 +953,24 @@ export const announcementsResponseSchema = z.object({ announcements: z.array(ann
 export type AnnouncementsResponse = z.infer<typeof announcementsResponseSchema>;
 
 // ── Cửa hàng (PLAN.md mục 17) ────────────────────────────────────────────────
-/** Xu nhận mỗi câu trả lời ở trang Luyện tập (bài hằng ngày, kiểm tra không cho xu). Không có trần mỗi ngày. */
-export const COINS_CORRECT = 4;
-export const COINS_WRONG = 1;
-/** Nộp xong bài kiểm tra cuối Unit / kiểm tra vượt / đề thi thử: số câu × 2 × 10 xu, đúng hay sai như nhau. */
-export const ASSESSMENT_COINS_PER_QUESTION = 2 * 10;
+/** Xu nhận ở trang Luyện tập (bài hằng ngày không cho xu). Không có trần mỗi ngày. */
+/** Trắc nghiệm / nghe / điền từ / sắp xếp câu: đúng +1, sai 0. */
+export const COINS_CORRECT = 1;
+export const COINS_WRONG = 0;
+/** Flashcard: "Được" +5, "Dễ" +10 ("Quên" / "Khó" = 0); mỗi từ chỉ được xu flashcard 1 lần / ngày (giờ VN). */
+export const COINS_FLASHCARD_GOOD = 5;
+export const COINS_FLASHCARD_EASY = 10;
+/** Nộp xong bài kiểm tra cuối Unit / kiểm tra vượt / đề thi thử: số câu × 5 xu, đúng hay sai như nhau. */
+export const ASSESSMENT_COINS_PER_QUESTION = 5;
 export const assessmentCoins = (questions: number) => questions * ASSESSMENT_COINS_PER_QUESTION;
 
 /**
- * Số xu cho một lượt trả lời ở Luyện tập. Flashcard tự chấm: chỉ "Được" (3) / "Dễ" (4) được xu, "Quên" / "Khó" = 0.
+ * Số xu cho một lượt trả lời ở Luyện tập (chưa xét luật flashcard 1 lần / từ / ngày, server kiểm tra riêng).
  * Thẻ giới thiệu ngữ pháp ("Đã hiểu") không cho xu.
  */
 export function coinsForAttempt(type: AttemptRequest["type"], correct: boolean, rating?: number | null): number {
   if (type === "grammar") return 0;
-  if (type === "flashcard") return rating === 3 || rating === 4 ? COINS_CORRECT : 0;
+  if (type === "flashcard") return rating === 4 ? COINS_FLASHCARD_EASY : rating === 3 ? COINS_FLASHCARD_GOOD : 0;
   return correct ? COINS_CORRECT : COINS_WRONG;
 }
 

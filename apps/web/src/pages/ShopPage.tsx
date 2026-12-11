@@ -1,4 +1,4 @@
-import { ASSESSMENT_COINS_PER_QUESTION, COINS_CORRECT, COINS_WRONG, type ShopItem, type ShopOrder } from "@cl/shared";
+import { ASSESSMENT_COINS_PER_QUESTION, COINS_CORRECT, COINS_FLASHCARD_EASY, COINS_FLASHCARD_GOOD, type ShopItem, type ShopOrder } from "@cl/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -36,13 +36,15 @@ export function ShopPage() {
         </div>
         <div className="max-w-sm text-sm text-ink-600">
           <p>
-            Kiếm xu ở trang <Link to="/practice" className="font-medium text-son-700 underline">Luyện tập</Link>: mỗi câu đúng
-            +{COINS_CORRECT}, câu sai +{COINS_WRONG}; flashcard được +{COINS_CORRECT} khi chọn Được / Dễ.
+            Kiếm xu ở trang <Link to="/practice" className="font-medium text-son-700 underline">Luyện tập</Link>: trắc nghiệm, nghe,
+            điền từ, sắp xếp câu: mỗi câu đúng +{COINS_CORRECT}. Flashcard: chọn Được +{COINS_FLASHCARD_GOOD}, Dễ +{COINS_FLASHCARD_EASY}
+            (mỗi từ 1 lần / ngày).
           </p>
           <p className="mt-1">
-            Nộp xong bài kiểm tra cuối Unit, kiểm tra vượt hay đề thi thử: +{ASSESSMENT_COINS_PER_QUESTION} xu × số câu.
+            Nộp xong bài kiểm tra cuối Unit, kiểm tra vượt hay đề thi thử: +({ASSESSMENT_COINS_PER_QUESTION} × số câu) xu.
           </p>
           <p className="mt-1 text-ink-500">Bài Mỗi ngày không tính xu.</p>
+          <p className="mt-1 text-ink-500">1 xu = 10 đồng.</p>
         </div>
       </section>
 
