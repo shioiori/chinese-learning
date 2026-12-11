@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="@color/ink"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Hint"
+            android:layout_marginBottom="16dp"
+            android:text="Nhắc khi đến giờ mà tài khoản được theo dõi chưa xong bài hôm nay, và báo ngay khi làm xong." />
+
+        <!-- Tình trạng hôm nay -->
+        <LinearLayout
+            android:id="@+id/statusCard"
+            style="@style/Card">
+
+            <TextView
+                android:id="@+id/statusTitle"
+                style="@style/CardTitle"
+                android:text="Tình trạng hôm nay" />
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/ink"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/lastCheck"
+                style="@style/Hint"
+                android:layout_marginTop="6dp"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/checkNow"
+                style="@style/BtnPrimary"
+                android:text="Kiểm tra ngay" />
+        </LinearLayout>
+
+        <!-- Tài khoản -->
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="Tài khoản theo dõi" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="Tạo mã theo dõi trong web: Cài đặt → App Android theo dõi." />
+
+            <EditText
+                android:id="@+id/account"
+                style="@style/Input"
+                android:layout_marginTop="8dp"
+                android:hint="Tên đăng nhập hoặc email"
+                android:importantForAutofill="no"
+                android:inputType="textEmailAddress|textNoSuggestions" />
+
+            <EditText
+                android:id="@+id/code"
+                style="@style/Input"
+                android:hint="Mã theo dõi (vd ABCD-EFGH-JKLM)"
+                android:importantForAutofill="no"
+                android:inputType="textCapCharacters|textNoSuggestions|textVisiblePassword" />
+
+            <TextView
+                android:id="@+id/toggleAdvanced"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
+                android:gravity="center_vertical"
+                android:text="Nâng cao ▾"
+                android:textColor="@color/ink_muted"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/server"
+                style="@style/Input"
+                android:hint="Địa chỉ web"
+                android:importantForAutofill="no"
+                android:inputType="textUri"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/formError"
+                style="@style/Hint"
+                android:textColor="@color/son"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/save"
+                style="@style/BtnPrimary"
+                android:text="Lưu và bắt đầu theo dõi" />
+
+            <Button
+                android:id="@+id/stop"
+                style="@style/BtnSecondary"
+                android:text="Ngừng theo dõi"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Giờ nhắc -->
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="Giờ nhắc" />
+
+            <TextView
+                android:id="@+id/reminderTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ink"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/Hint"
+                android:text="Đến giờ này mà bài hôm nay chưa xong thì thông báo (kèm cảnh báo khi đã 7 ngày liền chưa xong). Tin hoàn thành bài được gửi bất cứ lúc nào, trễ tối đa khoảng 15 phút." />
+
+            <Button
+                android:id="@+id/changeTime"
+                style="@style/BtnPrimary"
+                android:text="Đổi giờ nhắc" />
+        </LinearLayout>
+
+        <!-- Khác -->
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/CardTitle"
+                android:text="Thông báo trên máy này" />
+
+            <TextView
+                android:id="@+id/permissionHint"
+                style="@style/Hint"
+                android:textColor="@color/son"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/testNotify"
+                style="@style/BtnSecondary"
+                android:text="Gửi thông báo thử" />
+
+            <Button
+                android:id="@+id/battery"
+                style="@style/BtnSecondary"
+                android:text="Cho phép chạy nền (tắt tối ưu pin)" />
+
+            <Button
+                android:id="@+id/openWeb"
+                style="@style/BtnSecondary"
+                android:text="Mở web 学汉语" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

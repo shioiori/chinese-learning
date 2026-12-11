@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Theme "Mực và son" của web: nền giấy ngà, chữ mực, màu chính đỏ son. -->
+    <color name="paper">#FAF7F0</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#1F1C18</color>
+    <color name="ink_muted">#6B655C</color>
+    <color name="line">#E4DED2</color>
+    <color name="son">#B8322A</color>
+    <color name="son_dark">#962821</color>
+</resources>

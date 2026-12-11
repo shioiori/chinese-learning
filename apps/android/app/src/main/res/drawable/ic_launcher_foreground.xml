@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuông thông báo màu trắng giữa vùng an toàn 66dp của icon thích ứng 108dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="30"
+        android:translateY="30">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M24,46c2.8,0 5,-2.2 5,-5h-10c0,2.8 2.2,5 5,5zM39,35v-12c0,-7.4 -3.9,-13.5 -11,-15.2v-1.6c0,-2.2 -1.8,-4 -4,-4s-4,1.8 -4,4v1.6c-7.1,1.7 -11,7.8 -11,15.2v12l-4,4v2h38v-2l-4,-4z" />
+    </group>
+</vector>

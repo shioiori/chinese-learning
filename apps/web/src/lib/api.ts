@@ -17,6 +17,8 @@ import {
   practiceResponseSchema,
   progressResponseSchema,
   notificationStatusSchema,
+  watchCodeCreatedSchema,
+  watchCodeStatusSchema,
   todayResponseSchema,
   pathWordsResponseSchema,
   learnedWordsResponseSchema,
@@ -155,6 +157,9 @@ export const api = {
   testNotification: () => request("POST", "/api/notifications/test", okSchema, {}),
   notificationSettings: (b: NotificationSettingsRequest): Promise<NotificationStatus> =>
     request("POST", "/api/notifications/settings", notificationStatusSchema, b),
+  watchCode: () => request("GET", "/api/watch/code", watchCodeStatusSchema),
+  createWatchCode: () => request("POST", "/api/watch/code", watchCodeCreatedSchema, {}),
+  revokeWatchCode: () => request("POST", "/api/watch/code/revoke", watchCodeStatusSchema, {}),
   reportQuestion: (questionId: number, b: ReportQuestionRequest = {}) =>
     request("POST", `/api/practice/questions/${questionId}/report`, okSchema, b),
 

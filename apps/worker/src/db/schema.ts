@@ -29,6 +29,9 @@ export const users = sqliteTable("users", {
   notifyReminder: integer("notify_reminder", { mode: "boolean" }).notNull().default(true),
   notifyCompleted: integer("notify_completed", { mode: "boolean" }).notNull().default(true),
   timezone: text("timezone").notNull().default("Asia/Ho_Chi_Minh"),
+  // App Android theo dõi (PLAN.md mục 9.4): SHA-256 (hex) của mã theo dõi, null = chưa tạo / đã thu hồi.
+  watchCodeHash: text("watch_code_hash"),
+  watchCodeCreatedAt: integer("watch_code_created_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .default(sql`(unixepoch())`),

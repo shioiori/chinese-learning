@@ -697,6 +697,52 @@ export const notificationSettingsRequestSchema = z
   .refine((v) => v.notifyReminder !== undefined || v.notifyCompleted !== undefined, "Không có gì để đổi");
 export type NotificationSettingsRequest = z.infer<typeof notificationSettingsRequestSchema>;
 
+// ───────────────────────── App Android theo dõi (PLAN.md mục 9.4) ─────────────────────────
+
+/** Mã theo dõi của tài khoản: chỉ lưu hash, nên chỉ biết đã có mã hay chưa. */
+export const watchCodeStatusSchema = z.object({ exists: z.boolean(), createdAt: z.string().nullable() });
+export type WatchCodeStatus = z.infer<typeof watchCodeStatusSchema>;
+
+/** Mã vừa tạo, chỉ hiện một lần. */
+export const watchCodeCreatedSchema = z.object({ code: z.string(), createdAt: z.string() });
+export type WatchCodeCreated = z.infer<typeof watchCodeCreatedSchema>;
+
+/** App Android gửi tên đăng nhập / email + mã theo dõi để đọc tình trạng bài hôm nay. */
+export const watchStatusRequestSchema = z.object({
+  account: z.string().trim().min(1, "Nhập tên đăng nhập hoặc email").max(254),
+  code: z.string().trim().min(1, "Nhập mã theo dõi").max(64),
+});
+export type WatchStatusRequest = z.infer<typeof watchStatusRequestSchema>;
+
+export const watchStatusSchema = z.object({
+  displayName: z.string(),
+  username: z.string(),
+  /** Ngày hôm nay theo giờ VN (YYYY-MM-DD). */
+  date: z.string(),
+  /** null = chưa có bài hôm nay (chưa xong onboarding). */
+  today: z
+    .object({
+      completed: z.boolean(),
+      total: z.number(),
+      /** Số câu đã qua. */
+      done: z.number(),
+      remaining: z.number(),
+      /** Số câu đúng ngay lần đầu. */
+      correct: z.number(),
+      newWords: z.number(),
+      completedAt: z.string().nullable(),
+    })
+    .nullable(),
+  /** Chuỗi ngày hoàn thành bài (tính cả hôm nay nếu đã xong). */
+  streak: z.number(),
+  /** Số ngày liền (gồm hôm nay) chưa xong bài, và trong đó số ngày không học câu nào. */
+  missed: z.number(),
+  idle: z.number(),
+  /** Từ số ngày liền chưa xong này trở lên thì gửi thêm tin cảnh báo. */
+  inactiveAlertDays: z.number(),
+});
+export type WatchStatus = z.infer<typeof watchStatusSchema>;
+
 const countPair = z.object({ answered: z.number(), correct: z.number() });
 
 // ───────────────────────── Kiểm tra Unit + đề thi thử (giai đoạn 10) ─────────────────────────

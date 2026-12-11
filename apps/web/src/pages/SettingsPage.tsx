@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { Field, FormError, SubmitButton } from "../components/form";
 import { useLogoutAndLeave, useMe, useSetMe } from "../features/auth/auth";
 import { NotificationsSection } from "../features/notifications/Notifications";
+import { WatchCodeSection } from "../features/notifications/WatchCode";
 import { AdjustPathForm } from "../features/onboarding/AdjustPathForm";
 import { isOnboarded, useOnboardingStatus } from "../features/onboarding/onboarding";
 import { api, ApiRequestError } from "../lib/api";
@@ -240,6 +241,8 @@ export function SettingsPage() {
       <LearningPathSection />
 
       <NotificationsSection />
+
+      <WatchCodeSection />
 
       <section className="card p-5 sm:p-6">
         <h2 className="mb-3 font-semibold">Đổi mật khẩu</h2>

@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+# Khoá ký bản phát hành (nếu tạo sau này)
+*.jks
+*.keystore
+keystore.properties
