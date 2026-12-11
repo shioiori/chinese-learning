@@ -93,6 +93,58 @@ describe("trang admin: thông báo trong web", () => {
     expect((await call("POST", `/api/admin/announcements/${id}/delete`, {}, admin.cookie)).status).toBe(404);
   });
 
+  it("sửa thông báo (có / không hiện lại) và hiện lại (retrigger)", async () => {
+    const admin = await registerAdmin();
+    const a = await register();
+    const b = await register();
+    const res = await call(
+      "POST",
+      "/api/admin/announcements",
+      { title: "Cũ", body: "Nội dung cũ", audience: "selected", userIds: [a.userId, b.userId] },
+      admin.cookie,
+    );
+    const { id } = (await res.json()) as { id: number };
+    const shown = async (cookie: string) =>
+      announcementsResponseSchema
+        .parse(await (await call("GET", "/api/announcements", undefined, cookie)).json())
+        .announcements.find((x) => x.id === id);
+
+    // a đã xem, b chưa.
+    expect((await call("POST", `/api/announcements/${id}/dismiss`, {}, a.cookie)).status).toBe(200);
+
+    // Người học không sửa / hiện lại được.
+    expect((await call("POST", `/api/admin/announcements/${id}/update`, { title: "X", body: "Y" }, a.cookie)).status).toBe(403);
+    expect((await call("POST", `/api/admin/announcements/${id}/retrigger`, {}, a.cookie)).status).toBe(403);
+    expect((await call("POST", `/api/admin/announcements/${id}/update`, { title: "", body: "Y" }, admin.cookie)).status).toBe(400);
+    expect((await call("POST", `/api/admin/announcements/999999/update`, { title: "X", body: "Y" }, admin.cookie)).status).toBe(404);
+    expect((await call("POST", `/api/admin/announcements/999999/retrigger`, {}, admin.cookie)).status).toBe(404);
+
+    // Sửa không hiện lại: b thấy bản mới, a vẫn không thấy.
+    const u1 = await call("POST", `/api/admin/announcements/${id}/update`, { title: "Mới", body: "Nội dung mới" }, admin.cookie);
+    expect(u1.status).toBe(200);
+    expect(((await u1.json()) as { reshown: number }).reshown).toBe(0);
+    expect((await shown(b.cookie))?.title).toBe("Mới");
+    expect(await shown(a.cookie)).toBeUndefined();
+
+    // Sửa có hiện lại: a thấy lại.
+    const u2 = await call("POST", `/api/admin/announcements/${id}/update`, { title: "Mới 2", body: "Nội dung 2", reshow: true }, admin.cookie);
+    expect(((await u2.json()) as { reshown: number }).reshown).toBe(1);
+    expect((await shown(a.cookie))?.body).toBe("Nội dung 2");
+
+    // Cả hai xem rồi retrigger: cả hai thấy lại, người nhận không đổi.
+    await call("POST", `/api/announcements/${id}/dismiss`, {}, a.cookie);
+    await call("POST", `/api/announcements/${id}/dismiss`, {}, b.cookie);
+    const rt = await call("POST", `/api/admin/announcements/${id}/retrigger`, {}, admin.cookie);
+    expect(rt.status).toBe(200);
+    expect(((await rt.json()) as { reshown: number }).reshown).toBe(2);
+    expect(await shown(a.cookie)).toBeDefined();
+    expect(await shown(b.cookie)).toBeDefined();
+    const sent = adminAnnouncementsResponseSchema.parse(await (await call("GET", "/api/admin/announcements", undefined, admin.cookie)).json());
+    const item = sent.announcements.find((x) => x.id === id)!;
+    expect(item.recipients.map((r) => r.id).sort()).toEqual([a.userId, b.userId].sort());
+    expect(item.recipients.every((r) => r.dismissedAt === null)).toBe(true);
+  });
+
   it("gửi tất cả: mọi người học hiện có nhận, admin không nhận", async () => {
     const admin = await registerAdmin();
     const a = await register();

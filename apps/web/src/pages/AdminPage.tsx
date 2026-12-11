@@ -156,11 +156,37 @@ function SentList() {
 function SentItem({ a }: { a: AdminAnnouncement }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const del = useMutation({
     mutationFn: () => api.deleteAnnouncement(a.id),
     onSuccess: () => qc.invalidateQueries({ queryKey: LIST_KEY }),
   });
+  const retrigger = useMutation({
+    mutationFn: () => api.retriggerAnnouncement(a.id),
+    onSuccess: (r) => {
+      setNote(r.reshown ? `Đã hiện lại cho ${r.reshown} người đã xem.` : "Chưa ai bấm đã xem, tin vẫn đang hiện.");
+      void qc.invalidateQueries({ queryKey: LIST_KEY });
+    },
+  });
   const seen = a.recipients.filter((r) => r.dismissedAt).length;
+
+  if (editing) {
+    return (
+      <li className="rounded-xl border border-ink-200 p-4">
+        <EditForm
+          a={a}
+          seen={seen}
+          onDone={(msg) => {
+            setEditing(false);
+            setNote(msg);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      </li>
+    );
+  }
+
   return (
     <li className="rounded-xl border border-ink-200 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -181,6 +207,28 @@ function SentItem({ a }: { a: AdminAnnouncement }) {
         </button>
         <button
           type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => {
+            setNote(null);
+            setEditing(true);
+          }}
+        >
+          Sửa
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          disabled={retrigger.isPending || seen === 0}
+          title={seen === 0 ? "Chưa ai bấm đã xem" : undefined}
+          onClick={() => {
+            setNote(null);
+            if (confirm(`Hiện lại thông báo này cho ${seen} người đã xem?`)) retrigger.mutate();
+          }}
+        >
+          Hiện lại
+        </button>
+        <button
+          type="button"
           className="btn btn-ghost btn-sm text-son-700"
           disabled={del.isPending}
           onClick={() => {
@@ -191,6 +239,8 @@ function SentItem({ a }: { a: AdminAnnouncement }) {
         </button>
       </div>
       {del.isError && <p className="mt-2 text-sm text-son-700">{del.error.message}</p>}
+      {retrigger.isError && <p className="mt-2 text-sm text-son-700">{retrigger.error.message}</p>}
+      {note && <p className="mt-2 text-sm text-green-800">{note}</p>}
       {open && (
         <ul className="mt-2 space-y-1 text-sm">
           {a.recipients.map((r) => (
@@ -206,5 +256,91 @@ function SentItem({ a }: { a: AdminAnnouncement }) {
         </ul>
       )}
     </li>
+  );
+}
+
+function EditForm({
+  a,
+  seen,
+  onDone,
+  onCancel,
+}: {
+  a: AdminAnnouncement;
+  seen: number;
+  onDone: (msg: string) => void;
+  onCancel: () => void;
+}) {
+  const qc = useQueryClient();
+  const [title, setTitle] = useState(a.title);
+  const [body, setBody] = useState(a.body);
+  const [reshow, setReshow] = useState(false);
+  const save = useMutation({
+    mutationFn: () => api.updateAnnouncement(a.id, { title, body, reshow }),
+    onSuccess: (r) => {
+      void qc.invalidateQueries({ queryKey: LIST_KEY });
+      onDone(r.reshown ? `Đã lưu và hiện lại cho ${r.reshown} người đã xem.` : "Đã lưu. Người chưa xem sẽ thấy bản mới.");
+    },
+  });
+  const fields = save.error instanceof ApiRequestError ? save.error.fields : {};
+  const bodyId = `edit-body-${a.id}`;
+
+  return (
+    <form
+      className="space-y-4"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <Field
+        label="Tiêu đề"
+        name={`edit-title-${a.id}`}
+        value={title}
+        maxLength={ANNOUNCEMENT_TITLE_MAX}
+        onChange={(e) => setTitle(e.target.value)}
+        error={fields.title}
+      />
+      <div className="space-y-1">
+        <label htmlFor={bodyId} className="block text-sm font-medium text-ink-700">
+          Nội dung
+        </label>
+        <textarea
+          id={bodyId}
+          rows={5}
+          value={body}
+          maxLength={ANNOUNCEMENT_BODY_MAX}
+          onChange={(e) => setBody(e.target.value)}
+          className={`${underlineInput} resize-y`}
+          aria-invalid={fields.body ? true : undefined}
+        />
+        <p className="flex justify-between text-xs text-ink-500">
+          <span className="text-son-700">{fields.body}</span>
+          <span>
+            {body.length}/{ANNOUNCEMENT_BODY_MAX}
+          </span>
+        </p>
+      </div>
+      <label className="flex cursor-pointer items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={reshow}
+          onChange={(e) => setReshow(e.target.checked)}
+          disabled={seen === 0}
+          className="h-4 w-4 accent-son-600"
+        />
+        <span>Hiện lại cho người đã xem ({seen} người)</span>
+      </label>
+      <p className="text-xs text-ink-500">Người nhận giữ nguyên. Người chưa xem luôn thấy bản mới.</p>
+      <FormError message={save.isError && !Object.keys(fields).length ? save.error.message : null} />
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="btn btn-primary btn-sm" disabled={save.isPending}>
+          {save.isPending ? "Đang lưu…" : "Lưu"}
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel} disabled={save.isPending}>
+          Huỷ
+        </button>
+      </div>
+    </form>
   );
 }

@@ -917,6 +917,14 @@ export const createAnnouncementRequestSchema = z
   });
 export type CreateAnnouncementRequest = z.input<typeof createAnnouncementRequestSchema>;
 
+/** Sửa tiêu đề + nội dung (người nhận giữ nguyên). `reshow`: hiện lại cho cả người đã bấm "Đã biết". */
+export const updateAnnouncementRequestSchema = z.object({
+  title: z.string().trim().min(1, "Nhập tiêu đề").max(ANNOUNCEMENT_TITLE_MAX, `Tối đa ${ANNOUNCEMENT_TITLE_MAX} ký tự`),
+  body: z.string().trim().min(1, "Nhập nội dung").max(ANNOUNCEMENT_BODY_MAX, `Tối đa ${ANNOUNCEMENT_BODY_MAX} ký tự`),
+  reshow: z.boolean().default(false),
+});
+export type UpdateAnnouncementRequest = z.input<typeof updateAnnouncementRequestSchema>;
+
 /** Người học (để admin chọn người nhận). */
 export const adminUserSchema = z.object({
   id: z.number(),

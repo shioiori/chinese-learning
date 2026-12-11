@@ -2,11 +2,12 @@
 // Tin hiện dạng hộp nổi khi người nhận mở web (đã đăng nhập) cho tới khi họ bấm "Đã biết và không hiện lại".
 import {
   createAnnouncementRequestSchema,
+  updateAnnouncementRequestSchema,
   type AdminAnnouncement,
   type AdminAnnouncementsResponse,
   type AdminUsersResponse,
 } from "@cl/shared";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AppEnv } from "../app";
 import { announcementRecipients, announcements, users } from "../db/schema";
@@ -82,6 +83,50 @@ adminRoutes.post("/announcements", async (c) => {
   }
   return c.json({ id: a.id, recipients: targets.length }, 201);
 });
+
+function announcementId(raw: string): number | null {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/** Sửa tiêu đề + nội dung; người nhận giữ nguyên. `reshow` thì người đã bấm "Đã biết" cũng thấy lại tin. */
+adminRoutes.post("/announcements/:id/update", async (c) => {
+  const id = announcementId(c.req.param("id"));
+  if (id === null) return c.json(apiError("not_found"), 404);
+  const parsed = await parseBody(c.req.raw, updateAnnouncementRequestSchema);
+  if (!parsed.ok) return c.json(parsed.body, parsed.status);
+  const { title, body, reshow } = parsed.data;
+  const db = getDb(c.env.DB);
+  const r = await db
+    .update(announcements)
+    .set({ title, body })
+    .where(eq(announcements.id, id))
+    .returning({ id: announcements.id })
+    .get();
+  if (!r) return c.json(apiError("not_found"), 404);
+  const reshown = reshow ? await reshowTo(db, id) : 0;
+  return c.json({ ok: true, reshown });
+});
+
+/** Retrigger: hiện lại tin cho mọi người nhận cũ (xoá trạng thái "đã xem"); không thêm người mới. */
+adminRoutes.post("/announcements/:id/retrigger", async (c) => {
+  const id = announcementId(c.req.param("id"));
+  if (id === null) return c.json(apiError("not_found"), 404);
+  const db = getDb(c.env.DB);
+  const a = await db.select({ id: announcements.id }).from(announcements).where(eq(announcements.id, id)).get();
+  if (!a) return c.json(apiError("not_found"), 404);
+  return c.json({ ok: true, reshown: await reshowTo(db, id) });
+});
+
+async function reshowTo(db: ReturnType<typeof getDb>, id: number): Promise<number> {
+  const rows = await db
+    .update(announcementRecipients)
+    .set({ dismissedAt: null })
+    .where(and(eq(announcementRecipients.announcementId, id), isNotNull(announcementRecipients.dismissedAt)))
+    .returning({ userId: announcementRecipients.userId })
+    .all();
+  return rows.length;
+}
 
 /** Thu hồi: xoá thông báo (người chưa xem sẽ không thấy nữa). */
 adminRoutes.post("/announcements/:id/delete", async (c) => {

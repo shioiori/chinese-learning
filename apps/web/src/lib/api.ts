@@ -6,6 +6,7 @@ import {
   type AdminUsersResponse,
   type AnnouncementsResponse,
   type CreateAnnouncementRequest,
+  type UpdateAnnouncementRequest,
   apiErrorSchema,
   assessmentAnswerResponseSchema,
   assessmentDetailSchema,
@@ -202,6 +203,10 @@ export const api = {
   createAnnouncement: (b: CreateAnnouncementRequest) =>
     request("POST", "/api/admin/announcements", { parse: (d) => d as { id: number; recipients: number } }, b),
   deleteAnnouncement: (id: number) => request("POST", `/api/admin/announcements/${id}/delete`, okSchema, {}),
+  updateAnnouncement: (id: number, b: UpdateAnnouncementRequest) =>
+    request("POST", `/api/admin/announcements/${id}/update`, { parse: (d) => d as { ok: true; reshown: number } }, b),
+  retriggerAnnouncement: (id: number) =>
+    request("POST", `/api/admin/announcements/${id}/retrigger`, { parse: (d) => d as { ok: true; reshown: number } }, {}),
   dismissSkipOffer: () => request("POST", "/api/assessments/skip-offer/dismiss", okSchema, {}),
   // Cửa hàng (PLAN.md mục 17)
   shop: (): Promise<ShopResponse> => request("GET", "/api/shop", shopResponseSchema),
