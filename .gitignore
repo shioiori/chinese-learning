@@ -30,3 +30,7 @@ Thumbs.db
 # Seed: dữ liệu tải về và SQL sinh ra
 scripts/seed/.cache/
 scripts/seed/out/
+
+# Đo nhận dạng giọng nói: bản thu giọng thật (dữ liệu cá nhân) và kết quả
+apps/worker/scripts/speech-eval/recordings/
+apps/worker/scripts/speech-eval/out/

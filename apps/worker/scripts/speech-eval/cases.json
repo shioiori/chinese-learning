@@ -1,0 +1,41 @@
+{
+  "_note": "Bộ câu đo nhận dạng giọng nói (scripts/speech-eval.ts). kind: correct = đọc đúng; tone = cố ý sai thanh ở từ mục tiêu; sound = cố ý sai âm; missing = bỏ từ mục tiêu; off = nói câu khác / im lặng. expect: kết quả mong muốn của bộ chấm (pass = đạt; fail = phải bắt được lỗi; near cũng tính là bắt được với kind tone).",
+  "cases": [
+    { "id": "c01", "kind": "correct", "expect": "pass", "text": "我喜欢喝茶。", "target": "喜欢", "say": "Đọc đúng cả câu." },
+    { "id": "c02", "kind": "correct", "expect": "pass", "text": "他今天不去学校。", "target": "学校", "say": "Đọc đúng cả câu." },
+    { "id": "c03", "kind": "correct", "expect": "pass", "text": "这个苹果很好吃。", "target": "苹果", "say": "Đọc đúng cả câu." },
+    { "id": "c04", "kind": "correct", "expect": "pass", "text": "我们一起去看电影吧。", "target": "电影", "say": "Đọc đúng cả câu." },
+    { "id": "c05", "kind": "correct", "expect": "pass", "text": "你的电话号码是多少？", "target": "号码", "say": "Đọc đúng cả câu." },
+    { "id": "c06", "kind": "correct", "expect": "pass", "text": "妈妈在厨房做饭。", "target": "厨房", "say": "Đọc đúng cả câu." },
+    { "id": "c07", "kind": "correct", "expect": "pass", "text": "我已经吃过早饭了。", "target": "已经", "say": "Đọc đúng cả câu." },
+    { "id": "c08", "kind": "correct", "expect": "pass", "text": "他跑得比我快。", "target": "跑", "say": "Đọc đúng cả câu." },
+    { "id": "c09", "kind": "correct", "expect": "pass", "text": "明天可能会下雨。", "target": "可能", "say": "Đọc đúng cả câu." },
+    { "id": "c10", "kind": "correct", "expect": "pass", "text": "请把门关上。", "target": "关", "say": "Đọc đúng cả câu." },
+    { "id": "c11", "kind": "correct", "expect": "pass", "text": "我对中国文化很感兴趣。", "target": "兴趣", "say": "Đọc đúng cả câu." },
+    { "id": "c12", "kind": "correct", "expect": "pass", "text": "谢谢。", "target": "谢谢", "say": "Chỉ nói một từ: xièxie." },
+    { "id": "c13", "kind": "correct", "expect": "pass", "text": "书", "target": "书", "say": "Chỉ nói một chữ: shū." },
+
+    { "id": "t01", "kind": "tone", "expect": "fail", "text": "我想买书。", "target": "买", "say": "Đọc 买 thành mài (thanh 4), phần còn lại đúng." },
+    { "id": "t02", "kind": "tone", "expect": "fail", "text": "他是我的老师。", "target": "老师", "say": "Đọc 老师 thành lǎo shì (师 thanh 4)." },
+    { "id": "t03", "kind": "tone", "expect": "fail", "text": "我很喜欢喝汤。", "target": "汤", "say": "Đọc 汤 thành táng (thanh 2)." },
+    { "id": "t04", "kind": "tone", "expect": "fail", "text": "请问，厕所在哪儿？", "target": "哪儿", "say": "Đọc 哪儿 thành nàr (thanh 4)." },
+    { "id": "t05", "kind": "tone", "expect": "fail", "text": "这是我的妈妈。", "target": "妈妈", "say": "Đọc 妈妈 thành mǎ ma (thanh 3)." },
+    { "id": "t06", "kind": "tone", "expect": "fail", "text": "我们明天见。", "target": "见", "say": "Đọc 见 thành jiān (thanh 1)." },
+    { "id": "t07", "kind": "tone", "expect": "fail", "text": "他会说汉语。", "target": "汉语", "say": "Đọc 汉语 thành hān yú (thanh 1 và 2)." },
+    { "id": "t08", "kind": "tone", "expect": "fail", "text": "今天很冷。", "target": "冷", "say": "Đọc 冷 thành lēng (thanh 1)." },
+
+    { "id": "s01", "kind": "sound", "expect": "fail", "text": "他是中国人。", "target": "中国", "say": "Đọc 中 thành zōng (zh → z)." },
+    { "id": "s02", "kind": "sound", "expect": "fail", "text": "我十岁。", "target": "十", "say": "Đọc 十 thành sí (sh → s)." },
+    { "id": "s03", "kind": "sound", "expect": "fail", "text": "我去商店。", "target": "商店", "say": "Đọc 商 thành sān (sh → s, -ng → -n)." },
+    { "id": "s04", "kind": "sound", "expect": "fail", "text": "你吃饭了吗？", "target": "吃", "say": "Đọc 吃 thành cī (ch → c)." },
+    { "id": "s05", "kind": "sound", "expect": "fail", "text": "我喜欢唱歌。", "target": "唱歌", "say": "Đọc 唱 thành chàn (-ng → -n)." },
+    { "id": "s06", "kind": "sound", "expect": "fail", "text": "这件衣服是绿色的。", "target": "绿色", "say": "Đọc 绿 thành lù (ü → u)." },
+
+    { "id": "m01", "kind": "missing", "expect": "fail", "text": "我很喜欢喝咖啡。", "target": "咖啡", "say": "Bỏ từ 咖啡, chỉ đọc: 我很喜欢喝。" },
+    { "id": "m02", "kind": "missing", "expect": "fail", "text": "他每天坐公共汽车上班。", "target": "公共汽车", "say": "Bỏ từ 公共汽车: 他每天坐上班。" },
+    { "id": "m03", "kind": "missing", "expect": "fail", "text": "昨天我买了一本书。", "target": "本", "say": "Bỏ 一本: 昨天我买了书。" },
+
+    { "id": "o01", "kind": "off", "expect": "fail", "text": "我喜欢喝茶。", "target": "茶", "say": "Nói câu khác: 今天天气很好。" },
+    { "id": "o02", "kind": "off", "expect": "fail", "text": "我喜欢喝茶。", "target": "茶", "say": "Im lặng (hoặc chỉ có tiếng ồn) khoảng 3 giây." }
+  ]
+}
