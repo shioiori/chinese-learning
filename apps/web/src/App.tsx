@@ -8,7 +8,7 @@ import { useProgress } from "./features/progress/Dashboard";
 import { CoinChip, CoinToast } from "./features/shop/coins";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { APP_NAME, LOGO_TEXT, Seal } from "./components/form";
-import { IconBook, IconChart, IconCheck, IconFlame, IconLogout, IconMegaphone, IconPath, IconPractice, IconSettings, IconTarget, IconToday } from "./components/icons";
+import { IconBag, IconBook, IconChart, IconCheck, IconFlame, IconLogout, IconMegaphone, IconPath, IconPractice, IconSettings, IconTarget, IconToday } from "./components/icons";
 import { api } from "./lib/api";
 import { AdminPage } from "./pages/AdminPage";
 import { AssessmentPage } from "./pages/AssessmentPage";
@@ -31,6 +31,7 @@ const NAV: NavItem[] = [
   { to: "/progress", label: "Tiến độ", icon: IconChart },
   { to: "/practice", label: "Luyện tập", icon: IconPractice },
   { to: "/words", label: "Sổ tay", icon: IconBook },
+  { to: "/shop", label: "Cửa hàng", icon: IconBag },
   { to: "/settings", label: "Cài đặt", icon: IconSettings },
 ];
 
@@ -152,7 +153,7 @@ function SideNav() {
 function BottomNav() {
   const nav = useNav();
   const cls = ({ isActive }: { isActive: boolean }) =>
-    `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive ? "text-son-600" : "text-ink-500"}`;
+    `flex min-w-0 flex-1 flex-col items-center gap-0.5 whitespace-nowrap py-2 text-[10px] font-medium ${isActive ? "text-son-600" : "text-ink-500"}`;
   return (
     <nav
       aria-label="Menu chính"
@@ -163,7 +164,7 @@ function BottomNav() {
           <NavLink key={to} to={to} end={end} className={cls}>
             {({ isActive }) => (
               <>
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full ${isActive ? "bg-son-50" : ""}`}>
+                <span className={`flex h-7 w-11 items-center justify-center rounded-full ${isActive ? "bg-son-50" : ""}`}>
                   <Icon className="text-[22px]" />
                 </span>
                 {label}
