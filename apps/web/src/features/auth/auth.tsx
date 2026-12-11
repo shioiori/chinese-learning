@@ -26,8 +26,11 @@ export function useLogout() {
   return useMutation({
     mutationFn: api.logout,
     onSettled: () => {
-      qc.clear();
+      // Không dùng qc.clear(): nó gỡ query `me` khỏi cache trong khi observer của App (header, menu) vẫn
+      // bám vào query cũ, nên header giữ user cũ (App không re-render khi chỉ đổi route).
+      // Ghi `me` = null trước để mọi observer nhận ngay, rồi mới bỏ dữ liệu còn lại của người dùng cũ.
       qc.setQueryData<MeResponse>(ME_KEY, { user: null });
+      qc.removeQueries({ predicate: (q) => !(q.queryKey[0] === ME_KEY[0] && q.queryKey[1] === ME_KEY[1]) });
     },
   });
 }
