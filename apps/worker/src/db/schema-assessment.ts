@@ -34,6 +34,8 @@ export const assessments = sqliteTable(
       .notNull()
       .default(sql`(unixepoch())`),
     completedAt: integer("completed_at", { mode: "timestamp" }),
+    // Xu thưởng khi nộp bài (số câu × 2 × 10, PLAN.md mục 17); 0 khi chưa xong / bỏ / dữ liệu cũ.
+    coins: integer("coins").notNull().default(0),
   },
   (t) => [index("assessments_user_kind_idx").on(t.userId, t.kind, t.status)],
 );

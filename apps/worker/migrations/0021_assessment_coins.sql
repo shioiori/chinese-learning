@@ -1,0 +1,1 @@
+ALTER TABLE `assessments` ADD `coins` integer DEFAULT 0 NOT NULL;

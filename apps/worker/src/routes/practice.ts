@@ -13,6 +13,7 @@ import {
   type Word,
   pathWordsQuerySchema,
   upcomingQuerySchema,
+  coinsForAttempt,
 } from "@cl/shared";
 import type { AppEnv } from "../app";
 import { attempts, srsCards, userItems } from "../db/schema-learning";
@@ -37,9 +38,7 @@ import { KNOWN_STABILITY, knownDue, seededCard } from "../services/placement";
 import { advanceSession, loadNewWords, loadPath, type SessionRow } from "../services/session-planner";
 import { ensureFullPath } from "../services/path-store";
 import type { PathJson } from "../services/path-builder";
-import { appUrl, notifierFromEnv } from "../services/notifier";
-import { notifyCompleted } from "../services/notify";
-import { runInBackground } from "../lib/background";
+import { coinBalance } from "../services/coins";
 import { introduceGrammar, loadGrammarInfo, reviewGrammar } from "../services/grammar";
 import { itemStatusFromCard, newCard, parseCard, review, serializeCard } from "../services/srs";
 
@@ -333,14 +332,16 @@ practiceRoutes.post("/attempts", async (c) => {
     if (!session) return c.json(apiError("not_found", "Không có phiên học này"), 404);
   }
   const sessionId = session?.id ?? null;
-  /** Gọi sau khi đã ghi attempt: cập nhật trạng thái phiên; vừa hoàn thành thì gửi tin tóm tắt (chạy nền). */
+  /** Gọi sau khi đã ghi attempt: cập nhật trạng thái phiên. */
   const afterAttempt = async () => {
     if (!session) return;
-    if (await advanceSession(c.env.DB, session, now)) {
-      const id = session.id;
-      await runInBackground(c, notifyCompleted(c.env.DB, await notifierFromEnv(c.env), appUrl(c.env), user.id, id, now));
-    }
+    await advanceSession(c.env.DB, session, now);
   };
+  /** Xu chỉ có ở trang Luyện tập (không thuộc phiên hằng ngày), PLAN.md mục 17. */
+  const coinsFor = (correct: boolean, rating?: number | null) =>
+    session ? 0 : coinsForAttempt(body.type, correct, rating);
+  const coinsInfo = async (earned: number) =>
+    session ? undefined : { earned, balance: await coinBalance(c.env.DB, user.id) };
 
   // Thẻ giới thiệu điểm ngữ pháp mới: đã đọc → tạo thẻ ôn `grammar` (câu sắp xếp ngay sau sẽ chấm thẻ này).
   if (body.type === "grammar") {
@@ -387,11 +388,14 @@ practiceRoutes.post("/attempts", async (c) => {
       rating: graded ? (correct ? 3 : 1) : null,
       answerJson: JSON.stringify({ tokens: body.tokens }),
       timeMs: body.timeMs ?? null,
+      coins: coinsFor(correct),
       createdAt: now,
     });
     await afterAttempt();
     const res: AttemptResponse = { correct, correctTokens, translation: s.vi };
     if (grammar) res.grammar = grammar;
+    const coinsRes = await coinsInfo(coinsFor(correct));
+    if (coinsRes) res.coins = coinsRes;
     return c.json(res);
   }
 
@@ -478,11 +482,14 @@ practiceRoutes.post("/attempts", async (c) => {
     rating,
     answerJson: JSON.stringify(body.type === "flashcard" ? { rating } : { chosenId: body.chosenId }),
     timeMs: body.timeMs ?? null,
+    coins: coinsFor(correct, rating),
     createdAt: now,
   });
 
   await afterAttempt();
   const res: AttemptResponse = { correct, word, nextDueAt: card.due.toISOString() };
+  const coinsRes = await coinsInfo(coinsFor(correct, rating));
+  if (coinsRes) res.coins = coinsRes;
   if (body.type !== "flashcard") res.correctOptionId = word.id;
   if (fill) {
     res.correctTokens = fill.tokens;

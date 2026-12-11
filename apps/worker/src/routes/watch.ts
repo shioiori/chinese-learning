@@ -13,7 +13,7 @@ import { sha256Hex } from "../lib/encoding";
 import { apiError, parseBody } from "../lib/http";
 import { WATCH_ACCOUNT_RULE, WATCH_IP_RULE, clientIp, hit, isLimited } from "../lib/rate-limit";
 import { requireAuth, type AuthVars } from "../middleware/auth";
-import { INACTIVE_ALERT_DAYS, missedDays, todayVN } from "../services/notify";
+import { INACTIVE_ALERT_DAYS, missedDays, todayVN } from "../services/missed-days";
 import { computeStreak } from "../services/progress";
 import { ensureTodaySession, sessionProgress, type PlanJson } from "../services/session-planner";
 

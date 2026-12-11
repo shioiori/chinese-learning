@@ -1,13 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ComponentType, SVGProps } from "react";
 import { Link, NavLink, Route, Routes } from "react-router";
-import { RequireAuth, RequireGuest, useLogoutAndLeave, useMe } from "./features/auth/auth";
+import { RequireAdmin, RequireAuth, RequireGuest, RequireLearner, useLogoutAndLeave, useMe } from "./features/auth/auth";
+import { AnnouncementModal } from "./features/announcements/AnnouncementModal";
 import { isOnboarded, RequireOnboarded, useOnboardingStatus } from "./features/onboarding/onboarding";
 import { useProgress } from "./features/progress/Dashboard";
+import { CoinChip, CoinToast } from "./features/shop/coins";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { APP_NAME, LOGO_TEXT, Seal } from "./components/form";
-import { IconBook, IconChart, IconCheck, IconFlame, IconLogout, IconPath, IconPractice, IconSettings, IconTarget, IconToday } from "./components/icons";
+import { IconBook, IconChart, IconCheck, IconFlame, IconLogout, IconMegaphone, IconPath, IconPractice, IconSettings, IconTarget, IconToday } from "./components/icons";
 import { api } from "./lib/api";
+import { AdminPage } from "./pages/AdminPage";
 import { AssessmentPage } from "./pages/AssessmentPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
@@ -16,7 +19,7 @@ import { PracticePage } from "./pages/PracticePage";
 import { ProgressPage } from "./pages/ProgressPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { NoticePage } from "./pages/NoticePage";
+import { ShopPage } from "./pages/ShopPage";
 import { TodayPage } from "./pages/TodayPage";
 import { WordsPage } from "./pages/WordsPage";
 
@@ -31,9 +34,20 @@ const NAV: NavItem[] = [
   { to: "/settings", label: "Cài đặt", icon: IconSettings },
 ];
 
+/** Tài khoản admin không học: chỉ có trang Quản trị + Cài đặt (PLAN.md mục 16). */
+const ADMIN_NAV: NavItem[] = [
+  { to: "/admin", label: "Quản trị", icon: IconMegaphone },
+  { to: "/settings", label: "Cài đặt", icon: IconSettings },
+];
+
+function useNav(): NavItem[] {
+  return useMe().data?.role === "admin" ? ADMIN_NAV : NAV;
+}
+
 /** Ô nhỏ trên header: chuỗi ngày học + số câu còn lại hôm nay (chỉ khi đã xong onboarding). */
 function StatsPill() {
-  const status = useOnboardingStatus();
+  const isAdmin = useMe().data?.role === "admin";
+  const status = useOnboardingStatus(!isAdmin);
   const on = isOnboarded(status.data);
   const today = useQuery({ queryKey: ["today"], queryFn: api.today, enabled: on });
   const progress = useProgress(on);
@@ -67,6 +81,14 @@ function StatsPill() {
   );
 }
 
+/** Số xu (cửa hàng, PLAN.md mục 17): chỉ người học đã xong onboarding. */
+function CoinPill() {
+  const isAdmin = useMe().data?.role === "admin";
+  const status = useOnboardingStatus(!isAdmin);
+  if (isAdmin || !isOnboarded(status.data)) return null;
+  return <CoinChip />;
+}
+
 function TopBar({ name }: { name: string }) {
   return (
     <header className="sticky top-0 z-30 border-b border-ink-200 bg-paper/90 backdrop-blur">
@@ -79,6 +101,7 @@ function TopBar({ name }: { name: string }) {
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
           <StatsPill />
+          <CoinPill />
           <Link
             to="/settings"
             title={name}
@@ -95,6 +118,7 @@ function TopBar({ name }: { name: string }) {
 
 /** Máy tính: thanh menu dọc bên trái (icon + nhãn) trong một khung bo tròn. */
 function SideNav() {
+  const nav = useNav();
   const logout = useLogoutAndLeave();
   const cls = ({ isActive }: { isActive: boolean }) =>
     `flex flex-col items-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-medium transition-colors ${
@@ -103,7 +127,7 @@ function SideNav() {
   return (
     <nav aria-label="Menu chính" className="sticky top-20 mt-8 hidden w-22 shrink-0 self-start md:block">
       <div className="card flex flex-col gap-1 p-2">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
+        {nav.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} className={cls}>
             <Icon className="text-2xl" />
             {label}
@@ -126,6 +150,7 @@ function SideNav() {
 
 /** Điện thoại: thanh tab cố định dưới đáy. */
 function BottomNav() {
+  const nav = useNav();
   const cls = ({ isActive }: { isActive: boolean }) =>
     `flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive ? "text-son-600" : "text-ink-500"}`;
   return (
@@ -134,7 +159,7 @@ function BottomNav() {
       className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-ink-200 bg-surface/95 backdrop-blur md:hidden"
     >
       <div className="mx-auto flex max-w-md">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
+        {nav.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} className={cls}>
             {({ isActive }) => (
               <>
@@ -165,22 +190,24 @@ export function App() {
             <Routes>
               <Route path="/login" element={<RequireGuest><LoginPage /></RequireGuest>} />
               <Route path="/register" element={<RequireGuest><RegisterPage /></RequireGuest>} />
-              <Route path="/onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
+              <Route path="/onboarding" element={<RequireAuth><RequireLearner><OnboardingPage /></RequireLearner></RequireAuth>} />
+              <Route path="/admin" element={<RequireAuth><RequireAdmin><AdminPage /></RequireAdmin></RequireAuth>} />
               <Route path="/path" element={<RequireAuth><RequireOnboarded><PathPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/progress" element={<RequireAuth><RequireOnboarded><ProgressPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/" element={<RequireAuth><RequireOnboarded><TodayPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/practice" element={<RequireAuth><RequireOnboarded><PracticePage /></RequireOnboarded></RequireAuth>} />
+              <Route path="/shop" element={<RequireAuth><RequireOnboarded><ShopPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/words" element={<RequireAuth><RequireOnboarded><WordsPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/test/:id" element={<RequireAuth><RequireOnboarded><AssessmentPage /></RequireOnboarded></RequireAuth>} />
               <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
-              {/* Nội dung thông báo đẩy: không cần đăng nhập (xem NoticePage). */}
-              <Route path="/notice" element={<NoticePage />} />
               <Route path="*" element={<p>Không tìm thấy trang.</p>} />
             </Routes>
           </div>
         </main>
       </div>
       {user && <BottomNav />}
+      {user?.role === "user" && <AnnouncementModal />}
+      {user?.role === "user" && <CoinToast />}
     </div>
   );
 }

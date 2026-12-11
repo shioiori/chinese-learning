@@ -1,7 +1,8 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useRef, useState } from "react";
 import type { AttemptRequest, AttemptResponse, Word } from "@cl/shared";
 import { api } from "../../lib/api";
+import { onAttemptCoins } from "../shop/coins";
 import { speak, ttsSupported } from "../../lib/tts";
 import { IconCheck, IconFlag, IconSpeaker, IconX } from "../../components/icons";
 
@@ -12,9 +13,12 @@ export const SessionIdContext = createContext<number | undefined>(undefined);
 export function useAttempt() {
   const startedAt = useRef(Date.now());
   const sessionId = useContext(SessionIdContext);
+  const qc = useQueryClient();
   const m = useMutation({
     mutationFn: (b: AttemptRequest) =>
       api.attempt({ ...b, sessionId, timeMs: Math.min(Date.now() - startedAt.current, 3_600_000) }),
+    // Ở trang Luyện tập server trả xu vừa nhận (PLAN.md mục 17).
+    onSuccess: (res) => onAttemptCoins(qc, res),
   });
   return m;
 }

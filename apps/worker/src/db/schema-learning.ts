@@ -73,6 +73,8 @@ export const attempts = sqliteTable(
     rating: integer("rating"), // FSRS grade 1–4 đã áp dụng; NULL nếu không cập nhật SRS
     answerJson: text("answer_json"),
     timeMs: integer("time_ms"),
+    // Xu nhận được từ lượt này (chỉ ở trang Luyện tập, PLAN.md mục 17); 0 với bài hằng ngày / dữ liệu cũ.
+    coins: integer("coins").notNull().default(0),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),

@@ -105,8 +105,8 @@ export const publicUserSchema = z.object({
   displayName: z.string(),
   username: z.string(),
   email: z.string(),
-  /** Đã bật thông báo (Web Push) trên ít nhất một thiết bị (giai đoạn 9). */
-  notificationsEnabled: z.boolean(),
+  /** 'admin' = tài khoản quản trị duy nhất, không học (PLAN.md mục 16). */
+  role: z.enum(["user", "admin"]),
   createdAt: z.string(),
 });
 export type PublicUser = z.infer<typeof publicUserSchema>;
@@ -347,6 +347,8 @@ export const attemptResponseSchema = z.object({
   nextDueAt: z.string().optional(),
   /** Với reorder có mục tiêu là điểm ngữ pháp: điểm đó (tên, cấu trúc, giải thích, ví dụ). */
   grammar: grammarInfoSchema.optional(),
+  /** Chỉ ở trang Luyện tập (không thuộc phiên hằng ngày): số xu vừa nhận + số dư mới (mục 17 PLAN.md). */
+  coins: z.object({ earned: z.number().int(), balance: z.number().int() }).optional(),
 });
 export type AttemptResponse = z.infer<typeof attemptResponseSchema>;
 
@@ -641,62 +643,6 @@ export const calibrationSchema = z.object({
 });
 export type Calibration = z.infer<typeof calibrationSchema>;
 
-// ───────────────────────── Thông báo đẩy qua Web Push (giai đoạn 9) ─────────────────────────
-
-/** Lần gửi tin gần nhất (7 ngày qua) bị lỗi. */
-export const notifyIssueSchema = z.object({ at: z.string(), error: z.string().nullable() });
-export type NotifyIssue = z.infer<typeof notifyIssueSchema>;
-
-/** Một trình duyệt / PWA đã bật Web Push. */
-export const pushDeviceSchema = z.object({
-  id: z.number(),
-  /** Endpoint của dịch vụ push, để client nhận ra "thiết bị này". */
-  endpoint: z.string(),
-  label: z.string().nullable(),
-  createdAt: z.string(),
-  lastSuccessAt: z.string().nullable(),
-  lastError: z.string().nullable(),
-});
-export type PushDevice = z.infer<typeof pushDeviceSchema>;
-
-export const notificationStatusSchema = z.object({
-  /** Có ít nhất một thiết bị đã bật thông báo. */
-  enabled: z.boolean(),
-  /** Khoá công khai VAPID (base64url) để trình duyệt đăng ký; null = server chưa cấu hình, chưa bật được. */
-  publicKey: z.string().nullable(),
-  devices: z.array(pushDeviceSchema),
-  notifyReminder: z.boolean(),
-  notifyCompleted: z.boolean(),
-  issue: notifyIssueSchema.nullable(),
-});
-export type NotificationStatus = z.infer<typeof notificationStatusSchema>;
-
-/** Đăng ký Web Push của trình duyệt (PushSubscription.toJSON()). */
-export const pushSubscribeRequestSchema = z.object({
-  endpoint: z
-    .string()
-    .url()
-    .max(2048)
-    .refine((u) => u.startsWith("https://"), "Endpoint phải là https"),
-  keys: z.object({
-    p256dh: z.string().regex(/^[A-Za-z0-9_-]{80,100}$/, "p256dh không hợp lệ"),
-    auth: z.string().regex(/^[A-Za-z0-9_-]{16,32}$/, "auth không hợp lệ"),
-  }),
-  label: z.string().trim().max(80).optional(),
-});
-export type PushSubscribeRequest = z.infer<typeof pushSubscribeRequestSchema>;
-
-/** Huỷ đăng ký: theo endpoint (thiết bị đang dùng) hoặc theo id (gỡ thiết bị khác từ danh sách). */
-export const pushUnsubscribeRequestSchema = z
-  .object({ endpoint: z.string().max(2048).optional(), id: z.number().int().positive().optional() })
-  .refine((v) => v.endpoint !== undefined || v.id !== undefined, "Cần endpoint hoặc id");
-export type PushUnsubscribeRequest = z.infer<typeof pushUnsubscribeRequestSchema>;
-
-export const notificationSettingsRequestSchema = z
-  .object({ notifyReminder: z.boolean().optional(), notifyCompleted: z.boolean().optional() })
-  .refine((v) => v.notifyReminder !== undefined || v.notifyCompleted !== undefined, "Không có gì để đổi");
-export type NotificationSettingsRequest = z.infer<typeof notificationSettingsRequestSchema>;
-
 // ───────────────────────── App Android theo dõi (PLAN.md mục 9.4) ─────────────────────────
 
 /** Mã theo dõi của tài khoản: chỉ lưu hash, nên chỉ biết đã có mã hay chưa. */
@@ -818,6 +764,8 @@ export const assessmentResultSchema = z.object({
   skipped: z.object({ words: z.number() }).nullable(),
   /** Đề thi thử: kỹ năng được nâng / hạ cấp. */
   skillChanges: z.array(skillChangeSchema),
+  /** Xu thưởng khi nộp bài (cửa hàng, PLAN.md mục 17). */
+  coins: z.number().int().optional(),
 });
 export type AssessmentResult = z.infer<typeof assessmentResultSchema>;
 
@@ -921,8 +869,6 @@ export const progressResponseSchema = z.object({
   accuracy: z.array(z.object({ type: z.enum(ACCURACY_TYPES), d7: countPair, d30: countPair })),
   reviews: z.object({ overdue: z.number(), tomorrow: z.number() }),
   calibration: calibrationSchema.nullable(),
-  /** Sự cố gửi thông báo gần đây (giai đoạn 9), để báo trên Dashboard. */
-  notifyIssue: notifyIssueSchema.nullable(),
   /** Lịch sử đề thi thử (giai đoạn 10), mới nhất trước. */
   mockTests: z.array(mockTestSummarySchema),
 });
@@ -941,8 +887,7 @@ export const API_ERROR_CODES = [
   "not_found",
   "conflict",
   "internal_error",
-  "notify_failed",
-  "not_configured",
+  "forbidden",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
@@ -952,3 +897,127 @@ export const apiErrorSchema = z.object({
   fields: z.record(z.string(), z.string()).optional(),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;
+
+// ───────────────────────── Trang admin: thông báo trong web (PLAN.md mục 16) ─────────────────────────
+
+export const ANNOUNCEMENT_TITLE_MAX = 120;
+export const ANNOUNCEMENT_BODY_MAX = 2000;
+
+export const createAnnouncementRequestSchema = z
+  .object({
+    title: z.string().trim().min(1, "Nhập tiêu đề").max(ANNOUNCEMENT_TITLE_MAX, `Tối đa ${ANNOUNCEMENT_TITLE_MAX} ký tự`),
+    body: z.string().trim().min(1, "Nhập nội dung").max(ANNOUNCEMENT_BODY_MAX, `Tối đa ${ANNOUNCEMENT_BODY_MAX} ký tự`),
+    audience: z.enum(["all", "selected"]),
+    /** Bắt buộc khi audience = 'selected'. */
+    userIds: z.array(z.number().int().positive()).max(1000).optional(),
+  })
+  .refine((v) => v.audience === "all" || (v.userIds?.length ?? 0) > 0, {
+    message: "Chọn ít nhất một người nhận",
+    path: ["userIds"],
+  });
+export type CreateAnnouncementRequest = z.input<typeof createAnnouncementRequestSchema>;
+
+/** Người học (để admin chọn người nhận). */
+export const adminUserSchema = z.object({
+  id: z.number(),
+  displayName: z.string(),
+  username: z.string(),
+  email: z.string(),
+});
+export type AdminUser = z.infer<typeof adminUserSchema>;
+export const adminUsersResponseSchema = z.object({ users: z.array(adminUserSchema) });
+export type AdminUsersResponse = z.infer<typeof adminUsersResponseSchema>;
+
+export const adminAnnouncementSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  body: z.string(),
+  audience: z.enum(["all", "selected"]),
+  createdAt: z.string(),
+  /** Người nhận: ai đã bấm "Đã biết và không hiện lại" (dismissedAt) và ai chưa. */
+  recipients: z.array(adminUserSchema.extend({ dismissedAt: z.string().nullable() })),
+});
+export type AdminAnnouncement = z.infer<typeof adminAnnouncementSchema>;
+export const adminAnnouncementsResponseSchema = z.object({ announcements: z.array(adminAnnouncementSchema) });
+export type AdminAnnouncementsResponse = z.infer<typeof adminAnnouncementsResponseSchema>;
+
+/** Thông báo người học chưa bấm "Đã biết và không hiện lại", cũ nhất trước. */
+export const announcementSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  body: z.string(),
+  createdAt: z.string(),
+});
+export type Announcement = z.infer<typeof announcementSchema>;
+export const announcementsResponseSchema = z.object({ announcements: z.array(announcementSchema) });
+export type AnnouncementsResponse = z.infer<typeof announcementsResponseSchema>;
+
+// ── Cửa hàng (PLAN.md mục 17) ────────────────────────────────────────────────
+/** Xu nhận mỗi câu trả lời ở trang Luyện tập (bài hằng ngày, kiểm tra không cho xu). Không có trần mỗi ngày. */
+export const COINS_CORRECT = 4;
+export const COINS_WRONG = 1;
+/** Nộp xong bài kiểm tra cuối Unit / kiểm tra vượt / đề thi thử: số câu × 2 × 10 xu, đúng hay sai như nhau. */
+export const ASSESSMENT_COINS_PER_QUESTION = 2 * 10;
+export const assessmentCoins = (questions: number) => questions * ASSESSMENT_COINS_PER_QUESTION;
+
+/**
+ * Số xu cho một lượt trả lời ở Luyện tập. Flashcard tự chấm: chỉ "Được" (3) / "Dễ" (4) được xu, "Quên" / "Khó" = 0.
+ * Thẻ giới thiệu ngữ pháp ("Đã hiểu") không cho xu.
+ */
+export function coinsForAttempt(type: AttemptRequest["type"], correct: boolean, rating?: number | null): number {
+  if (type === "grammar") return 0;
+  if (type === "flashcard") return rating === 3 || rating === 4 ? COINS_CORRECT : 0;
+  return correct ? COINS_CORRECT : COINS_WRONG;
+}
+
+/** Món trong cửa hàng. Giá bằng xu. Đổi giá chỉ ảnh hưởng đơn mua sau (đơn lưu giá lúc mua). */
+export const SHOP_ITEMS = [
+  { code: "milk_tea", name: "Voucher trà sữa", price: 3000, description: "Một ly trà sữa size thường." },
+  { code: "milk_tea_large", name: "Voucher trà sữa lớn", price: 5000, description: "Một ly trà sữa size lớn." },
+  { code: "shopping", name: "Vé mua sắm", price: 10000, description: "Một vé mua sắm." },
+] as const;
+export type ShopItemCode = (typeof SHOP_ITEMS)[number]["code"];
+export const SHOP_ITEM_CODES = SHOP_ITEMS.map((i) => i.code) as [ShopItemCode, ...ShopItemCode[]];
+
+export const SHOP_ORDER_STATUSES = ["pending", "delivered", "cancelled"] as const;
+export type ShopOrderStatus = (typeof SHOP_ORDER_STATUSES)[number];
+
+export const shopItemSchema = z.object({
+  code: z.enum(SHOP_ITEM_CODES),
+  name: z.string(),
+  price: z.number().int(),
+  description: z.string(),
+});
+export type ShopItem = z.infer<typeof shopItemSchema>;
+
+export const shopOrderSchema = z.object({
+  id: z.number(),
+  itemCode: z.string(),
+  itemName: z.string(),
+  price: z.number().int(),
+  status: z.enum(SHOP_ORDER_STATUSES),
+  createdAt: z.string(),
+  resolvedAt: z.string().nullable(),
+});
+export type ShopOrder = z.infer<typeof shopOrderSchema>;
+
+export const shopResponseSchema = z.object({
+  balance: z.number().int(),
+  /** Tổng xu đã nhận từ luyện tập (không trừ phần đã tiêu). */
+  earnedTotal: z.number().int(),
+  earnedToday: z.number().int(),
+  items: z.array(shopItemSchema),
+  orders: z.array(shopOrderSchema),
+});
+export type ShopResponse = z.infer<typeof shopResponseSchema>;
+
+export const buyRequestSchema = z.object({ itemCode: z.enum(SHOP_ITEM_CODES) });
+export type BuyRequest = z.infer<typeof buyRequestSchema>;
+export const buyResponseSchema = z.object({ order: shopOrderSchema, balance: z.number().int() });
+export type BuyResponse = z.infer<typeof buyResponseSchema>;
+
+/** Đơn của mọi người học, cho trang Quản trị. */
+export const adminOrderSchema = shopOrderSchema.extend({ user: adminUserSchema });
+export type AdminOrder = z.infer<typeof adminOrderSchema>;
+export const adminOrdersResponseSchema = z.object({ orders: z.array(adminOrderSchema) });
+export type AdminOrdersResponse = z.infer<typeof adminOrdersResponseSchema>;

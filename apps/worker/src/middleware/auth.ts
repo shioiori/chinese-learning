@@ -28,3 +28,9 @@ export const requireJsonForMutations = createMiddleware<AppEnv>(async (c, next) 
   }
   await next();
 });
+
+/** Chỉ tài khoản admin (dùng sau requireAuth). Người học nhận 403. */
+export const requireAdmin = createMiddleware<AppEnv & { Variables: AuthVars }>(async (c, next) => {
+  if (c.var.user.role !== "admin") return c.json({ error: "forbidden", message: "Chỉ dành cho admin" }, 403);
+  await next();
+});

@@ -1,7 +1,6 @@
 // Giai đoạn 8: số liệu Dashboard tiến độ. PLAN.md mục 8.
 import { HSK_LEVELS, ACCURACY_TYPES, SKILL_KEYS, type ProgressResponse } from "@cl/shared";
 import { recentCalibration, vnDayStart, weekdayOf } from "./calibration";
-import { notifyIssue } from "./notify";
 import { addDays, daysBetween, type PathJson } from "./path-builder";
 import { currentSkillLevels, ensureFullPath, latestPath, todayVN } from "./path-store";
 import { mockHistory } from "./assessment";
@@ -228,7 +227,6 @@ export async function buildProgress(db: D1Database, userId: number, now = new Da
     accuracy,
     reviews: { overdue: rv.overdue, tomorrow: rv.tomorrow },
     calibration: await recentCalibration(db, userId, today),
-    notifyIssue: await notifyIssue(db, userId, now),
     mockTests: mocks,
   };
 }

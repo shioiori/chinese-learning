@@ -218,3 +218,17 @@
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* Cửa hàng: "+N xu" nổi lên rồi mờ dần (features/shop/coins.tsx). */
+@keyframes coin-pop {
+  0% { opacity: 0; transform: translate(-50%, 8px); }
+  15% { opacity: 1; transform: translate(-50%, 0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -6px); }
+}
+.coin-toast {
+  animation: coin-pop 1.6s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .coin-toast { animation: none; transform: translateX(-50%); }
+}

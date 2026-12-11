@@ -1,16 +1,13 @@
 // Các job định kỳ. Giai đoạn 6: sinh bài ngày mới (thứ Hai hiệu chỉnh tốc độ trước — giai đoạn 8). Giai đoạn 7: AI sinh ngân hàng câu hỏi lúc 23:30 VN
-// (trước khi sinh bài 00:00). Giai đoạn 9: nhắc bài 20:00 VN qua Web Push. Giai đoạn 10: sinh audio TTS lúc 01:00 VN.
+// (trước khi sinh bài 00:00). Giai đoạn 10: sinh audio TTS lúc 01:00 VN. (Nhắc bài 20:00 qua Web Push đã bỏ 2026-12-11.)
 import { APP_TIMEZONE } from "@cl/shared";
 import { CALIBRATION_WEEKDAY, runWeeklyCalibration, weekdayOf } from "../services/calibration";
 import { llmFromEnv } from "../services/llm";
-import { appUrl, notifierFromEnv } from "../services/notifier";
-import { runEveningReminder } from "../services/notify";
 import { runQuestionGen } from "../services/question-gen";
 import { ensureTodaySession } from "../services/session-planner";
 import { DEFAULT_TTS_PER_RUN, runTtsGen, ttsFromEnv } from "../services/tts";
 
 export const CRON_GENERATE_DAILY = "0 17 * * *"; // 00:00 VN
-export const CRON_EVENING_REMINDER = "0 13 * * *"; // 20:00 VN
 export const CRON_QUESTION_GEN = "30 16 * * *"; // 23:30 VN
 export const CRON_TTS_GEN = "0 18 * * *"; // 01:00 VN
 
@@ -65,15 +62,6 @@ export async function runScheduled(cron: string, env: Env): Promise<void> {
       );
       if (r.samples.length > 0) console.log("[cron] question-gen ví dụ bị loại:", r.samples.join(" | "));
       for (const e of r.errors) console.error("[cron] question-gen lỗi:", e);
-      return;
-    }
-    case CRON_EVENING_REMINDER: {
-      const notifier = await notifierFromEnv(env);
-      const r = await runEveningReminder(env.DB, notifier, appUrl(env));
-      console.log(
-        `[cron] evening-reminder (${notifier.channel}): ${r.candidates} người, gửi ${r.sent}, cảnh báo 7 ngày ${r.inactive}, ` +
-          `đã xong bài ${r.done}, lỗi ${r.failed}, bỏ qua ${r.skipped}`,
-      );
       return;
     }
     case CRON_TTS_GEN: {

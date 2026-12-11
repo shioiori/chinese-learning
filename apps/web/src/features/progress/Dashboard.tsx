@@ -3,7 +3,6 @@ import { SKILL_LABELS, type Calibration, type ProgressResponse } from "@cl/share
 import type { ReactNode } from "react";
 import { api } from "../../lib/api";
 import { IconFlame } from "../../components/icons";
-import { NotifyIssueNotice } from "../notifications/Notifications";
 import { ONBOARDING_RESULT_KEY } from "../onboarding/onboarding";
 
 // Giai đoạn 8: Dashboard tiến độ (PLAN.md mục 8), gộp vào trang Lộ trình.
@@ -339,12 +338,6 @@ const CARDS: Record<ProgressCardId, (props: { p: ProgressResponse }) => ReactNod
 export function CalibrationBanner() {
   const q = useProgress();
   return q.data?.calibration ? <CalibrationNotice c={q.data.calibration} /> : null;
-}
-
-/** Lần gửi thông báo gần nhất bị lỗi (giai đoạn 9). */
-export function NotifyIssueBanner() {
-  const q = useProgress();
-  return q.data?.notifyIssue ? <NotifyIssueNotice issue={q.data.notifyIssue} withLink /> : null;
 }
 
 /** Một card của Dashboard tiến độ (giai đoạn 8). Card "Chuỗi ngày học" đang ẩn. */

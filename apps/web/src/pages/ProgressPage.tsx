@@ -4,7 +4,6 @@ import { useOnboardingResult } from "../features/onboarding/onboarding";
 import { AvailableTests, MockHistory, ReviewUnitsList } from "../features/assessment/assessment";
 import {
   CalibrationBanner,
-  NotifyIssueBanner,
   ProgressCard,
   Section,
   levelLabel,
@@ -103,7 +102,6 @@ export function ProgressPage() {
         </Link>
       </div>
       <CalibrationBanner />
-      <NotifyIssueBanner />
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <nav aria-label="Mục tiến độ" className="md:sticky md:top-4 md:w-48 md:shrink-0">
           <ul className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:gap-1 md:overflow-visible md:px-0 md:pb-0">

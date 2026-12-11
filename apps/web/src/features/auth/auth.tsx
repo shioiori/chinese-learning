@@ -65,3 +65,17 @@ export function RequireGuest({ children }: { children: ReactNode }) {
   if (me.data) return <Navigate to={from} replace />;
   return children;
 }
+
+/** Trang chỉ dành cho admin (dùng bên trong RequireAuth). Người học về trang chủ. */
+export function RequireAdmin({ children }: { children: ReactNode }) {
+  const me = useMe();
+  if (me.data?.role !== "admin") return <Navigate to="/" replace />;
+  return children;
+}
+
+/** Trang học: tài khoản admin không học, chuyển sang /admin (dùng bên trong RequireAuth). */
+export function RequireLearner({ children }: { children: ReactNode }) {
+  const me = useMe();
+  if (me.data?.role === "admin") return <Navigate to="/admin" replace />;
+  return children;
+}

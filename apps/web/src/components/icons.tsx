@@ -150,3 +150,27 @@ export const IconAlert = (p: IconProps) => (
     <path d="M12 9.5v4M12 17h.01" />
   </Svg>
 );
+
+export const IconMegaphone = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3.5 10v4a1.5 1.5 0 0 0 1.5 1.5h2l6.5 4V4.5L7 8.5H5A1.5 1.5 0 0 0 3.5 10Z" />
+    <path d="M7.5 15.5 9 20.5M17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11" />
+  </Svg>
+);
+
+/** Đồng xu (cửa hàng, PLAN.md mục 17). */
+export const IconCoin = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="5.5" />
+    <path d="M12 9.5v5" />
+  </Svg>
+);
+
+/** Túi mua sắm (cửa hàng). */
+export const IconBag = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 8h14l-1 12.5H6L5 8Z" />
+    <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
+  </Svg>
+);

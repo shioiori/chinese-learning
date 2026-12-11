@@ -22,6 +22,7 @@ import {
   type MockTestSummary,
   type SkillChange,
   type SkillKey,
+  assessmentCoins,
 } from "@cl/shared";
 import { WORD_COLS, toWord, type WordDbRow } from "./exercise-builder";
 import type { PathJson, PathUnit } from "./path-builder";
@@ -567,9 +568,10 @@ export type AssessmentRow = {
   outcome_json: string | null;
   created_at: number;
   completed_at: number | null;
+  coins: number;
 };
 
-const A_COLS = "id, kind, unit_id, level, status, plan_json, total, score, sections_json, outcome_json, created_at, completed_at";
+const A_COLS = "id, kind, unit_id, level, status, plan_json, total, score, sections_json, outcome_json, created_at, completed_at, coins";
 
 /** Kết quả xử lý sau khi chấm, lưu ở outcome_json. */
 export type Outcome = {
@@ -787,6 +789,7 @@ function outcomeToResult(r: AssessmentRow): AssessmentResult | null {
     skipOffer: o.skipOfferDismissed ? null : o.skipOffer,
     skipped: o.skipped,
     skillChanges: o.skillChanges,
+    coins: r.coins,
   };
 }
 
@@ -942,10 +945,11 @@ export async function finishAssessment(db: D1Database, userId: number, id: numbe
   stmts.push(
     db
       .prepare(
-        `UPDATE assessments SET status = 'completed', score = ?, sections_json = ?, outcome_json = ?, completed_at = ?
+        `UPDATE assessments SET status = 'completed', score = ?, sections_json = ?, outcome_json = ?, completed_at = ?, coins = ?
          WHERE id = ? AND status = 'in_progress'`,
       )
-      .bind(score, JSON.stringify(sections), JSON.stringify(outcome), nowSec, id),
+      // Xu thưởng (PLAN.md mục 17): chỉ khi nộp bài, mỗi bài một lần (điều kiện status = 'in_progress').
+      .bind(score, JSON.stringify(sections), JSON.stringify(outcome), nowSec, assessmentCoins(plan.questions.length), id),
   );
   await db.batch(stmts);
   // Lộ trình dựng lại sau khi bài kiểm tra vượt đã ghi "completed" (skippedUnitIds đọc từ assessments).

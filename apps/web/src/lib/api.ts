@@ -1,4 +1,11 @@
 import {
+  adminAnnouncementsResponseSchema,
+  adminUsersResponseSchema,
+  announcementsResponseSchema,
+  type AdminAnnouncementsResponse,
+  type AdminUsersResponse,
+  type AnnouncementsResponse,
+  type CreateAnnouncementRequest,
   apiErrorSchema,
   assessmentAnswerResponseSchema,
   assessmentDetailSchema,
@@ -16,7 +23,6 @@ import {
   placementNextResponseSchema,
   practiceResponseSchema,
   progressResponseSchema,
-  notificationStatusSchema,
   watchCodeCreatedSchema,
   watchCodeStatusSchema,
   todayResponseSchema,
@@ -40,10 +46,6 @@ import {
   type HealthResponse,
   type LearningPath,
   type LoginRequest,
-  type PushSubscribeRequest,
-  type PushUnsubscribeRequest,
-  type NotificationSettingsRequest,
-  type NotificationStatus,
   type MeResponse,
   type OnboardingResult,
   type OnboardingStatus,
@@ -63,6 +65,13 @@ import {
   type LearnedGrammarResponse,
   type UnitListResponse,
   type UnitDetailResponse,
+  adminOrdersResponseSchema,
+  buyResponseSchema,
+  shopResponseSchema,
+  type AdminOrdersResponse,
+  type BuyRequest,
+  type BuyResponse,
+  type ShopResponse,
 } from "@cl/shared";
 
 /** Bất kỳ schema nào có parse() (Zod) — tránh phụ thuộc trực tiếp vào zod ở web. */
@@ -80,7 +89,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   not_found: "Không tìm thấy dữ liệu",
   conflict: "Thao tác không hợp lệ ở trạng thái hiện tại",
   internal_error: "Lỗi máy chủ, vui lòng thử lại",
-  notify_failed: "Gửi thông báo không thành công",
+  forbidden: "Bạn không có quyền làm việc này",
 };
 
 export class ApiRequestError extends Error {
@@ -149,14 +158,6 @@ export const api = {
   units: (): Promise<UnitListResponse> => request("GET", "/api/units", unitListResponseSchema),
   unit: (id: number): Promise<UnitDetailResponse> => request("GET", `/api/units/${id}`, unitDetailResponseSchema),
   markWordKnown: (wordId: number) => request("POST", `/api/practice/words/${wordId}/known`, okSchema, {}),
-  notificationStatus: (): Promise<NotificationStatus> => request("GET", "/api/notifications", notificationStatusSchema),
-  subscribePush: (b: PushSubscribeRequest): Promise<NotificationStatus> =>
-    request("POST", "/api/notifications/subscribe", notificationStatusSchema, b),
-  unsubscribePush: (b: PushUnsubscribeRequest): Promise<NotificationStatus> =>
-    request("POST", "/api/notifications/unsubscribe", notificationStatusSchema, b),
-  testNotification: () => request("POST", "/api/notifications/test", okSchema, {}),
-  notificationSettings: (b: NotificationSettingsRequest): Promise<NotificationStatus> =>
-    request("POST", "/api/notifications/settings", notificationStatusSchema, b),
   watchCode: () => request("GET", "/api/watch/code", watchCodeStatusSchema),
   createWatchCode: () => request("POST", "/api/watch/code", watchCodeCreatedSchema, {}),
   revokeWatchCode: () => request("POST", "/api/watch/code/revoke", watchCodeStatusSchema, {}),
@@ -193,5 +194,19 @@ export const api = {
   finishAssessment: (id: number): Promise<AssessmentResult> =>
     request("POST", `/api/assessments/${id}/finish`, assessmentResultSchema, {}),
   abandonAssessment: (id: number) => request("POST", `/api/assessments/${id}/abandon`, okSchema, {}),
+  announcements: (): Promise<AnnouncementsResponse> => request("GET", "/api/announcements", announcementsResponseSchema),
+  dismissAnnouncement: (id: number) => request("POST", `/api/announcements/${id}/dismiss`, okSchema, {}),
+  adminUsers: (): Promise<AdminUsersResponse> => request("GET", "/api/admin/users", adminUsersResponseSchema),
+  adminAnnouncements: (): Promise<AdminAnnouncementsResponse> =>
+    request("GET", "/api/admin/announcements", adminAnnouncementsResponseSchema),
+  createAnnouncement: (b: CreateAnnouncementRequest) =>
+    request("POST", "/api/admin/announcements", { parse: (d) => d as { id: number; recipients: number } }, b),
+  deleteAnnouncement: (id: number) => request("POST", `/api/admin/announcements/${id}/delete`, okSchema, {}),
   dismissSkipOffer: () => request("POST", "/api/assessments/skip-offer/dismiss", okSchema, {}),
+  // Cửa hàng (PLAN.md mục 17)
+  shop: (): Promise<ShopResponse> => request("GET", "/api/shop", shopResponseSchema),
+  buy: (b: BuyRequest): Promise<BuyResponse> => request("POST", "/api/shop/buy", buyResponseSchema, b),
+  adminOrders: (): Promise<AdminOrdersResponse> => request("GET", "/api/admin/orders", adminOrdersResponseSchema),
+  resolveOrder: (id: number, action: "deliver" | "cancel") =>
+    request("POST", `/api/admin/orders/${id}/${action}`, okSchema, {}),
 };

@@ -56,7 +56,6 @@ describe("đăng ký", () => {
     const user = meResponseSchema.parse(await res.json()).user;
     expect(user?.username).toBe("an_nguyen.1");
     expect(user?.email).toBe("an@example.com");
-    expect(user?.notificationsEnabled).toBe(false);
     const cookie = res.headers.get("set-cookie") ?? "";
     expect(cookie).toMatch(/HttpOnly/i);
     expect(cookie).toMatch(/Secure/i);

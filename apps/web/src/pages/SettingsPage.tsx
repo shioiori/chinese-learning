@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Field, FormError, SubmitButton } from "../components/form";
 import { useLogoutAndLeave, useMe, useSetMe } from "../features/auth/auth";
-import { NotificationsSection } from "../features/notifications/Notifications";
 import { WatchCodeSection } from "../features/notifications/WatchCode";
 import { AdjustPathForm } from "../features/onboarding/AdjustPathForm";
 import { isOnboarded, useOnboardingStatus } from "../features/onboarding/onboarding";
@@ -198,8 +197,6 @@ function AccountSection({ user }: { user: PublicUser }) {
             <dd>{user.username}</dd>
             <dt className="text-ink-500">Email</dt>
             <dd className="break-all">{user.email}</dd>
-            <dt className="text-ink-500">Thông báo</dt>
-            <dd>{user.notificationsEnabled ? "Đang bật" : <span className="text-ink-400">Chưa bật</span>}</dd>
           </dl>
         </>
       )}
@@ -238,11 +235,13 @@ export function SettingsPage() {
 
       <AccountSection user={user} />
 
-      <LearningPathSection />
+      {user.role === "user" && (
+        <>
+          <LearningPathSection />
 
-      <NotificationsSection />
-
-      <WatchCodeSection />
+          <WatchCodeSection />
+        </>
+      )}
 
       <section className="card p-5 sm:p-6">
         <h2 className="mb-3 font-semibold">Đổi mật khẩu</h2>

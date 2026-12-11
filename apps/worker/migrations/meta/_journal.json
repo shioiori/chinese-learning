@@ -127,6 +127,34 @@
       "when": 1797000885479,
       "tag": "0017_watch_code",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797005742266,
+      "tag": "0018_admin_announcements",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797006248417,
+      "tag": "0019_shop",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1797006677767,
+      "tag": "0020_drop_web_push",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1797006763234,
+      "tag": "0021_assessment_coins",
+      "breakpoints": true
     }
   ]
 }

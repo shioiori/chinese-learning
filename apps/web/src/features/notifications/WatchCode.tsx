@@ -42,7 +42,7 @@ export function WatchCodeSection() {
       <div>
         <h2 className="font-semibold">App Android theo dõi</h2>
         <p className="text-sm text-ink-500">
-          Cho một điện thoại Android khác (vd của phụ huynh) theo dõi bài hằng ngày của tài khoản này: app nhắc khi đến giờ
+          Nhận nhắc bài trên điện thoại Android (của bạn hoặc của phụ huynh) bằng app "Theo dõi học tập": app nhắc khi đến giờ
           mà bài chưa xong và báo khi làm xong. Trong app, nhập tên đăng nhập hoặc email của bạn và mã theo dõi dưới đây. Mã
           chỉ xem được tình trạng bài, không đăng nhập được.
         </p>

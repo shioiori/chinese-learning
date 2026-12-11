@@ -9,7 +9,6 @@ export const LOGIN_ACCOUNT_RULE: RateLimitRule = { prefix: "rl:login:acct", limi
 /** Đăng ký: theo IP, cửa sổ 1 giờ. */
 export const REGISTER_IP_RULE: RateLimitRule = { prefix: "rl:register:ip", limit: 10, windowSec: 60 * 60 };
 /** Gửi tin thử (giai đoạn 9): theo tài khoản, cửa sổ 10 phút, tránh spam dịch vụ push. */
-export const NOTIFY_TEST_RULE: RateLimitRule = { prefix: "rl:notify-test", limit: 5, windowSec: 10 * 60 };
 
 /** App Android theo dõi: sai tài khoản / mã theo dõi, theo IP và theo tài khoản, cửa sổ 15 phút. Chỉ đếm lần sai. */
 export const WATCH_IP_RULE: RateLimitRule = { prefix: "rl:watch:ip", limit: 30, windowSec: 15 * 60 };

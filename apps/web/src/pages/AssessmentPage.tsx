@@ -1,5 +1,5 @@
 // Giai đoạn 10: làm bài kiểm tra Unit / kiểm tra vượt / đề thi thử. Mỗi câu chấm một lần, xong thì nộp và xem kết quả.
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ASSESSMENT_KIND_LABELS,
   SKILL_LABELS,
@@ -15,6 +15,8 @@ import { api } from "../lib/api";
 import { ErrorText, PrimaryButton, ResultLine } from "../features/exercises/common";
 import { McqQuestion, ReorderQuestion, type AnswerBody } from "../features/onboarding/Placement";
 import { skillChangeText, useInvalidateAfterAssessment } from "../features/assessment/assessment";
+import { IconCoin } from "../components/icons";
+import { fmtCoins, SHOP_KEY } from "../features/shop/coins";
 
 function title(d: AssessmentDetail) {
   if (d.kind === "mock") return `Đề thi thử rút gọn · HSK ${d.level}`;
@@ -40,6 +42,14 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
         <p>
           Đúng <b>{r.score}</b>/{r.total} câu
         </p>
+        {!!r.coins && (
+          <p className="flex items-center justify-center gap-1.5 font-semibold text-amber-700">
+            <IconCoin className="text-amber-500" /> +{fmtCoins(r.coins)} xu
+            <Link to="/shop" className="ml-1 text-sm font-normal text-son-700 underline">
+              Cửa hàng
+            </Link>
+          </p>
+        )}
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {SKILL_KEYS.filter((s) => r.sections[s]).map((s) => {
@@ -129,6 +139,7 @@ function ResultView({ d, r }: { d: AssessmentDetail; r: AssessmentResult }) {
 function Runner({ d }: { d: AssessmentDetail }) {
   const navigate = useNavigate();
   const invalidate = useInvalidateAfterAssessment();
+  const qc = useQueryClient();
   const [answers, setAnswers] = useState<Record<string, AssessmentAnswer>>(d.answers);
   const firstOpen = () => d.questions.findIndex((q) => !(String(q.id) in d.answers));
   const [index, setIndex] = useState(() => Math.max(0, firstOpen()));
@@ -146,6 +157,7 @@ function Runner({ d }: { d: AssessmentDetail }) {
     onSuccess: (r) => {
       setResult(r);
       void invalidate();
+      void qc.invalidateQueries({ queryKey: SHOP_KEY }); // số xu trên header (thưởng nộp bài)
     },
   });
   const abandon = useMutation({

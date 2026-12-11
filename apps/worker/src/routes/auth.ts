@@ -26,16 +26,13 @@ import {
 } from "../lib/rate-limit";
 import { clearSessionCookie, createSession, loadSession } from "../lib/session";
 import { requireAuth } from "../middleware/auth";
-import { subscriptionCount } from "../services/notifier";
-
-/** notificationsEnabled = có ít nhất một thiết bị đã bật Web Push. */
-export async function toPublicUser(u: UserRow, d1: D1Database): Promise<PublicUser> {
+export async function toPublicUser(u: UserRow, _d1: D1Database): Promise<PublicUser> {
   return {
     id: u.id,
     displayName: u.displayName,
     username: u.username,
     email: u.email,
-    notificationsEnabled: (await subscriptionCount(d1, u.id)) > 0,
+    role: u.role,
     createdAt: u.createdAt.toISOString(),
   };
 }
